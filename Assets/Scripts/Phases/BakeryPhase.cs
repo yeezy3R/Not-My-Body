@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Fase 2: a Padaria. Pede o pão com o nome errado. Ecrã esquerda/direita: à esquerda o real a
-// corar com a fila impaciente; à direita o pão errado vira monstro. Clicar na torneira e segurar
-// o rato para regar até o pão murchar. A água também desfaz as migalhas que o monstro cospe.
+// corar com a fila impaciente; à direita (70% do ecrã) o pão errado vira monstro. Clicar na torneira
+// e segurar o rato para regar até o pão murchar; A/D anda e Espaço salta para fugir às migalhas,
+// preso à torneira pela mangueira. A água também desfaz as migalhas que o monstro cospe.
 public class BakeryPhase : PhaseBase
 {
     [Header("Mangueira")]
@@ -13,12 +14,27 @@ public class BakeryPhase : PhaseBase
     [SerializeField] private float dropGravity = 7f;
     [SerializeField] private float spreadDegrees = 5f;
 
+    [Header("Herói do pensamento")]
+    [SerializeField] private float moveSpeed = 4.5f;
+    [SerializeField] private float accel = 40f;
+    [SerializeField] private float gravity = 40f;
+    [SerializeField] private float jumpVelocity = 12f;
+    [Tooltip("Até onde a mangueira estica a partir da torneira.")]
+    [SerializeField] private float hoseLength = 6.5f;
+    [SerializeField] private float minHeroX = 3.8f;
+
     [Header("Monstro")]
     [SerializeField] private float monsterHp = 100f;
     [SerializeField] private float damagePerDrop = 0.6f;
-    [SerializeField] private float attackEvery = 1.9f;
-    [SerializeField] private float attackEveryAngry = 1.25f;
+    [SerializeField] private float attackEvery = 1.6f;
+    [SerializeField] private float attackEveryAngry = 1.05f;
     [SerializeField] private float crumbFlightTime = 1.15f;
+    [Tooltip("Raio em que as gotas acertam no monstro.")]
+    [SerializeField] private float monsterHitRadius = 1.15f;
+    [Tooltip("Quanto o monstro passeia pela arena (x, y).")]
+    [SerializeField] private Vector2 monsterRoam = new(2.2f, 1.4f);
+    [Tooltip("Abaixo desta vida cospe 2 migalhas; abaixo de metade disto, 3.")]
+    [SerializeField] private float angryAt = 0.5f;
 
     [Header("Vergonha")]
     [SerializeField] private float crumbShame = 0.1f;
@@ -48,6 +64,8 @@ public class BakeryPhase : PhaseBase
 
     private bool tapOn;
     private float hp, dealt, dropTimer, attackTimer, attackAnim, hurtAnim, heroHit, splatCooldown;
+    private float heroX = 7.4f, heroVx, heroY, heroVy, realHop, realVy;
+    private bool heroGrounded = true;
     private Vector3 monsterHome;
 
     private Vector3 FaucetPos => thoughtRoot.position + new Vector3(6.3f, Floor + 2.6f, 0);
@@ -68,7 +86,8 @@ public class BakeryPhase : PhaseBase
         realHero.FaceRight(true);
         baker = CharacterView.Create("npc_baker", realRoot, new Vector3(12.6f, Floor, 0), 3);
         baker.FaceRight(false);
-        split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 9f;
+        split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 10.9f; // herói e padeiro na fatia de 30%
+        split.ThoughtShare = 0.7f;
 
         // --- Pensamento: a mesma padaria, em pesadelo de desenho animado.
         Fx.Spawn("bakery_thought", thoughtRoot, Vector3.zero, -100, 320, 180, true);
@@ -94,8 +113,8 @@ public class BakeryPhase : PhaseBase
         nozzle = Fx.Spawn("hose_nozzle", thoughtRoot, Vector3.zero, 12, 16, 8);
         nozzle.enabled = false;
 
-        monsterHome = thoughtRoot.position + new Vector3(12.3f, Floor + 3.4f, 0);
-        monster = Fx.Spawn("bread_monster", thoughtRoot, monsterHome - thoughtRoot.position, 6, 64, 64);
+        monsterHome = thoughtRoot.position + new Vector3(14.6f, Floor + 3.2f, 0);
+        monster = Fx.Spawn("bread_monster", thoughtRoot, monsterHome - thoughtRoot.position, 6, 48, 48);
         monster.flipX = true; // olha para o herói
         hp = monsterHp;
 
@@ -109,10 +128,8 @@ public class BakeryPhase : PhaseBase
     {
         foreach (var q in queue) q.Set(CharacterView.Pose.Idle);
         yield return story.Say(Loc.T("bakery.order"));
-        // O padeiro entrega o pão errado... que tem um ar suspeito.
-        smallBread = Fx.Spawn("bread_monster", realRoot, new Vector3(11.1f, Floor + 1.6f, 0), 7, 64, 64);
-        smallBread.transform.localScale = Vector3.one * 0.3f;
-        smallBread.flipX = true;
+        // O padeiro entrega o pão errado: no real é só um pão de forma normal, na mão dele.
+        smallBread = Fx.Spawn("bread_wrong", realRoot, new Vector3(11.9f, Floor + 0.8f, 0), 7, 14, 10);
         AudioManager.Sfx("click");
         yield return story.Say(Loc.T("bakery.wrong"));
         realHero.Set(CharacterView.Pose.Blush);
@@ -142,6 +159,7 @@ public class BakeryPhase : PhaseBase
         }
         else UpdateSpray(dt, aim);
 
+        UpdateHero(dt);
         UpdateMonster(dt);
         UpdateCrumbs(dt);
         UpdateRealMimic(dt);
@@ -164,7 +182,7 @@ public class BakeryPhase : PhaseBase
         AudioManager.Sfx("faucet");
         hose.enabled = true;
         nozzle.enabled = true;
-        story.Hint(Loc.T("bakery.hint"));
+        story.Hint(Loc.T("bakery.hint"), 8f, split.ThoughtCenterX);
         Fx.Burst("water_drop", FaucetPos, 8, new Color(0.6f, 0.85f, 1f), 3f, 8f, 0.5f);
     }
 
@@ -179,13 +197,14 @@ public class BakeryPhase : PhaseBase
         nozzle.transform.position = hand;
         nozzle.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
 
-        // Mangueira: curva da torneira até à mão, com barriga.
+        // Mangueira: curva da torneira até à mão; quanto mais esticada, menos barriga.
         var a = FaucetPos + new Vector3(0.2f, -0.3f, 0);
+        float slack = 1f - Mathf.Clamp01(Vector2.Distance(a, hand) / hoseLength);
         for (int i = 0; i < hose.positionCount; i++)
         {
             float k = i / (hose.positionCount - 1f);
             var p = Vector3.Lerp(a, hand, k);
-            p.y -= Mathf.Sin(k * Mathf.PI) * 0.9f;
+            p.y -= Mathf.Sin(k * Mathf.PI) * (0.2f + 1.2f * slack);
             hose.SetPosition(i, p - thoughtRoot.position);
         }
 
@@ -193,7 +212,6 @@ public class BakeryPhase : PhaseBase
         AudioManager.Loop("water_loop", spraying);
         if (spraying)
         {
-            thoughtHero.Set(CharacterView.Pose.Jump); // braços no ar, em modo herói
             dropTimer += dt * dropsPerSecond;
             while (dropTimer >= 1f)
             {
@@ -203,7 +221,6 @@ public class BakeryPhase : PhaseBase
                 drops.Add(new Drop { t = MakeBit("drop", dropSprite, hand + (Vector3)(dir * 0.6f), new Color(0.7f, 0.9f, 1f)), v = v, life = 1.2f });
             }
         }
-        else if (heroHit <= 0) thoughtHero.Set(CharacterView.Pose.Idle);
 
         var mPos = monster.transform.position;
         for (int i = drops.Count - 1; i >= 0; i--)
@@ -213,7 +230,7 @@ public class BakeryPhase : PhaseBase
             dr.t.position += (Vector3)(dr.v * dt);
             dr.life -= dt;
             bool dead = dr.life <= 0 || dr.t.position.y < thoughtRoot.position.y + Floor;
-            if (!dead && hp > 0 && Vector2.Distance(dr.t.position, mPos) < 1.55f)
+            if (!dead && hp > 0 && Vector2.Distance(dr.t.position, mPos) < monsterHitRadius)
             {
                 HitMonster(dr.t.position);
                 dead = true;
@@ -242,6 +259,42 @@ public class BakeryPhase : PhaseBase
         splatCooldown -= dt;
     }
 
+    // A/D anda e Espaço salta; a mangueira prende o herói à torneira (não passa do comprimento dela).
+    private void UpdateHero(float dt)
+    {
+        bool hit = heroHit > 0;
+        float input = hit ? 0f : Controls.Horizontal();
+        heroVx = Mathf.MoveTowards(heroVx, input * moveSpeed, accel * dt);
+        if (!hit && heroGrounded && Controls.JumpPressed())
+        {
+            heroVy = jumpVelocity;
+            heroGrounded = false;
+            AudioManager.Sfx("jump");
+            thoughtHero.Squash(0.75f, 1.3f);
+            realVy = 3.5f; // o eu real dá um pulinho
+        }
+        if (!heroGrounded)
+        {
+            heroVy -= gravity * dt;
+            heroY += heroVy * dt;
+            if (heroY <= 0f)
+            {
+                heroY = 0f; heroVy = 0f; heroGrounded = true;
+                AudioManager.Sfx("land", 0.5f);
+                thoughtHero.Squash(1.25f, 0.8f);
+            }
+        }
+        float maxX = FaucetPos.x - thoughtRoot.position.x + hoseLength;
+        heroX = Mathf.Clamp(heroX + heroVx * dt, minHeroX, maxX);
+        if (heroX <= minHeroX || heroX >= maxX) heroVx = 0f;
+        thoughtHero.transform.localPosition = new Vector3(heroX, Floor + heroY, 0);
+
+        if (hit) return; // UpdateCrumbs pôs a pose de tropeção
+        if (!heroGrounded || (tapOn && Controls.SprayHeld())) thoughtHero.Set(CharacterView.Pose.Jump); // braços no ar
+        else if (Mathf.Abs(heroVx) > 0.3f) thoughtHero.Set(CharacterView.Pose.Walk);
+        else thoughtHero.Set(CharacterView.Pose.Idle);
+    }
+
     private void HitMonster(Vector3 at)
     {
         float before = dealt;
@@ -265,10 +318,10 @@ public class BakeryPhase : PhaseBase
     private void UpdateMonster(float dt)
     {
         float life = hp / monsterHp;
-        // Anda num oito, cada vez mais devagar à medida que murcha.
-        float speed = Mathf.Lerp(0.6f, 1.6f, life);
+        // Passeia pela arena num oito largo, cada vez mais devagar à medida que murcha.
+        float speed = Mathf.Lerp(0.5f, 1.3f, life);
         float t = Time.time * speed;
-        monster.transform.position = monsterHome + new Vector3(Mathf.Sin(t) * 1.2f, Mathf.Sin(t * 2f) * 1.1f, 0)
+        monster.transform.position = monsterHome + new Vector3(Mathf.Sin(t * 0.6f) * monsterRoam.x, Mathf.Sin(t * 1.2f) * monsterRoam.y, 0)
             + (hurtAnim > 0 ? (Vector3)(Random.insideUnitCircle * 0.08f) : Vector3.zero);
 
         attackTimer -= dt;
@@ -276,14 +329,15 @@ public class BakeryPhase : PhaseBase
         hurtAnim -= dt;
         if (attackTimer <= 0 && hp > 0)
         {
-            attackTimer = life < 0.5f ? attackEveryAngry : attackEvery;
+            attackTimer = life < angryAt ? attackEveryAngry : attackEvery;
             attackAnim = 0.35f;
-            int n = life < 0.5f ? 2 : 1;
-            for (int i = 0; i < n; i++) SpitCrumb(i * 0.6f);
+            // Zangado cospe em rajada: 2 migalhas, e 3 quando está quase a murchar.
+            int n = life < angryAt * 0.5f ? 3 : life < angryAt ? 2 : 1;
+            for (int i = 0; i < n; i++) SpitCrumb((i - (n - 1) * 0.5f) * 1.2f);
             AudioManager.Sfx("crumb_spit");
         }
 
-        var frames = GameAssets.Frames("bread_monster", 64, 64, 7);
+        var frames = GameAssets.Frames("bread_monster", 48, 48, 7);
         int f;
         if (hp <= 0) f = 6;
         else if (attackAnim > 0) f = 2;
@@ -297,7 +351,7 @@ public class BakeryPhase : PhaseBase
 
     private void SpitCrumb(float spread)
     {
-        var from = monster.transform.position + new Vector3(-1.2f, -0.2f, 0);
+        var from = monster.transform.position + new Vector3(-0.4f, -0.3f, 0); // a boca
         var target = thoughtHero.transform.position + new Vector3(spread, 1f, 0);
         float tFlight = crumbFlightTime;
         float g = 8f;
@@ -340,7 +394,9 @@ public class BakeryPhase : PhaseBase
     {
         // O eu real imita em pequeno: treme quando o pensamento rega, encolhe-se quando leva com migalhas.
         bool spraying = tapOn && Controls.SprayHeld();
-        var basePos = new Vector3(9.2f, Floor, 0);
+        realVy -= 40f * dt;
+        realHop = Mathf.Max(0f, realHop + realVy * dt);
+        var basePos = new Vector3(9.2f, Floor + realHop, 0);
         realHero.transform.localPosition = basePos + (spraying ? new Vector3(Random.Range(-0.04f, 0.04f), 0, 0) : Vector3.zero);
         if (heroHit > 0) realHero.Set(CharacterView.Pose.Trip);
         else realHero.Set(shame.Value > 0.4f || spraying ? CharacterView.Pose.Blush : CharacterView.Pose.Idle);
@@ -384,7 +440,7 @@ public class BakeryPhase : PhaseBase
         Fx.Confetti(thoughtHero.transform.position + Vector3.up * 2, 30);
         // O pão murcho cai no chão.
         var start = monster.transform.position;
-        var end = new Vector3(start.x, thoughtRoot.position.y + Floor + 1.2f, 0);
+        var end = new Vector3(start.x, thoughtRoot.position.y + Floor + 1f, 0);
         for (float t = 0; t < 0.8f; t += Time.deltaTime)
         {
             monster.transform.position = Vector3.Lerp(start, end, t * t / 0.64f);
@@ -401,10 +457,10 @@ public class BakeryPhase : PhaseBase
         realHero.Set(CharacterView.Pose.Blush);
         if (smallBread) Destroy(smallBread.gameObject);
         yield return story.Say(Loc.T("bakery.fixed"));
-        var good = Fx.Spawn("bread_good", realRoot, new Vector3(10.7f, Floor + 1.6f, 0), 7, 16, 10);
+        var good = Fx.Spawn("bread_good", realRoot, new Vector3(11.9f, Floor + 0.8f, 0), 7, 16, 10);
         AudioManager.Sfx("bubble_pop");
         yield return new WaitForSeconds(0.3f);
-        var bonus = Fx.Spawn("bread_bonus", realRoot, new Vector3(11.5f, Floor + 1.6f, 0), 7, 12, 10);
+        var bonus = Fx.Spawn("bread_bonus", realRoot, new Vector3(11.9f, Floor + 1.4f, 0), 7, 12, 10);
         AudioManager.Sfx("shame_down");
         Fx.Burst("star", bonus.transform.position + Vector3.up * 0.4f, 6, new Color(1f, 0.95f, 0.4f), 3f, 2f, 0.6f);
         realHero.Set(CharacterView.Pose.Idle);

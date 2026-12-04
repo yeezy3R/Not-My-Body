@@ -13,7 +13,9 @@ public class SplitScreen : MonoBehaviour
     public SplitCamera Real { get; private set; }
     public SplitCamera Thought { get; private set; }
     public Mode CurrentMode { get; private set; }
-    public float T { get; private set; } // 0 = só o real, 1 = dividido ao meio
+    public float T { get; private set; } // 0 = só o real, 1 = dividido
+    // Parte do ecrã que o pensamento ocupa quando dividido (0.5 = ao meio; a Padaria usa 0.7).
+    public float ThoughtShare = 0.5f;
 
     public static SplitScreen Create(Mode mode, Color realClear, Color thoughtClear)
     {
@@ -47,7 +49,7 @@ public class SplitScreen : MonoBehaviour
 
     private void Apply()
     {
-        float h = 0.5f * Mathf.Clamp(T, 0f, 1.1f);
+        float h = ThoughtShare * Mathf.Clamp(T, 0f, 1.1f);
         if (CurrentMode == Mode.TopBottom)
         {
             Real.Cam.rect = new Rect(0, 0, 1, 1 - h);
@@ -67,7 +69,15 @@ public class SplitScreen : MonoBehaviour
     }
 
     // Posição no ecrã (0..1) da linha que separa as metades.
-    public float Seam => CurrentMode == Mode.ThoughtLeft ? 0.5f * T : 1f - 0.5f * T;
+    public float Seam => CurrentMode == Mode.ThoughtLeft ? ThoughtShare * T : 1f - ThoughtShare * T;
+
+    // Centro horizontal (0..1) da metade do pensamento, para pôr lá as dicas.
+    public float ThoughtCenterX => CurrentMode switch
+    {
+        Mode.LeftRight => (1f + Seam) * 0.5f,
+        Mode.ThoughtLeft => Seam * 0.5f,
+        _ => 0.5f,
+    };
 }
 
 // Câmara presa ao chão de um mundo que segue um alvo em X dentro dos limites.
