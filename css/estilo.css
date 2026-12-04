@@ -1,0 +1,175 @@
+:root{
+  --escuro:#2a1e2e;--meio:#844ab8;--claro:#ff84ae;--papel:#fce8c2;--celula:#fff4dc;--celula-borda:#c092e8;
+  --texto:#2a1e2e;--suave:#6a5476;--verm:#e23c48;--noite:#1c1f3e;--noite2:#2b2f5c;--amarelo:#ffd640;
+  --pixel:'Pixelify Sans',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noite);color:var(--papel);font:17px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;
+  background-image:radial-gradient(#ffffff0a 1px,transparent 1px);background-size:6px 6px}
+img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+a{color:inherit}
+
+/* moldura, igual aos painéis do jogo */
+.moldura{background:var(--papel);color:var(--texto);border:4px solid var(--escuro);
+  box-shadow:inset 0 0 0 3px var(--meio),inset 0 0 0 6px var(--celula-borda);
+  clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+
+/* topo */
+.topo{position:sticky;top:0;z-index:10;background:#161832ee;border-bottom:4px solid var(--meio);backdrop-filter:blur(4px)}
+.topo nav{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:24px;padding:10px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--pixel);font-size:24px;font-weight:700;text-decoration:none;color:var(--papel)}
+.logo img{width:32px;height:32px}
+.topo .links{margin-left:auto;display:flex;gap:6px}
+.topo .links a{font-family:var(--pixel);text-decoration:none;padding:6px 12px;color:var(--claro);border:3px solid transparent}
+.topo .links a:hover{border-color:var(--meio);color:var(--papel)}
+.topo .links a.ativo{color:var(--papel);border-bottom-color:var(--claro)}
+.topo .lang{font:700 14px var(--pixel);min-width:52px;padding:6px 10px;margin-left:6px;color:var(--papel);background:transparent;border:3px solid var(--meio);cursor:pointer}
+.topo .lang:hover{background:#844ab855;border-color:var(--claro)}
+html[lang="pt"] [data-l="en"],html[lang="en"] [data-l="pt"]{display:none!important}
+
+/* capa: o ecrã dividido do jogo, pensamento de pernas para o ar em cima, real em baixo */
+.capa{max-width:860px;margin:36px auto 0;padding:0 20px;position:relative}
+.ecra{padding:12px;background:var(--escuro);box-shadow:inset 0 0 0 4px var(--meio),inset 0 0 0 8px var(--celula-borda)}
+.dividido{position:relative;display:grid;grid-template-rows:1fr 1fr;aspect-ratio:16/18;width:100%;overflow:hidden;background:#000}
+.dividido img{width:100%;height:100%;object-fit:cover;display:block}
+.dividido .cima{transform:rotate(180deg)}
+.dividido .costura{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--escuro)}
+.vergonha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(46%,320px);height:22px;
+  background:var(--escuro);border:3px solid var(--escuro);box-shadow:0 0 0 3px var(--papel)}
+.vergonha i{display:block;height:100%;width:38%;background:#ff7389;animation:vergonha 6s ease-in-out infinite}
+.vergonha span{position:absolute;left:0;right:0;top:-30px;text-align:center;font:700 14px var(--pixel);color:var(--papel);text-shadow:2px 2px 0 var(--escuro)}
+@keyframes vergonha{0%,100%{width:18%}35%{width:62%}50%{width:48%}70%{width:80%}}
+.heroi-capa{position:absolute;bottom:5%;left:38%}
+.titulo{position:relative;margin:-50px auto 0;width:max-content;max-width:90%;padding:16px 36px 12px;text-align:center}
+.titulo img{display:block;width:min(400px,70vw);height:auto;margin:0 auto}
+.titulo .estado{display:inline-block;margin-top:8px;font-family:var(--pixel);font-size:14px;color:#fff;background:var(--verm);padding:2px 10px}
+.lema{max-width:680px;margin:22px auto 0;text-align:center;font-family:var(--pixel);font-weight:500;font-size:22px;color:var(--papel)}
+.sub{max-width:640px;margin:10px auto 0;text-align:center;color:#cfc3dd}
+
+/* fila de personagens (sprites do jogo) */
+.multidao{height:120px;margin:42px 0 0;display:flex;align-items:flex-end;justify-content:center;gap:4px;overflow:hidden;
+  border-bottom:6px solid var(--meio);background:linear-gradient(transparent 82%,#3a2f6e 82%)}
+
+/* sprites em tira: 10 frames de 24x32 (0-1 parado, 2-5 a andar) */
+.spr{display:inline-block;flex:none;width:72px;height:96px;background-repeat:no-repeat;background-size:720px 96px;
+  image-rendering:pixelated;image-rendering:crisp-edges}
+.spr.anda{animation:anda .6s steps(4) infinite}
+.spr.parado{animation:parado 1.2s steps(2) infinite}
+@keyframes anda{from{background-position:-144px 0}to{background-position:-432px 0}}
+@keyframes parado{from{background-position:0 0}to{background-position:-144px 0}}
+
+/* secções */
+section.bloco{max-width:1100px;margin:0 auto;padding:64px 20px 8px}
+.bloco > h2{display:flex;align-items:center;gap:12px;margin:0 0 26px;font-family:var(--pixel);font-size:34px;color:var(--papel)}
+.bloco > h2 img{width:40px;height:40px}
+.bloco > p.intro{margin:-14px 0 28px;color:#cfc3dd;max-width:640px}
+
+/* ciclo */
+.ciclo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:passo}
+.passo{padding:20px;position:relative}
+.passo::before{counter-increment:passo;content:counter(passo);position:absolute;top:12px;right:16px;font:700 30px var(--pixel);color:var(--celula-borda)}
+.passo h3{margin:0 0 6px;font-family:var(--pixel);font-size:22px}
+.passo p{margin:0;font-size:15px}
+
+/* fases */
+.fases{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px}
+.fase{padding:18px}
+.fase .par{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.fase .par img{width:100%;height:auto;display:block;border:3px solid var(--celula-borda)}
+.fase .par.cimabaixo{grid-template-columns:1fr}
+.fase .par.cimabaixo img:first-child{transform:rotate(180deg)}
+.etiqueta{display:inline-block;font:700 13px var(--pixel);color:var(--papel);background:var(--meio);border:2px solid var(--escuro);padding:0 8px}
+.fase h3{margin:8px 0 6px;font-family:var(--pixel);font-size:26px;line-height:1.1}
+.fase p{margin:0 0 8px;font-size:15px}
+.em-breve{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:22px}
+.breve{padding:16px;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.breve img{width:96px;height:64px;border:3px solid var(--celula-borda)}
+.breve h4{margin:0;font-family:var(--pixel);font-size:19px}
+.breve p{margin:2px 0 0;font-size:14px;color:var(--suave)}
+
+/* controlos */
+.controlos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 26px;padding:26px}
+.controlo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tecla{min-width:44px;padding:4px 10px;text-align:center;font:700 16px var(--pixel);color:var(--texto);background:var(--celula);
+  border:3px solid var(--celula-borda);border-bottom-width:6px;white-space:nowrap}
+
+/* botões */
+.acoes{display:flex;justify-content:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+.botao{font:700 15px var(--pixel);color:var(--texto);background:var(--claro);border:3px solid var(--escuro);border-bottom-width:5px;padding:7px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.botao:hover{background:#ffa3c4}
+.botao:active{border-bottom-width:3px;transform:translateY(2px)}
+.botao.sec{background:var(--celula)}
+.botao.grande{font-size:20px;padding:12px 30px;border-width:4px;border-bottom-width:7px;position:relative;overflow:hidden;transition:transform .1s}
+.botao.grande:hover{transform:translateY(-2px)}
+.botao.grande:active{border-bottom-width:4px;transform:translateY(3px)}
+.botao.grande::after{content:'';position:absolute;top:-4px;bottom:-4px;left:-40%;width:26%;pointer-events:none;
+  background:linear-gradient(100deg,#fff0,#fff8 50%,#fff0);transform:skewX(-20deg);animation:reflexo 4s ease-in-out infinite}
+@keyframes reflexo{0%,70%{left:-40%}100%{left:120%}}
+
+footer{margin-top:72px;background:var(--escuro);border-top:4px solid var(--meio);color:var(--claro)}
+footer div{max-width:1100px;margin:0 auto;padding:22px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--pixel)}
+footer a{color:var(--papel)}
+
+/* ---------- wiki ---------- */
+.wiki-topo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.campo{font:16px system-ui,sans-serif;color:var(--texto);background:var(--celula);border:3px solid var(--celula-borda);padding:8px 12px;outline:none;flex:1;min-width:220px}
+.campo:focus{border-color:var(--meio)}
+.paginas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.pagina-cartao{display:block;text-decoration:none;padding:16px;transition:transform .12s}
+.pagina-cartao .capa-p{display:grid;place-items:center;aspect-ratio:16/9;margin-bottom:10px;border:3px solid var(--celula-borda);background:var(--noite2);overflow:hidden}
+.pagina-cartao .capa-p img{width:100%;height:100%;object-fit:cover}
+.pagina-cartao .capa-p img.icone{width:auto;height:70%;object-fit:contain}
+.pagina-cartao .frame{display:block;height:70%;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;image-rendering:crisp-edges}
+.pagina-cartao h3{margin:0 0 4px;font-family:var(--pixel);font-size:22px}
+.pagina-cartao p{margin:0;font-size:15px;color:var(--suave)}
+.pagina-cartao:hover{transform:translateY(-2px)}
+.vazio{padding:26px;text-align:center;grid-column:1/-1}
+.artigo{padding:30px 34px;max-width:860px}
+.artigo h1{margin:6px 0 14px;font-family:var(--pixel);font-size:clamp(32px,5vw,46px);line-height:1.1}
+.artigo figure{margin:0 0 18px}
+.artigo figure img{display:block;width:100%;height:auto;border:4px solid var(--celula-borda)}
+.artigo figcaption{font-size:14px;color:var(--suave);margin-top:4px}
+.voltar{display:inline-block;margin-bottom:16px;font-family:var(--pixel);color:var(--claro);text-decoration:none}
+.voltar:hover{color:var(--papel)}
+.relacionadas{margin-top:22px;padding-top:14px;border-top:3px dashed var(--celula-borda);display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:700 14px var(--pixel);color:var(--suave)}
+.relacionadas a{color:var(--texto);background:var(--celula);border:2px solid var(--celula-borda);padding:1px 10px;text-decoration:none}
+.relacionadas a:hover{border-color:var(--meio)}
+
+/* texto formatado */
+.texto p{margin:0 0 12px}
+.texto h3{margin:18px 0 6px;font-family:var(--pixel);font-size:24px;line-height:1.2}
+.texto ul,.texto ol{margin:0 0 12px;padding-left:22px}
+.texto li{margin:2px 0}
+.texto li::marker{color:var(--meio)}
+.texto a{color:var(--verm)}
+.texto code{font:14px ui-monospace,monospace;background:var(--celula);border:2px solid var(--celula-borda);padding:0 4px}
+.texto pre{font:14px/1.5 ui-monospace,monospace;background:var(--celula);border:3px solid var(--celula-borda);padding:10px 14px;overflow-x:auto}
+.texto .tabela{overflow-x:auto;margin:0 0 12px}
+.texto table{border-collapse:collapse;min-width:100%}
+.texto th,.texto td{padding:6px 12px;text-align:left;border:2px solid var(--celula-borda)}
+.texto th{font-family:var(--pixel);font-size:17px;font-weight:normal;background:var(--celula)}
+.texto .tira{display:block;max-width:100%;height:auto;margin:10px 0;background:var(--celula);border:3px solid var(--celula-borda);padding:6px}
+.texto .linha-spr{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:10px 0 14px;padding:10px;background:var(--celula);border:3px solid var(--celula-borda)}
+.texto .linha-spr figure{margin:0;text-align:center;font:700 13px var(--pixel);color:var(--suave)}
+.artigo .texto .linha-spr img{display:block;margin:0 auto 4px;border:none;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.artigo .texto .linha-spr figure{margin:0}
+.nota{padding:10px 14px;background:#fff0f4;border-left:6px solid var(--claro);margin:0 0 12px}
+
+@media (max-width:760px){
+  .topo nav{gap:10px;padding:10px 14px}
+  .logo{font-size:19px}
+  .logo img{width:26px;height:26px}
+  .topo .links{gap:0}
+  .topo .links a{padding:4px 6px;font-size:14px}
+  .topo .lang{min-width:40px;padding:4px 6px;font-size:12px;margin-left:2px}
+  .titulo{padding:10px 18px}
+  .artigo{padding:22px 18px}
+  .topo .links a,.logo{white-space:nowrap}
+  .heroi-capa{transform:scale(.6);transform-origin:bottom left}
+}
+@media (max-width:480px){.topo .links a:first-child{display:none}.logo{font-size:17px}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .spr.anda,.spr.parado,.vergonha i,.botao.grande::after{animation:none}
+}

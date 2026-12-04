@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not My Body</title>
+<meta name="description" content="Sempre que adormece, acorda no corpo de outra pessoa… e vive uma vergonha do dia a dia. Jogo 2D para a game jam Up Side Down.">
+<link rel="icon" href="sprites/shame_icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <nav>
+    <a class="logo" href="./"><img class="px" src="sprites/shame_icon.png" alt="">Not My Body</a>
+    <div class="links">
+      <a href="#jogar"><span data-l="pt">Como se joga</span><span data-l="en">How to play</span></a>
+      <a href="#fases"><span data-l="pt">Fases</span><span data-l="en">Phases</span></a>
+      <a href="wiki.html">Wiki</a>
+    </div>
+    <button class="lang" id="lang" type="button" aria-label="Mudar idioma / Change language">ENG</button>
+  </nav>
+</header>
+
+<div class="capa">
+  <div class="ecra">
+    <div class="dividido" role="img" aria-label="Ecrã dividido: em cima o pensamento, de pernas para o ar; em baixo o autocarro real">
+      <img class="px cima" src="sprites/bus_thought.png" alt="">
+      <img class="px" src="sprites/bus_real.png" alt="">
+      <span class="spr anda heroi-capa" style="background-image:url(sprites/hero_bus.png)"></span>
+      <div class="costura"></div>
+      <div class="vergonha"><span data-l="pt">Vergonha</span><span data-l="en">Embarrassment</span><i></i></div>
+    </div>
+  </div>
+  <div class="titulo moldura">
+    <h1 style="margin:0"><img class="px" src="sprites/logo.png" alt="Not My Body"></h1>
+    <span class="estado">Game jam “Up Side Down”</span>
+  </div>
+</div>
+
+<p class="lema">
+  <span data-l="pt">Sempre que adormece, acorda no corpo de outra pessoa… e vive uma vergonha do dia a dia.</span>
+  <span data-l="en">Every time they fall asleep, they wake up in someone else's body… and live through an everyday embarrassment.</span>
+</p>
+<p class="sub">
+  <span data-l="pt">Controlas o pensamento intrusivo exagerado. Por fora, quase nada aconteceu.</span>
+  <span data-l="en">You control the overblown intrusive thought. Seen from outside, almost nothing happened.</span>
+</p>
+
+<div class="multidao" aria-hidden="true">
+  <span class="spr parado" style="background-image:url(sprites/extra_03.png)"></span>
+  <span class="spr parado" style="background-image:url(sprites/extra_07.png);animation-delay:-.4s"></span>
+  <span class="spr anda" style="background-image:url(sprites/hero_self.png)"></span>
+  <span class="spr parado" style="background-image:url(sprites/npc_baker.png);animation-delay:-.8s"></span>
+  <span class="spr parado" style="background-image:url(sprites/extra_11.png);animation-delay:-.2s"></span>
+  <span class="spr parado" style="background-image:url(sprites/extra_05.png);animation-delay:-.6s"></span>
+  <span class="spr parado" style="background-image:url(sprites/extra_13.png)"></span>
+</div>
+
+<section class="bloco" id="jogar">
+  <h2><img class="px" src="sprites/zzz.png" alt=""><span data-l="pt">Como se joga</span><span data-l="en">How to play</span></h2>
+  <p class="intro">
+    <span data-l="pt">Todas as fases seguem o mesmo ciclo. O ecrã divide-se entre o real (contido, cores lavadas) e o pensamento (cartoon e exagerado).</span>
+    <span data-l="en">Every phase follows the same loop. The screen splits between the real world (restrained, washed-out colours) and the thought (cartoony and over the top).</span>
+  </p>
+  <div class="ciclo">
+    <div class="passo moldura">
+      <h3><span data-l="pt">Adormecer</span><span data-l="en">Fall asleep</span></h3>
+      <p><span data-l="pt">Acorda noutro corpo. “Estas mãos… não são minhas.”</span><span data-l="en">Wake up in another body. “These hands… aren't mine.”</span></p>
+    </div>
+    <div class="passo moldura">
+      <h3><span data-l="pt">A vergonha</span><span data-l="en">The cringe</span></h3>
+      <p><span data-l="pt">Um tropeção no degrau, um nome trocado ao balcão. Coisas pequenas.</span><span data-l="en">A trip on the step, a name mixed up at the counter. Small things.</span></p>
+    </div>
+    <div class="passo moldura">
+      <h3><span data-l="pt">O pensamento</span><span data-l="en">The thought</span></h3>
+      <p><span data-l="pt">O minijogo corre no pensamento. O “eu real” imita em pequeno: um salto vira um pulinho.</span><span data-l="en">The minigame runs inside the thought. The real you copies it, smaller: a jump becomes a hop.</span></p>
+    </div>
+    <div class="passo moldura">
+      <h3><span data-l="pt">Visto de fora</span><span data-l="en">Seen from outside</span></h3>
+      <p><span data-l="pt">De volta ao real, com um relatório cómico do dia. Ninguém reparou.</span><span data-l="en">Back to reality, with a comic daily report. Nobody noticed.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="bloco" id="fases">
+  <h2><img class="px" src="sprites/star.png" alt=""><span data-l="pt">Fases</span><span data-l="en">Phases</span></h2>
+  <div class="fases">
+    <a class="fase moldura" href="wiki.html?p=autocarro" style="text-decoration:none">
+      <div class="par cimabaixo"><img class="px" src="sprites/bus_thought.png" alt=""><img class="px" src="sprites/bus_real.png" alt=""></div>
+      <span class="etiqueta"><span data-l="pt">Fase 1 · cima / baixo</span><span data-l="en">Phase 1 · top / bottom</span></span>
+      <h3><span data-l="pt">O Autocarro</span><span data-l="en">The Bus</span></h3>
+      <p><span data-l="pt">“Quero que o chão me engula!” No pensamento, o autocarro está de pernas para o ar. Salta os obstáculos e o rolo compressor que vai e vem, e chega ao único lugar livre.</span>
+         <span data-l="en">“I want the floor to swallow me!” In the thought, the bus is upside down. Jump the obstacles and the steamroller going back and forth, and reach the only free seat.</span></p>
+    </a>
+    <a class="fase moldura" href="wiki.html?p=padaria" style="text-decoration:none">
+      <div class="par"><img class="px" src="sprites/bakery_real.png" alt=""><img class="px" src="sprites/bakery_thought.png" alt=""></div>
+      <span class="etiqueta"><span data-l="pt">Fase 2 · esquerda / direita</span><span data-l="en">Phase 2 · left / right</span></span>
+      <h3><span data-l="pt">A Padaria</span><span data-l="en">The Bakery</span></h3>
+      <p><span data-l="pt">Pediste o pão com o nome errado e ele virou monstro. Pega na mangueira, rega-o até murchar e desfaz as migalhas que ele cospe.</span>
+         <span data-l="en">You ordered with the wrong name and the bread turned into a monster. Grab the hose, spray it until it wilts and wash away the crumbs it spits.</span></p>
+    </a>
+  </div>
+  <div class="em-breve">
+    <div class="breve moldura"><img class="px" src="sprites/soon_salon.png" alt=""><div><h4><span data-l="pt">Cabeleireiro</span><span data-l="en">Hair salon</span></h4><p><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></p></div></div>
+    <div class="breve moldura"><img class="px" src="sprites/soon_class.png" alt=""><div><h4><span data-l="pt">Sala de aula</span><span data-l="en">Classroom</span></h4><p><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></p></div></div>
+    <div class="breve moldura"><img class="px" src="sprites/soon_presentation.png" alt=""><div><h4><span data-l="pt">Apresentação</span><span data-l="en">Presentation</span></h4><p><span data-l="pt">Em breve</span><span data-l="en">Coming soon</span></p></div></div>
+  </div>
+</section>
+
+<section class="bloco" id="controlos">
+  <h2><img class="px" src="sprites/seat_arrow.png" alt=""><span data-l="pt">Controlos</span><span data-l="en">Controls</span></h2>
+  <div class="controlos moldura">
+    <div class="controlo"><span class="tecla">A</span><span class="tecla">D</span><span data-l="pt">Andar (Autocarro)</span><span data-l="en">Move (Bus)</span></div>
+    <div class="controlo"><span class="tecla"><span data-l="pt">Espaço</span><span data-l="en">Space</span></span><span data-l="pt">Saltar</span><span data-l="en">Jump</span></div>
+    <div class="controlo"><span class="tecla">🖱 Clicar</span><span data-l="pt">Abrir a torneira</span><span data-l="en">Turn on the tap</span></div>
+    <div class="controlo"><span class="tecla">🖱 Segurar</span><span data-l="pt">Regar (Padaria)</span><span data-l="en">Spray (Bakery)</span></div>
+    <div class="controlo"><span class="tecla">Esc</span><span class="tecla">P</span><span data-l="pt">Pausa</span><span data-l="en">Pause</span></div>
+    <div class="controlo"><span class="tecla">🎮 A</span><span data-l="pt">Saltar no comando</span><span data-l="en">Jump on gamepad</span></div>
+  </div>
+  <div class="acoes">
+    <a class="botao grande" href="wiki.html"><span data-l="pt">Abrir a wiki</span><span data-l="en">Open the wiki</span></a>
+    <a class="botao grande sec" href="https://github.com/yeezy3R/Not-My-Body">GitHub</a>
+  </div>
+</section>
+
+<footer><div>
+  <span>Not My Body · Game jam “Up Side Down”</span>
+  <span><span data-l="pt">Feito por</span><span data-l="en">Made by</span> <a href="https://github.com/yeezy3R">Diogo Ferreira</a></span>
+</div></footer>
+
+<script type="module">
+import { iniciarIdioma } from './js/idioma.js';
+iniciarIdioma({
+  pt: { title: 'Not My Body', desc: 'Sempre que adormece, acorda no corpo de outra pessoa… e vive uma vergonha do dia a dia. Jogo 2D para a game jam Up Side Down.' },
+  en: { title: 'Not My Body', desc: 'Every time they fall asleep, they wake up in someone else\'s body… and live through an everyday embarrassment. A 2D game for the Up Side Down game jam.' },
+});
+</script>
+</body>
+</html>
