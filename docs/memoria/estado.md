@@ -24,6 +24,10 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
   faz Refresh Assets sozinho quando há ficheiros novos. Salão do pensamento com móveis ao contrário (tema),
   mãos próprias (hoodie), Padaria sem anéis na mão direita. Falta: Auto Play no Unity e jogar à mão.
 
+- Branch `feat/autocarro-bancos` (sobre `fix/creditos`: créditos "Equipa" com os 3 nomes): no pensamento do
+  Autocarro, fila de bancos ocupados ao fundo (`BackRow`, 85%, 75% opaca) cujos passageiros seguem o herói
+  com os olhos (frames 10-11 dos `extra_*`) e viram-se quando passa; obstáculos novos banana, mochila, saco
+  de compras; no máximo 2 obstáculos seguidos. Compila; falta o Diogo jogar.
 - Intro nova (`IntroScreen`): cena `Intro.unity` criada e no Build Profile; Menu → Jogar → Intro testado (sem erros).
 
 ## Próximos passos

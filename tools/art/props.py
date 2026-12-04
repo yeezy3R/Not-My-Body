@@ -306,6 +306,52 @@ def puddle():
     return cv
 
 
+def banana():
+    cv = Cv(16, 8)
+    c = P['yellow']
+    core = mellipse(cv.M(), 8, 5, 3, 1.6)
+    peels = (mline(cv.M(), [(6, 5), (3, 6), (1, 7)], 2) | mline(cv.M(), [(10, 5), (13, 6), (14, 7)], 2)
+             | mline(cv.M(), [(8, 4), (9, 2), (11, 1)], 1))
+    cv.fill(peels, c)
+    cv.fill(peels & edge_bottom(peels), shade(c, .3))
+    body(cv, core, P['cream'], hl=.1)
+    cv.px(11, 1, P['brown_d']); cv.px(1, 7, P['brown']); cv.px(14, 7, P['brown'])
+    cv.outline()
+    return cv
+
+
+def backpack():
+    cv = Cv(18, 14)
+    c = P['green']
+    b = mellipse(cv.M(), 9, 8, 7.5, 4.6) | mrect(cv.M(), 3, 8, 15, 12)
+    pocket = mrect(cv.M(), 5, 8, 12, 12)
+    strap = mline(cv.M(), [(15, 7), (17, 10), (16, 13)], 1)
+    cv.fill(strap, P['green_d'])
+    body(cv, b, c)
+    cv.outline_mask(pocket, OUT); cv.fill(pocket, shade(c, .2))
+    cv.fill(mrect(cv.M(), 5, 8, 12, 8), P['yellow'])   # zip
+    cv.px(8, 9, P['gray_l'])
+    cv.fill(mrect(cv.M(), 2, 5, 3, 6), P['orange'])    # keychain
+    cv.outline()
+    return cv
+
+
+def groceries():
+    cv = Cv(22, 14)
+    bag_ = mpoly(cv.M(), [(1, 5), (11, 3), (13, 12), (2, 12)])
+    handle = mline(cv.M(), [(3, 5), (4, 1), (8, 0), (10, 3)], 1)
+    cv.fill(handle, P['gray_l'])
+    body(cv, bag_, P['white'], sh=.15)
+    cv.fill(mrect(cv.M(), 4, 7, 8, 9) & bag_, P['blue'])          # shop logo
+    cv.fill(mrect(cv.M(), 9, 3, 11, 6) & ~bag_ & mrect(cv.M(), 9, 3, 12, 6), P['lime'])  # leaf sticking out
+    for cx, cy in ((14.5, 10.5), (18.5, 11), (16.5, 7.5)):
+        o = mellipse(cv.M(), cx, cy, 2, 2)
+        cv.outline_mask(o, OUT); cv.fill(o, P['orange'])
+        cv.px(int(cx) - 1, int(cy) - 1, light(P['orange'], .5))
+    cv.outline()
+    return cv
+
+
 def bus_seat():
     cv = Cv(24, 24)
     back = mpoly(cv.M(), [(3, 2), (8, 2), (9, 15), (4, 15)])

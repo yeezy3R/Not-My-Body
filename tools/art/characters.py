@@ -14,7 +14,7 @@ def col(c):
 
 
 # ---------------------------------------------------------------- poses
-def make_poses(sp):
+def make_poses(sp, look=False):
     h = sp.get('h', 0)
     base = dict(dy=0, hx=0, hy=0, lean=0, breath=0, face='normal', sit=False)
 
@@ -42,10 +42,15 @@ def make_poses(sp):
                    far=[(11, 24), (8, 24), (5, 22)], near=[(13, 24), (15, 26), (16, 28)],
                    nearm=[(0, 0), (4, -2), (7, -5)], farm=[(0, 0), (-4, -2), (-7, -4)]))
     # sit
-    ps.append(pose(dy=4, sit=True, far=[(9, 26), (14, 26), (14, 28)], near=[(11, 26), (16, 26), (16, 28)],
-                   nearm=[(0, 0), (1, 3), (3, 4)], farm=[(0, 0), (1, 3), (3, 4)]))
+    sit_kw = dict(dy=4, sit=True, far=[(9, 26), (14, 26), (14, 28)], near=[(11, 26), (16, 26), (16, 28)],
+                  nearm=[(0, 0), (1, 3), (3, 4)], farm=[(0, 0), (1, 3), (3, 4)])
+    ps.append(pose(**sit_kw))
     # blush
     ps.append(pose(**stand_legs, face='blush', farm=[(0, 0), (-1, 5)], nearm=[(0, 0), (1, 4), (2, 4)]))
+    if look:
+        # 10-11: sentado, pupilas a olhar para trás / para a frente (figurantes que seguem o herói)
+        ps.append(pose(**sit_kw, face='look_back'))
+        ps.append(pose(**sit_kw, face='look_fwd'))
     return ps
 
 
@@ -310,6 +315,12 @@ def draw_character(sp, pose):
             mm = mrect(M(FW, FH), X + ex, Y + 5, X + ex + 1, Y + 8)
             cv.fill(mm, P['white']); cv.px(X + ex + 1, Y + 6, eye); cv.px(X + ex + 1, Y + 7, eye)
         cv.fill(mrect(M(FW, FH), X + 8, Y + 10, X + 9, Y + 11), OUT)
+    elif face in ('look_back', 'look_fwd'):
+        for ex in exs:
+            cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 6, X + ex + 1, Y + 8), P['white'])
+            px0 = X + ex - 1 if face == 'look_back' else X + ex
+            cv.fill(mrect(M(FW, FH), px0, Y + 7, px0 + 1, Y + 8), eye)
+        cv.px(X + 8, Y + 10, shade(skin, .6)); cv.px(X + 9, Y + 10, shade(skin, .6))
     elif face == 'happy':
         for ex in exs:
             cv.px(X + ex, Y + 7, eye); cv.px(X + ex + 1, Y + 6, eye); cv.px(X + ex + 2 if ex == 5 else X + ex + 1, Y + 7, eye) if False else cv.px(X + ex + 1, Y + 7, eye)
@@ -435,8 +446,8 @@ def draw_character(sp, pose):
     return cv
 
 
-def render(sp, mode=None, amt=1.0):
-    frames = [draw_character(sp, p) for p in make_poses(sp)]
+def render(sp, mode=None, amt=1.0, look=False):
+    frames = [draw_character(sp, p) for p in make_poses(sp, look)]
     s = strip(frames)
     if mode:
         s.a = map_rgba(s.a, mode, amt)
