@@ -59,7 +59,7 @@ public class ComingSoonScreen : ScreenBase
         me.Squash(0.8f, 1.2f);
         AudioManager.Jingle("jingle_end");
         caption.text = Loc.T("end.message");
-        caption.rectTransform.sizeDelta = new Vector2(600, 90);
+        caption.rectTransform.sizeDelta = new Vector2(640, 120); // 3 linhas
         yield return new WaitForSeconds(3.5f);
         var thanks = UIKit.LocText(canvas.transform, "end.thanks", 24, UIKit.Cream).Outlined(UIKit.Ink);
         thanks.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(500, 40));

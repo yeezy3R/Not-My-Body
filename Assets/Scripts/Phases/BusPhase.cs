@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Fase 1: o Autocarro. Tropeça no degrau; o pensamento corre num autocarro DE PERNAS PARA O AR
-// (câmara rodada 180°) com um rolo compressor atrás. Cada salto inverte o sentido do rolo.
+// (câmara rodada 180°) com um rolo compressor que vai e vem pelo autocarro todo: salta-lhe por cima.
 // O pensamento avança para -X no mundo, que com a câmara rodada é a direita do ecrã.
 // Tudo é medido em "d": a distância percorrida desde o início (d = -x no mundo do pensamento).
 public class BusPhase : PhaseBase
@@ -186,9 +186,7 @@ public class BusPhase : PhaseBase
         UpdateThought(dt);
         UpdateRoller(dt);
         UpdateReal(dt);
-        PlaceThought();
-        // Pisca enquanto está invulnerável depois do rolo.
-        thoughtHero.Renderer.enabled = invuln <= 0 || Mathf.Repeat(Time.time * 14f, 1f) > 0.35f;
+        PlaceThought(); // também faz o piscar da invulnerabilidade
     }
 
     private void UpdateThought(float dt)

@@ -23,7 +23,7 @@ Entre as duas metades há um **medidor de vergonha**. Sobe quando falhas e desce
 | Fase | Ecrã | Objetivo |
 | --- | --- | --- |
 | **Autocarro** | cima / baixo (o pensamento está de pernas para o ar) | Chegar ao único lugar livre. Salta os obstáculos e o rolo compressor que anda de uma ponta à outra do autocarro. |
-| **Padaria** | esquerda / direita | Deram-te o pão errado e ele virou monstro. Rega-o com a mangueira até murchar e desfaz as migalhas que ele cospe. |
+| **Padaria** | esquerda / direita (o pensamento também está de pernas para o ar: a água cai para cima) | Deram-te o pão errado e ele virou monstro. Rega-o com a mangueira até murchar e desfaz as migalhas que ele cospe. |
 | Cabeleireiro, Sala de aula, Apresentação | — | Em breve |
 
 ### Controlos

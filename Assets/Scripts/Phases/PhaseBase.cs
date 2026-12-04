@@ -96,7 +96,7 @@ public abstract class PhaseBase : MonoBehaviour
         }
 
         AudioManager.Music(MinigameMusic);
-        story.Hint(Loc.T(HintKey));
+        story.Hint(Loc.T(HintKey), 20f); // 8 s era pouco para descobrir a torneira
         shame.Locked = false;
         Playing = true;
         StartMinigame();

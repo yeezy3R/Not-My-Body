@@ -17,7 +17,7 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.
 
 ## Em curso
-- Branch `setup/not-my-body`: primeira versão jogável.
+- Branch `fix/tema-e-bugs`: Padaria invertida (tema), textos revistos (tagline, final), gotas congeladas na vitória, dica da torneira 20 s. Falta testar no Unity (Auto Play).
 
 ## Próximos passos
 1. Diogo joga o Autocarro e a Padaria; afinar números no Inspector.
