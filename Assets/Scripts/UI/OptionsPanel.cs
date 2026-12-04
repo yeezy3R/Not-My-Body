@@ -20,7 +20,12 @@ public static class OptionsPanel
         UIKit.LocText(rt, "opt.sfx", 16, UIKit.Ink, TextAnchor.MiddleLeft).rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(-90, -114), new Vector2(120, 24));
         UIKit.Slider(rt, AudioManager.SfxVolume, v => { AudioManager.SfxVolume = v; }, new Vector2(150, 24)).GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(70, -114), new Vector2(150, 24));
 
-        var lang = UIKit.Button(rt, "opt.lang", () => Loc.Current = Loc.Current == Loc.Lang.PT ? Loc.Lang.EN : Loc.Lang.PT, new Vector2(260, 32));
+        Action refresh = null; // etiqueta do ecrã inteiro (não é LocLabel), atualizada à mão
+        var lang = UIKit.Button(rt, "opt.lang", () =>
+        {
+            Loc.Current = Loc.Current == Loc.Lang.PT ? Loc.Lang.EN : Loc.Lang.PT;
+            refresh?.Invoke();
+        }, new Vector2(260, 32));
         lang.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0, -156), new Vector2(260, 32));
 
 #if !UNITY_WEBGL
@@ -34,7 +39,8 @@ public static class OptionsPanel
         fs.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0, -194), new Vector2(260, 32));
         fsLabel = fs.GetComponentInChildren<Text>();
         UnityEngine.Object.Destroy(fsLabel.GetComponent<LocLabel>());
-        fsLabel.text = $"{Loc.T("opt.fullscreen")}: {Loc.T(Screen.fullScreen ? "opt.on" : "opt.off")}";
+        refresh = () => fsLabel.text = $"{Loc.T("opt.fullscreen")}: {Loc.T(Screen.fullScreen ? "opt.on" : "opt.off")}";
+        refresh();
 #endif
 
         var back = UIKit.Button(rt, "ui.back", onBack, new Vector2(160, 32));

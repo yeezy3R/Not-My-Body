@@ -29,4 +29,12 @@ public static class DevAutoPlayHook
         Arm("auto", 2f, true);
         EditorApplication.isPlaying = true;
     }
+
+    [MenuItem("Tools/Not My Body/Menu Tour (bot)")]
+    private static void Tour()
+    {
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Menu.unity");
+        Arm("tour", 99f, false);
+        EditorApplication.isPlaying = true;
+    }
 }

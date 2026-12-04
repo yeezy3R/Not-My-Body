@@ -8,7 +8,7 @@ public static class Controls
     // Só para testes automáticos no editor (DevAutoPlay): quando ativo, substitui o input real.
     public static bool BotActive;
     public static float BotX;
-    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray;
+    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause;
     public static Vector2 BotMouse;
 
     public static float Horizontal()
@@ -62,6 +62,7 @@ public static class Controls
 
     public static bool PausePressed()
     {
+        if (BotPause) return true;
         var k = Keyboard.current;
         var g = Gamepad.current;
         return (k != null && (k.escapeKey.wasPressedThisFrame || k.pKey.wasPressedThisFrame))

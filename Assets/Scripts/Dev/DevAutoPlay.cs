@@ -26,15 +26,56 @@ public class DevAutoPlay : MonoBehaviour
         d.play = play;
     }
 
+    private string dir;
+
     private IEnumerator Start()
     {
-        var dir = System.IO.Path.GetFullPath(Application.dataPath + "/../tools/shots");
+        dir = System.IO.Path.GetFullPath(Application.dataPath + "/../tools/shots");
         System.IO.Directory.CreateDirectory(dir);
+        if (prefix == "tour") { play = false; yield return Tour(); yield break; }
         while (true)
         {
             yield return new WaitForSeconds(shotEvery);
             ScreenCapture.CaptureScreenshot($"{dir}/{prefix}_{shot++:00}.png");
         }
+    }
+
+    // Passeio pelos menus: opções, língua, créditos, pausa e final, com capturas.
+    private IEnumerator Tour()
+    {
+        yield return Wait(1.5f, "menu");
+        Click("Button menu.options"); yield return Wait(0.8f, "options_pt");
+        Click("Button opt.lang"); yield return Wait(0.8f, "options_en");
+        Click("Button opt.lang"); Click("Button ui.back"); yield return Wait(0.5f, null);
+        Click("Button menu.credits"); yield return Wait(1.5f, "credits");
+        Click("Button ui.back"); yield return Wait(1f, null);
+        Click("Button menu.play"); yield return Wait(3f, null);
+        Controls.BotPause = true; yield return null; Controls.BotPause = false;
+        yield return new WaitForSecondsRealtime(0.8f); Shot("pause"); yield return null; yield return null;
+        Click("Button menu.options"); yield return new WaitForSecondsRealtime(0.8f); Shot("pause_options"); yield return null; yield return null;
+        Click("Button ui.back"); yield return new WaitForSecondsRealtime(0.3f);
+        Click("Button pause.resume"); yield return Wait(1f, "resumed");
+        GameFlow.Load(GameFlow.ComingSoon); yield return Wait(3f, "soon");
+        Click("Button ui.continue"); yield return Wait(4f, "end_wake");
+        yield return Wait(4f, "end_message");
+        yield return Wait(2f, "end_buttons");
+        Click("Button menu.credits"); yield return Wait(1.5f, "credits_end");
+        Debug.Log("[Tour] fim");
+    }
+
+    private IEnumerator Wait(float s, string shotName)
+    {
+        yield return new WaitForSeconds(s);
+        if (shotName != null) { Shot(shotName); yield return null; yield return null; }
+    }
+
+    private void Shot(string n) => ScreenCapture.CaptureScreenshot($"{dir}/tour_{shot++:00}_{n}.png");
+
+    private static void Click(string name)
+    {
+        foreach (var b in FindObjectsByType<UnityEngine.UI.Button>())
+            if (b.name == name && b.isActiveAndEnabled) { b.onClick.Invoke(); return; }
+        Debug.LogWarning("[Tour] botão em falta: " + name);
     }
 
     private void Update()
