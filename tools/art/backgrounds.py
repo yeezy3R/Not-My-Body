@@ -1,0 +1,504 @@
+"""320x180 opaque backgrounds. Floor surface at y=152 everywhere."""
+import math
+import random
+import numpy as np
+from PIL import Image, ImageDraw
+from palette import P, OUT, mix, shade, light, map_rgba
+
+W, H = 320, 180
+FLOOR = 152
+
+
+def new(c, w=W, h=H):
+    im = Image.new('RGBA', (w, h), (*c, 255))
+    return im, ImageDraw.Draw(im)
+
+
+def R(d, x0, y0, x1, y1, c, outline=None):
+    d.rectangle([x0, y0, x1, y1], fill=(*c, 255), outline=(*outline, 255) if outline else None)
+
+
+def finish(im, mode, amt=1.0):
+    a = np.array(im)
+    a[..., 3] = 255
+    if mode:
+        a = map_rgba(a, mode, amt, keep_outline=False)
+    return Image.fromarray(a, 'RGBA')
+
+
+def vgrad(d, x0, y0, x1, y1, c0, c1, steps=None):
+    hgt = y1 - y0 + 1
+    for i in range(hgt):
+        t = i / max(1, hgt - 1)
+        if steps:
+            t = round(t * steps) / steps
+        d.line([x0, y0 + i, x1, y0 + i], fill=(*mix(c0, c1, t), 255))
+
+
+def dither_band(d, x0, x1, y, c):
+    for x in range(x0, x1 + 1, 2):
+        d.point((x + (y % 2), y), fill=(*c, 255))
+
+
+# ------------------------------------------------------------ outside street
+def street_strip(w, seed, sky0, sky1, bcols, win_c, h=70):
+    im, d = new(sky0, w, h)
+    vgrad(d, 0, 0, w - 1, h - 1, sky0, sky1, steps=6)
+    rnd = random.Random(seed)
+    # far buildings
+    x = 0
+    while x < w:
+        bw = rnd.randint(14, 30); bh = rnd.randint(18, 40)
+        R(d, x, h - bh - 14, x + bw, h, bcols[0])
+        x += bw + rnd.randint(0, 4)
+    x = rnd.randint(-10, 0)
+    while x < w:
+        bw = rnd.randint(22, 44); bh = rnd.randint(14, 34)
+        c = rnd.choice(bcols[1:])
+        R(d, x, h - bh - 6, x + bw, h, c)
+        R(d, x, h - bh - 6, x + bw, h - bh - 5, light(c, .25))
+        for wy in range(h - bh, h - 10, 6):
+            for wx in range(x + 3, x + bw - 3, 6):
+                R(d, wx, wy, wx + 2, wy + 2, win_c)
+        x += bw + rnd.randint(2, 10)
+    # trees + lamp posts
+    for i in range(6):
+        tx = rnd.randint(0, w)
+        d.ellipse([tx - 7, h - 24, tx + 7, h - 10], fill=(*bcols[-1], 255))
+        R(d, tx - 1, h - 12, tx, h - 6, shade(bcols[-1], .4))
+    # pavement
+    R(d, 0, h - 6, w, h, light(bcols[0], .3))
+    return im
+
+
+# ------------------------------------------------------------ bus (real)
+def bus_real():
+    wall = P['cream']; panel = mix(P['teal'], P['gray_l'], .35)
+    im, d = new(wall)
+    # ceiling
+    R(d, 0, 0, W, 12, P['gray_l']); R(d, 0, 12, W, 13, P['gray'])
+    for x in range(70, W, 64):
+        R(d, x, 4, x + 40, 7, P['white']); R(d, x, 8, x + 40, 8, P['gray'])
+    # advert band
+    R(d, 54, 15, W, 29, mix(wall, P['gray_l'], .5))
+    rnd = random.Random(2)
+    for x in range(60, W - 30, 52):
+        c = rnd.choice([P['yellow'], P['pink'], P['lime'], P['cyan']])
+        R(d, x, 17, x + 44, 27, c, outline=shade(c, .4))
+        R(d, x + 4, 20, x + 22, 21, P['white']); R(d, x + 4, 23, x + 16, 24, P['white'])
+        d.ellipse([x + 30, 18, x + 40, 26], fill=(*light(c, .5), 255))
+    # windows
+    out = street_strip(W, 11, P['white'], P['gray_l'], [P['gray_l'], P['gray'], P['lilac'], P['brown_l'], P['green']],
+                       P['yellow_l'])
+    wins = [(62, 120), (128, 186), (194, 252), (260, 316)]
+    for x0, x1 in wins:
+        R(d, x0 - 2, 32, x1 + 2, 98, P['gray_d'])
+        im.paste(out.crop((x0, 0, x1 + 1, 63)), (x0, 34))
+        # glass sheen
+        for k in range(3):
+            d.line([x0 + 6 + k * 3, 94, x0 + 28 + k * 3, 36], fill=(*P['white'], 255))
+        R(d, x0, 34, x1, 35, P['gray']); R(d, x0, 64, x1, 65, P['gray_d'])   # sliding frame
+        d.rectangle([x0 - 2, 32, x1 + 2, 98], outline=(*OUT, 255))
+    # lower wall panel
+    R(d, 54, 100, W, FLOOR - 1, panel)
+    R(d, 54, 100, W, 103, shade(panel, .25)); R(d, 54, 104, W, 104, light(panel, .3))
+    for x in range(70, W, 64):
+        R(d, x, 130, x + 30, 140, shade(panel, .2))
+        for gx in range(x + 2, x + 30, 4):
+            R(d, gx, 132, gx + 1, 138, shade(panel, .45))
+    # stop button
+    R(d, 228, 108, 238, 118, P['gray_d']); d.ellipse([230, 110, 236, 116], fill=(*P['red'], 255))
+    # door (left)
+    R(d, 0, 14, 53, FLOOR, P['gray'])
+    for x0 in (4, 28):
+        R(d, x0, 22, x0 + 20, 148, P['gray_d'])
+        im.paste(out.crop((x0 + 2, 0, x0 + 19, 63)), (x0 + 2, 26))
+        R(d, x0 + 2, 90, x0 + 18, 146, mix(P['gray_l'], P['white'], .4))
+        im.paste(out.crop((x0 + 2, 4, x0 + 19, 60)).resize((17, 56)), (x0 + 2, 90))
+        d.line([x0 + 4, 140, x0 + 16, 96], fill=(*P['white'], 255))
+        R(d, x0 + 2, 88, x0 + 18, 89, P['gray_d'])
+        d.rectangle([x0, 22, x0 + 20, 148], outline=(*OUT, 255))
+    # handrails + straps
+    rail = P['yellow']
+    R(d, 54, 22, W, 24, rail); R(d, 54, 24, W, 24, shade(rail, .3))
+    for x in range(70, W, 26):
+        d.line([x, 25, x, 36], fill=(*P['ink'], 255))
+        d.ellipse([x - 3, 36, x + 3, 43], outline=(*P['ink'], 255), width=2)
+    for px in (52, 124, 190, 256):
+        R(d, px, 24, px + 2, FLOOR - 1, rail); R(d, px + 2, 24, px + 2, FLOOR - 1, shade(rail, .35))
+        R(d, px, 24, px, FLOOR - 1, light(rail, .4))
+        R(d, px - 1, FLOOR - 3, px + 3, FLOOR - 1, P['gray_d'])
+    # floor
+    R(d, 50, FLOOR, W, H, P['ink'])
+    R(d, 50, FLOOR, W, FLOOR + 6, P['gray_d'])
+    for x in range(50, W, 4):
+        R(d, x, FLOOR + 1, x + 1, FLOOR + 5, P['gray'])
+    R(d, 0, FLOOR + 7, W, FLOOR + 8, OUT)
+    for y in range(FLOOR + 10, H, 6):
+        R(d, 0, y, W, y, shade(P['ink'], .3))
+    # entrance step well (x 0..50): tread 1 at y=157 (x 20..49), tread 2 at y=162 (x 0..19)
+    R(d, 0, FLOOR, 49, H, P['ink'])
+    R(d, 20, 157, 49, 160, P['gray_d']); R(d, 20, 157, 49, 157, P['yellow'])
+    R(d, 0, 162, 19, 165, P['gray_d']); R(d, 0, 162, 19, 162, P['yellow'])
+    R(d, 49, FLOOR, 50, 157, P['gray_d']); R(d, 50, FLOOR, 53, FLOOR, P['yellow'])
+    R(d, 19, 157, 20, 162, P['gray_d'])
+    R(d, 0, 166, 49, H, OUT)
+    return finish(im, 'real', 1.0)
+
+
+# ------------------------------------------------------------ bus (thought, tileable)
+def bus_thought():
+    TW = W
+    big, d = new(P['pink'], TW * 3, H)
+    wall = P['pink']; wall2 = P['orange']
+
+    def wob(x, y, a=3.0, k=2):
+        return a * math.sin(2 * math.pi * k * x / TW + y * 0.05)
+    # wall gradient bands (vertical stripes of slightly varied pink, periodic)
+    for x in range(TW * 3):
+        t = 0.5 + 0.5 * math.sin(2 * math.pi * 4 * x / TW)
+        d.line([x, 0, x, FLOOR], fill=(*mix(P['pink'], P['lilac'], t * .35), 255))
+    # ceiling with perspective lines (wobbly)
+    vgrad(d, 0, 0, TW * 3 - 1, 22, P['purple'], P['pink'], steps=5)
+    for x in range(0, TW * 3, 20):
+        d.line([x, 0, x + 10 + wob(x, 0, 4), 22], fill=(*P['lilac'], 255), width=1)
+    # wavy rail
+    rnd = random.Random(42)
+    clouds = [(rnd.randint(0, TW), rnd.randint(42, 80), rnd.randint(8, 14)) for _ in range(7)]
+    for tile in range(3):
+        ox = tile * TW
+        for wi in range(4):
+            x0 = ox + wi * 80 + 10
+            x1 = x0 + 62
+            tl = (x0 + 3, 34 + 3 * math.sin(wi * 1.7)); tr = (x1 + 4, 30 + 4 * math.cos(wi * 2.1))
+            br = (x1 - 2, 102 + 3 * math.sin(wi * 2.9)); bl = (x0 - 3, 98 + 4 * math.cos(wi * 1.3))
+            frame = [(tl[0] - 4, tl[1] - 4), (tr[0] + 4, tr[1] - 4), (br[0] + 4, br[1] + 4), (bl[0] - 4, bl[1] + 4)]
+            d.polygon(frame, fill=(*P['yellow'], 255), outline=(*OUT, 255))
+            d.polygon([tl, tr, br, bl], fill=(*P['cyan'], 255), outline=(*OUT, 255))
+        # sky gradient inside windows: horizontal light band
+    # clouds and sky (drawn through a mask of window pixels)
+    a = np.array(big)
+    cyan = np.all(a[..., :3] == np.array(P['cyan']), axis=-1)
+    sky, sd = new(P['cyan'], TW * 3, H)
+    vgrad(sd, 0, 25, TW * 3 - 1, 110, P['blue'], P['cyan'], steps=5)
+    for tile in range(3):
+        for cx, cy, r in clouds:
+            cx += tile * TW
+            for dx, dy, rr in [(0, 0, r), (-r, 3, r * .7), (r, 3, r * .75), (r * .4, -r * .5, r * .7)]:
+                sd.ellipse([cx + dx - rr - 1, cy + dy - rr * .8 - 1, cx + dx + rr + 1, cy + dy + rr * .8 + 1],
+                           fill=(*OUT, 255))
+            for dx, dy, rr in [(0, 0, r), (-r, 3, r * .7), (r, 3, r * .75), (r * .4, -r * .5, r * .7)]:
+                sd.ellipse([cx + dx - rr, cy + dy - rr * .8, cx + dx + rr, cy + dy + rr * .8], fill=(*P['white'], 255))
+            sd.ellipse([cx - r * .5, cy + 2, cx + r * .9, cy + r * .6], fill=(*P['gray_l'], 255))
+        # tiny buildings tumbling at the bottom of the windows
+        for bx in range(0, TW, 23):
+            bh = 6 + (bx * 7) % 13
+            sd.polygon([(tile * TW + bx, 104), (tile * TW + bx + 3, 104 - bh), (tile * TW + bx + 16, 102 - bh),
+                        (tile * TW + bx + 18, 104)], fill=(*P['purple'], 255), outline=(*OUT, 255))
+    sa = np.array(sky)
+    a[cyan] = sa[cyan]
+    big = Image.fromarray(a, 'RGBA'); d = ImageDraw.Draw(big)
+    # rail with straps
+    for x in range(TW * 3):
+        y = 22 + wob(x, 0, 2.5, 3)
+        d.rectangle([x, y, x, y + 2], fill=(*P['lime'], 255))
+        d.point((x, y + 3), fill=(*OUT, 255)); d.point((x, y - 1), fill=(*OUT, 255))
+    for x in range(10, TW * 3, 40):
+        y = 22 + wob(x, 0, 2.5, 3)
+        d.line([x, y + 3, x + 3, y + 14], fill=(*OUT, 255), width=1)
+        d.ellipse([x - 1, y + 14, x + 8, y + 23], outline=(*OUT, 255), width=3)
+        d.ellipse([x, y + 15, x + 7, y + 22], outline=(*P['yellow'], 255), width=1)
+    # lower wall: zigzag orange band + dots
+    R(d, 0, 108, TW * 3, FLOOR - 1, P['orange'])
+    for x in range(0, TW * 3, 16):
+        d.polygon([(x, 108), (x + 8, 116), (x + 16, 108)], fill=(*P['yellow'], 255))
+    R(d, 0, 107, TW * 3, 107, OUT)
+    for x in range(4, TW * 3, 20):
+        for y in (126, 140):
+            d.ellipse([x + (y % 20), y, x + (y % 20) + 5, y + 5], fill=(*P['red'], 255))
+    # floor: perspective checker
+    R(d, 0, FLOOR, TW * 3, H, P['purple'])
+    for x in range(0, TW * 3, 16):
+        for row, (y0, y1) in enumerate([(FLOOR, 158), (158, 166), (166, 180)]):
+            if ((x // 16) + row) % 2 == 0:
+                sh = row * 3
+                d.polygon([(x - sh, y0), (x + 16 - sh, y0), (x + 16 - sh - 3, y1), (x - sh - 3, y1)],
+                          fill=(*P['yellow'], 255))
+    R(d, 0, FLOOR, TW * 3, FLOOR, OUT)
+    # wobbly poles
+    for tile in range(3):
+        for px0 in (76, 236):
+            for y in range(24, FLOOR):
+                x = tile * TW + px0 + 4 * math.sin(y / 14.0 + px0)
+                d.rectangle([x - 1, y, x + 3, y], fill=(*OUT, 255))
+                d.rectangle([x, y, x + 2, y], fill=(*P['orange'], 255))
+                d.point((x + 2, y), fill=(*P['red'], 255)); d.point((x, y), fill=(*P['yellow_l'], 255))
+    im = big.crop((TW, 0, TW * 2, H))
+    return finish(im, 'thought', .4)
+
+
+# ------------------------------------------------------------ bakery
+def draw_bread(d, x, y, kind, c, angry=False):
+    o = (*OUT, 255)
+    if kind == 'loaf':
+        d.ellipse([x, y - 8, x + 14, y], fill=(*c, 255), outline=o)
+        for k in range(3):
+            d.line([x + 3 + k * 4, y - 6, x + 5 + k * 4, y - 3], fill=(*light(c, .4), 255))
+    elif kind == 'round':
+        d.ellipse([x, y - 9, x + 11, y], fill=(*c, 255), outline=o)
+        d.line([x + 3, y - 5, x + 8, y - 5], fill=(*light(c, .45), 255))
+    elif kind == 'baguette':
+        d.polygon([(x, y), (x + 5, y - 22), (x + 9, y - 21), (x + 4, y + 1)], fill=(*c, 255), outline=o)
+        for k in range(3):
+            d.point((x + 4 + k, y - 6 - k * 6), fill=(*light(c, .45), 255))
+    elif kind == 'croissant':
+        d.chord([x, y - 8, x + 14, y + 6], 180, 360, fill=(*c, 255), outline=o)
+        for k in (4, 7, 10):
+            d.line([x + k, y - 6, x + k, y - 1], fill=(*shade(c, .3), 255))
+    if angry:
+        cx = x + 5
+        d.point((cx, y - 5), fill=o); d.point((cx + 3, y - 5), fill=o)
+        d.line([cx - 1, y - 7, cx, y - 6], fill=o); d.line([cx + 3, y - 6, cx + 4, y - 7], fill=o)
+
+
+def bakery(thought=False):
+    wall = P['lilac'] if thought else P['cream']
+    im, d = new(wall)
+    if thought:
+        vgrad(d, 0, 0, W - 1, FLOOR, P['purple'], P['pink'], steps=7)
+    else:
+        vgrad(d, 0, 0, W - 1, 110, light(P['cream'], .2), P['cream'], steps=4)
+    # stripes wallpaper
+    for x in range(0, W, 12):
+        R(d, x, 14, x + 3, 108, mix(wall if not thought else P['purple'], P['pink'] if thought else P['brown_l'], .18))
+    # ceiling trim
+    R(d, 0, 0, W, 8, P['brown'] if not thought else P['navy']); R(d, 0, 8, W, 9, OUT)
+    # lower tiles
+    tile = P['white'] if not thought else P['cyan']
+    R(d, 0, 110, W, FLOOR - 1, tile)
+    for y in range(110, FLOOR, 7):
+        R(d, 0, y, W, y, P['gray_l'] if not thought else P['blue'])
+    for x in range(0, W, 10):
+        for y in range(110, FLOOR, 14):
+            R(d, x, y, x, y + 6, P['gray_l'] if not thought else P['blue'])
+            R(d, x + 5, y + 7, x + 5, y + 13, P['gray_l'] if not thought else P['blue'])
+    R(d, 0, 108, W, 109, P['brown'])
+    # window (left)
+    R(d, 12, 30, 92, 104, P['brown_d'])
+    if not thought:
+        out = street_strip(80, 5, P['white'], P['gray_l'], [P['gray_l'], P['gray'], P['brown_l'], P['lilac'], P['green']],
+                           P['yellow_l'], h=70)
+        im.paste(out, (14, 32))
+    else:
+        R(d, 14, 32, 90, 102, P['navy'])
+        vgrad(d, 14, 32, 90, 102, P['navy'], P['purple'], steps=5)
+        for cx, cy in [(24, 44), (60, 40), (82, 52), (40, 58)]:
+            d.ellipse([cx - 12, cy - 6, cx + 12, cy + 6], fill=(*shade(P['purple'], .4), 255))
+        d.line([(58, 32), (52, 52), (60, 54), (48, 80)], fill=(*P['yellow'], 255), width=3)
+        d.line([(58, 32), (52, 52), (60, 54), (48, 80)], fill=(*P['white'], 255), width=1)
+        for i in range(20):
+            x = 16 + (i * 37) % 74; y = 60 + (i * 13) % 40
+            d.line([x, y, x - 2, y + 4], fill=(*P['cyan'], 255))
+    R(d, 51, 30, 53, 104, P['brown_d']); R(d, 12, 66, 92, 67, P['brown_d'])
+    d.rectangle([12, 30, 92, 104], outline=(*OUT, 255))
+    R(d, 8, 104, 96, 108, P['brown_l']); d.rectangle([8, 104, 96, 108], outline=(*OUT, 255))
+    # sign
+    sc = P['brown_l'] if not thought else P['yellow']
+    R(d, 160, 12, 266, 26, sc); d.rectangle([160, 12, 266, 26], outline=(*OUT, 255))
+    draw_bread(d, 166, 23, 'croissant', P['orange']); draw_bread(d, 246, 24, 'round', P['orange'])
+    for i, x in enumerate(range(186, 240, 8)):
+        R(d, x, 16, x + 5, 22, P['brown_d'] if not thought else P['red'])
+    # shelves
+    rnd = random.Random(7)
+    breadc = [P['brown_l'], P['orange'], mix(P['brown_l'], P['brown'], .5)]
+    for sy in (48, 72, 96):
+        R(d, 112, sy, 316, sy + 3, P['brown']); R(d, 112, sy + 4, 316, sy + 4, OUT)
+        x = 116
+        while x < 300:
+            kind = rnd.choice(['loaf', 'round', 'baguette', 'croissant', 'loaf'])
+            c = rnd.choice(breadc)
+            if thought:
+                c = rnd.choice([P['orange'], P['yellow'], P['red']])
+            draw_bread(d, x, sy - 1, kind, c, angry=thought and rnd.random() < .5)
+            x += {'loaf': 17, 'round': 14, 'baguette': 11, 'croissant': 17}[kind]
+    # baguette basket
+    R(d, 292, 104, 314, 112, P['brown']); d.rectangle([292, 104, 314, 112], outline=(*OUT, 255))
+    # counter (right 2/3)
+    cx0 = 107
+    top = P['brown_l'] if not thought else P['yellow']
+    front = P['brown'] if not thought else P['red']
+    R(d, cx0, 112, W, FLOOR - 1, front)
+    for x in range(cx0 + 8, W, 16):
+        R(d, x, 118, x + 1, FLOOR - 4, shade(front, .3))
+    R(d, cx0 - 2, 108, W, 112, top); d.rectangle([cx0 - 2, 108, W + 2, 112], outline=(*OUT, 255))
+    R(d, cx0, 113, W, 114, shade(front, .4))
+    d.line([cx0, 112, cx0, FLOOR], fill=(*OUT, 255))
+    # glass display
+    gx0, gx1 = 140, 236
+    glass = mix(P['cyan'], P['white'], .55) if not thought else P['cyan']
+    R(d, gx0, 78, gx1, 107, glass)
+    R(d, gx0, 92, gx1, 93, P['gray_l'])
+    for i, x in enumerate(range(gx0 + 4, gx1 - 14, 16)):
+        draw_bread(d, x, 91, 'croissant' if i % 2 else 'round', P['orange'] if i % 3 else P['pink'])
+        draw_bread(d, x + 2, 106, 'loaf' if i % 2 else 'croissant', P['brown_l'] if not thought else P['yellow'])
+    for k in range(2):
+        d.line([gx0 + 8 + k * 5, 104, gx0 + 20 + k * 5, 80], fill=(*P['white'], 255))
+    d.rectangle([gx0, 78, gx1, 107], outline=(*OUT, 255))
+    # cash register
+    R(d, 262, 92, 292, 107, P['gray'] if not thought else P['lime'])
+    R(d, 266, 86, 286, 92, P['gray_d']); R(d, 268, 88, 284, 90, P['lime'] if not thought else P['yellow'])
+    d.rectangle([262, 92, 292, 107], outline=(*OUT, 255)); d.rectangle([266, 86, 286, 92], outline=(*OUT, 255))
+    for x in range(266, 290, 4):
+        R(d, x, 96, x + 2, 97, P['white'])
+    # hanging lamps
+    for lx in (140, 220):
+        d.line([lx, 9, lx, 30], fill=(*OUT, 255))
+        d.chord([lx - 8, 28, lx + 8, 42], 180, 360, fill=(*(P['green_d'] if not thought else P['lime']), 255),
+                outline=(*OUT, 255))
+        d.ellipse([lx - 2, 33, lx + 2, 37], fill=(*P['yellow_l'], 255))
+    # floor
+    fl1, fl2 = (P['gray_l'], P['brown_l']) if not thought else (P['yellow'], P['purple'])
+    R(d, 0, FLOOR, W, H, fl1)
+    for row, (y0, y1) in enumerate([(FLOOR, 159), (159, 168), (168, 180)]):
+        for x in range(-20, W + 20, 16):
+            if ((x // 16) + row) % 2:
+                s = row * 3
+                d.polygon([(x - s, y0), (x + 16 - s, y0), (x + 13 - s, y1), (x - 3 - s, y1)], fill=(*fl2, 255))
+    R(d, 0, FLOOR, W, FLOOR, OUT)
+    if thought:
+        # flour clouds
+        for (cx, cy, r) in [(40, 128, 10), (110, 20, 8), (200, 60, 12), (300, 132, 9), (150, 140, 7), (280, 40, 7)]:
+            for dx, dy, rr in [(0, 0, r), (-r, 2, r * .7), (r, 2, r * .7)]:
+                d.ellipse([cx + dx - rr - 1, cy + dy - rr * .7 - 1, cx + dx + rr + 1, cy + dy + rr * .7 + 1],
+                          fill=(*OUT, 255))
+            for dx, dy, rr in [(0, 0, r), (-r, 2, r * .7), (r, 2, r * .7)]:
+                d.ellipse([cx + dx - rr, cy + dy - rr * .7, cx + dx + rr, cy + dy + rr * .7], fill=(*P['white'], 255))
+            d.ellipse([cx - r * .6, cy, cx + r * .6, cy + r * .5], fill=(*P['gray_l'], 255))
+        a = np.array(im).astype(float)
+        yy, xx = np.mgrid[0:H, 0:W]
+        v = ((xx - W / 2) / (W * .62)) ** 2 + ((yy - H / 2) / (H * .62)) ** 2
+        f = np.clip(1 - (v - .45) * .5, .6, 1)[..., None]
+        a[..., :3] = a[..., :3] * f + np.array(P['purple']) * (1 - f)
+        im = Image.fromarray(a.astype(np.uint8), 'RGBA')
+        return finish(im, 'thought', .35)
+    return finish(im, 'real', 1.0)
+
+
+# ------------------------------------------------------------ bedroom
+def bedroom():
+    im, d = new(P['blue_d'])
+    vgrad(d, 0, 0, W - 1, FLOOR, P['navy'], P['blue_d'], steps=5)
+    # window with moon
+    R(d, 46, 26, 126, 100, P['brown_d'])
+    vgrad(d, 50, 30, 122, 96, P['navy'], P['blue_d'], steps=4)
+    rnd = random.Random(9)
+    for _ in range(18):
+        d.point((rnd.randint(52, 120), rnd.randint(32, 94)), fill=(*P['yellow_l'], 255))
+    d.ellipse([88, 36, 110, 58], fill=(*P['yellow_l'], 255))
+    d.ellipse([82, 32, 102, 54], fill=(*P['navy'], 255))
+    R(d, 85, 30, 87, 96, P['brown_d']); R(d, 50, 62, 122, 64, P['brown_d'])
+    d.rectangle([46, 26, 126, 100], outline=(*OUT, 255))
+    # curtains
+    for x0, x1 in ((36, 52), (120, 136)):
+        R(d, x0, 20, x1, 112, P['purple'])
+        for x in range(x0 + 3, x1, 5):
+            R(d, x, 22, x, 112, shade(P['purple'], .3))
+        d.rectangle([x0, 20, x1, 112], outline=(*OUT, 255))
+    R(d, 30, 18, 142, 20, P['gray']); d.rectangle([30, 18, 142, 20], outline=(*OUT, 255))
+    # moonlight beam
+    a = np.array(im).astype(float)
+    beam = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(beam).polygon([(52, 30), (122, 30), (240, FLOOR + 20), (110, FLOOR + 20)], fill=60)
+    b = np.array(beam)[..., None] / 255.0
+    a[..., :3] = a[..., :3] * (1 - b) + np.array(P['lilac']) * b
+    im = Image.fromarray(a.astype(np.uint8), 'RGBA'); d = ImageDraw.Draw(im)
+    # poster + shelf
+    R(d, 160, 40, 186, 72, P['teal']); d.ellipse([166, 46, 180, 60], fill=(*P['yellow'], 255))
+    d.rectangle([160, 40, 186, 72], outline=(*OUT, 255))
+    R(d, 196, 54, 236, 57, P['brown']); d.rectangle([196, 54, 236, 57], outline=(*OUT, 255))
+    for i, x in enumerate(range(200, 228, 5)):
+        c = [P['red'], P['green'], P['yellow'], P['blue'], P['pink'], P['lilac']][i]
+        R(d, x, 44 - (i % 2) * 2, x + 3, 53, c)
+    # bed (right)
+    R(d, 296, 92, 304, FLOOR, P['brown']); d.rectangle([296, 92, 304, FLOOR], outline=(*OUT, 255))
+    R(d, 186, 118, 300, 140, P['brown']); d.rectangle([186, 118, 300, 140], outline=(*OUT, 255))
+    R(d, 190, 140, 196, FLOOR, P['brown_d'])
+    R(d, 186, 108, 298, 120, P['white']); d.rectangle([186, 108, 298, 120], outline=(*OUT, 255))
+    d.rounded_rectangle([268, 98, 294, 110], 4, fill=(*P['white'], 255), outline=(*OUT, 255))
+    d.rounded_rectangle([184, 104, 266, 128], 5, fill=(*P['blue'], 255), outline=(*OUT, 255))
+    for x in range(190, 262, 10):
+        d.line([x, 106, x + 4, 126], fill=(*shade(P['blue'], .3), 255))
+    # nightstand + clock
+    R(d, 312, 124, W, FLOOR, P['brown']); R(d, 150, 124, 176, FLOOR, P['brown'])
+    d.rectangle([150, 124, 176, FLOOR], outline=(*OUT, 255)); R(d, 152, 136, 174, 136, OUT)
+    R(d, 154, 114, 170, 123, P['ink']); d.rectangle([154, 114, 170, 123], outline=(*OUT, 255))
+    for x in (156, 160, 165):
+        R(d, x, 117, x + 2, 120, P['red'])
+    d.point((163, 117), fill=(*P['red'], 255)); d.point((163, 120), fill=(*P['red'], 255))
+    # floor
+    R(d, 0, FLOOR, W, H, P['brown_d'])
+    for y in range(FLOOR + 6, H, 7):
+        R(d, 0, y, W, y, shade(P['brown_d'], .3))
+    for x in range(0, W, 30):
+        R(d, x, FLOOR, x, H, shade(P['brown_d'], .3))
+    R(d, 0, FLOOR, W, FLOOR, OUT)
+    R(d, 60, 168, 140, 172, P['red_d'])  # rug edge
+    a = np.array(im).astype(float)
+    a[..., :3] = a[..., :3] * .62 + np.array(P['navy']) * .38   # night tint
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
+# ------------------------------------------------------------ menu
+def skyline(seed, w, h, cols, win_c, lit=.35):
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    rnd = random.Random(seed)
+    for layer, c in enumerate(cols):
+        x = rnd.randint(-10, 0)
+        while x < w:
+            bw = rnd.randint(14, 30); bh = rnd.randint(14, h - 4) if layer == 0 else rnd.randint(10, h - 14)
+            y0 = h - bh
+            d.rectangle([x, y0, x + bw, h], fill=(*c, 255), outline=(*OUT, 255))
+            if rnd.random() < .3:
+                d.rectangle([x + bw // 2 - 1, y0 - 6, x + bw // 2, y0], fill=(*c, 255))
+            for wy in range(y0 + 3, h - 3, 5):
+                for wx in range(x + 3, x + bw - 2, 5):
+                    if rnd.random() < lit:
+                        d.rectangle([wx, wy, wx + 1, wy + 2], fill=(*win_c, 255))
+            x += bw + rnd.randint(-2, 6)
+    return im
+
+
+def menu():
+    im, d = new(P['navy'])
+    vgrad(d, 0, 0, W - 1, H // 2, P['purple'], P['navy'], steps=8)
+    vgrad(d, 0, H // 2, W - 1, H - 1, P['navy'], P['purple'], steps=8)
+    rnd = random.Random(31)
+    for _ in range(90):
+        x, y = rnd.randint(0, W - 1), rnd.randint(30, 150)
+        c = rnd.choice([P['white'], P['yellow_l'], P['lilac']])
+        d.point((x, y), fill=(*c, 255))
+        if rnd.random() < .12:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                d.point((x + dx, y + dy), fill=(*P['lilac'], 255))
+    # moon (crescent, left) and a mirrored one (right)
+    def crescent(x0, y0, r, dx, dy, c):
+        m = Image.new('L', (W, H), 0); md = ImageDraw.Draw(m)
+        md.ellipse([x0, y0, x0 + r, y0 + r], fill=255); md.ellipse([x0 + dx, y0 + dy, x0 + dx + r, y0 + dy + r], fill=0)
+        im.paste((*c, 255), (0, 0), m)
+    crescent(22, 70, 20, 6, -4, P['yellow_l'])
+    crescent(280, 92, 18, -5, 4, P['pink'])
+    bottom = skyline(4, W, 52, [P['blue_d'], P['purple']], P['yellow'])
+    top = skyline(8, W, 52, [P['purple'], P['pink']], P['cyan']).transpose(Image.FLIP_TOP_BOTTOM)
+    im.alpha_composite(bottom, (0, H - 52)); im.alpha_composite(top, (0, 0))
+    d = ImageDraw.Draw(im)
+    # dreamy clouds
+    for cx, cy in [(70, 60), (250, 64), (120, 124), (210, 118)]:
+        for dx, rr in [(-8, 6), (0, 8), (9, 6)]:
+            d.ellipse([cx + dx - rr, cy - rr * .6, cx + dx + rr, cy + rr * .6], fill=(*mix(P['lilac'], P['purple'], .4), 255))
+    return finish(im, None)
+
+
+ALL = {
+    'bus_real': bus_real, 'bus_thought': bus_thought, 'bakery_real': lambda: bakery(False),
+    'bakery_thought': lambda: bakery(True), 'bedroom': bedroom, 'menu': menu,
+}

@@ -1,0 +1,98 @@
+"""Generate ALL art for Not My Body. Run from project root:  python tools/art/generate.py"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+OUT_DIR = os.path.join(ROOT, 'Assets', 'Art')
+
+from PIL import Image  # noqa: E402
+import characters as ch  # noqa: E402
+import specs  # noqa: E402
+import backgrounds as bg  # noqa: E402
+import props as pr  # noqa: E402
+import ui  # noqa: E402
+from pix import strip  # noqa: E402
+
+written = []
+
+
+def save(img, sub, name):
+    if not isinstance(img, Image.Image):
+        img = img.img()
+    d = os.path.join(OUT_DIR, sub)
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, name)
+    img.save(p)
+    written.append((f'{sub}/{name}', img.size))
+    return img
+
+
+def characters():
+    save(ch.render(specs.HERO_BUS, 'real', .5), 'Characters', 'hero_bus.png')
+    save(ch.render(specs.HERO_BUS_T, 'thought', 1.0), 'Characters', 'hero_bus_thought.png')
+    save(ch.render(specs.HERO_BAKERY, 'real', .5), 'Characters', 'hero_bakery.png')
+    save(ch.render(specs.HERO_BAKERY_T, 'thought', 1.0), 'Characters', 'hero_bakery_thought.png')
+    save(ch.render(specs.HERO_SELF), 'Characters', 'hero_self.png')
+    save(ch.render(specs.BAKER, 'real', .4), 'Characters', 'npc_baker.png')
+    for i, e in enumerate(specs.EXTRAS, 1):
+        save(ch.render(e, 'real', .4), 'Characters', f'extra_{i:02d}.png')
+
+
+def backgrounds():
+    for name, f in bg.ALL.items():
+        save(f(), 'Backgrounds', f'{name}.png')
+
+
+def props():
+    S = 'Props'
+    save(strip([pr.roller_frame(0), pr.roller_frame(1)]), S, 'roller.png')
+    save(strip([pr.bread_frame(i) for i in range(7)]), S, 'bread_monster.png')
+    save(strip([pr.faucet(0), pr.faucet(1)]), S, 'faucet.png')
+    for name, f in [('obstacle_suitcase', pr.suitcase), ('obstacle_bag', pr.bag), ('obstacle_dog', pr.dog),
+                    ('obstacle_umbrella', pr.umbrella), ('obstacle_puddle', pr.puddle), ('bus_seat', pr.bus_seat),
+                    ('seat_arrow', pr.seat_arrow), ('hose_nozzle', pr.hose_nozzle), ('water_drop', pr.water_drop),
+                    ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_bonus', pr.bread_bonus),
+                    ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
+                    ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat)]:
+        save(f(), S, name + '.png')
+    save(pr.hands('bus'), S, 'hands_bus.png')
+    save(pr.hands('bakery'), S, 'hands_bakery.png')
+
+
+def uis():
+    S = 'UI'
+    save(ui.panel(), S, 'panel.png')
+    save(ui.button(False), S, 'button.png')
+    save(ui.button(True), S, 'button_pressed.png')
+    save(ui.shame_icon(), S, 'shame_icon.png')
+    save(ui.logo(), S, 'logo.png')
+    save(ui.soon_salon(), S, 'soon_salon.png')
+    save(ui.soon_class(), S, 'soon_class.png')
+    save(ui.soon_presentation(), S, 'soon_presentation.png')
+    save(ui.report_stamp(), S, 'report_stamp.png')
+
+
+def previews():
+    """4x contact sheets in tools/art/_preview/ for eyeballing."""
+    pv = os.path.join(HERE, '_preview'); os.makedirs(pv, exist_ok=True)
+    groups = {}
+    for rel, size in written:
+        groups.setdefault(rel.split('/')[0], []).append(rel)
+    for g, rels in groups.items():
+        ims = [Image.open(os.path.join(OUT_DIR, r)).convert('RGBA') for r in rels]
+        W = max(max(i.width for i in ims), 330)
+        H = sum(i.height + 4 for i in ims)
+        sheet = Image.new('RGBA', (W, H), (112, 128, 124, 255)); y = 0
+        for i in ims:
+            sheet.alpha_composite(i, (0, y)); y += i.height + 4
+        sheet.resize((W * 4 if g != 'Backgrounds' else W * 2, H * 4 if g != 'Backgrounds' else H * 2),
+                     Image.NEAREST).save(os.path.join(pv, f'sheet_{g}.png'))
+
+
+if __name__ == '__main__':
+    characters(); backgrounds(); props(); uis(); previews()
+    for rel, size in written:
+        print(f'{rel:45s} {size[0]}x{size[1]}')
+    print(len(written), 'files')

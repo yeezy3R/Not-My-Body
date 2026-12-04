@@ -1,12 +1,25 @@
 # Estrutura
 
+Cenas quase vazias: cada uma tem um só objeto com o script da cena; tudo o resto (câmaras, mundos,
+UI) é construído em código no `Start`. Afinações no Inspector desse objeto.
+
 | Pasta ou ficheiro | O que tem |
 | --- | --- |
-| `Assets/Scenes/` | `SampleScene` (cena vazia do template) |
-| `Assets/Settings/` | URP: `UniversalRP.asset`, `Renderer2D.asset`, template de cena 2D com luz |
-| `Assets/InputSystem_Actions.inputactions` | ações de input por defeito (Move, Jump, Attack...) |
-| `Packages/manifest.json` | pacotes: 2D (sprite, tilemap, animation, aseprite, psd), URP 17.4, Input System 1.19 |
-| `docs/` | cofre do Obsidian: memória, planos, lições, créditos |
+| `Assets/Scenes/` | `Menu`, `Bus`, `Bakery`, `ComingSoon`, `Credits` (criadas por Tools > Not My Body > Build Scenes) |
+| `Assets/Scripts/Core/` | `Loc` (PT/EN), `GameAssets` (catálogo), `AudioManager`, `Controls`, `CharacterView`, `SplitScreen`, `Fx` |
+| `Assets/Scripts/Phases/` | `PhaseBase` (ciclo comum), `BusPhase`, `BakeryPhase` |
+| `Assets/Scripts/UI/` | `UIKit` (UI em código), `StoryUI`, `ShameMeter`, `PauseMenu`, `OptionsPanel` + `GameFlow`, `MenuScreens` (ScreenBase, Bob), `MainMenu`, `ComingSoonScreen`, `CreditsScreen` (um ficheiro por componente de cena) |
+| `Assets/Scripts/Editor/NotMyBodyTools.cs` | importa arte (16 PPU, point), corta tiras, cria o catálogo e as cenas |
+| `Assets/Art/` | PNG gerados por `tools/art/generate.py` |
+| `Assets/Audio/` | WAV gerados por `tools/audio/generate.py` |
+| `Assets/Resources/GameAssets.asset` | catálogo nome → sprites/sons (Tools > Not My Body > Refresh Assets) |
 
 ## Ficheiros-chave
-- Ainda não há scripts. Os scripts base vêm dos templates de `convencoes-jogo`.
+- `PhaseBase.cs`: dormir → mãos → situação → balão → divide → minijogo → junta → relatório → dormir.
+- `SplitScreen.cs`: duas câmaras com viewport; mundo do pensamento em Y = -100; píxel sempre do mesmo tamanho.
+- `BusPhase.cs`: tudo medido em `d` (distância); no mundo o pensamento avança para -X (câmara rodada).
+
+## Como se faz
+- Arte ou som novo: gerar com o script, depois Tools > Not My Body > Refresh Assets. O código pede por nome.
+- Texto novo: chave em `Loc.cs` com PT e EN.
+- Fase nova: herdar de `PhaseBase`, acrescentar a `GameFlow` e a `BuildScenes`.

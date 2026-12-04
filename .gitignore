@@ -119,3 +119,5 @@ InitTestScene*.unity*
 !.env.example
 node_modules/
 .obsidian/
+tools/shots/
+tools/art/_preview/

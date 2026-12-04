@@ -1,0 +1,286 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Camada de história de cada fase: fade a preto, legendas, falas, balão do pensamento,
+// mãos ao acordar, dica de controlos e relatório cómico.
+public class StoryUI : MonoBehaviour
+{
+    public Canvas Canvas { get; private set; }
+
+    private Image fade, hands;
+    private Text caption, hint;
+    private RectTransform bubble, speech, report, reportLines, zzz;
+    private Text bubbleText, speechText, reportTitle;
+    private Image stamp;
+    private Text stampText;
+
+    public static StoryUI Create()
+    {
+        var s = new GameObject("StoryUI").AddComponent<StoryUI>();
+        s.Canvas = UIKit.Canvas("Story Canvas", 10);
+        s.Canvas.transform.SetParent(s.transform);
+        var root = s.Canvas.transform;
+
+        s.hint = UIKit.Text(root, "", 13, Color.white, TextAnchor.LowerCenter).Outlined(UIKit.Ink);
+        s.hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(600, 40));
+
+        // Balão do pensamento: nuvem branca com bolinhas.
+        s.bubble = UIKit.Rect(root, "Bubble");
+        var bImg = UIKit.Image(s.bubble, "Body", GameAssets.Has("bubble") ? GameAssets.Sprite("bubble", 48, 48, false) : null, Color.white);
+        bImg.rectTransform.Stretch();
+        if (!GameAssets.Has("bubble")) bImg.gameObject.AddComponent<Outline>().effectColor = UIKit.Ink;
+        var dots = UIKit.Image(s.bubble, "Dots", GameAssets.Has("bubble_dots") ? GameAssets.Sprite("bubble_dots", 24, 12, false) : null, Color.white);
+        dots.rectTransform.Place(new Vector2(0.2f, 0f), new Vector2(-10, -18), new Vector2(48, 24));
+        s.bubbleText = UIKit.Text(s.bubble, "", 18, UIKit.Ink);
+        s.bubbleText.rectTransform.Stretch(14);
+        s.bubble.gameObject.SetActive(false);
+
+        // Fala de uma personagem: caixa em baixo.
+        s.speech = UIKit.Panel(root, "Speech").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 62), new Vector2(520, 60));
+        s.speechText = UIKit.Text(s.speech, "", 16, UIKit.Ink);
+        s.speechText.rectTransform.Stretch(10);
+        s.speech.gameObject.SetActive(false);
+
+        s.hands = UIKit.Image(root, "Hands", GameAssets.Has("hands_bus") ? GameAssets.Sprite("hands_bus", 128, 64, false) : null, Color.white);
+        s.hands.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, -200), new Vector2(512, 256));
+        s.hands.gameObject.SetActive(false);
+
+        // Relatório cómico.
+        s.report = UIKit.Panel(root, "Report").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400, 250));
+        s.reportTitle = UIKit.LocText(s.report, "cycle.report", 24, UIKit.Ink);
+        s.reportTitle.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -28), new Vector2(380, 36));
+        s.reportLines = UIKit.Rect(s.report, "Lines").Place(new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(360, 170));
+        var vl = s.reportLines.gameObject.AddComponent<VerticalLayoutGroup>();
+        vl.childAlignment = TextAnchor.UpperLeft;
+        vl.spacing = 6;
+        vl.childControlHeight = vl.childControlWidth = true;
+        vl.childForceExpandHeight = false;
+        s.stamp = UIKit.Image(s.report, "Stamp", GameAssets.Has("report_stamp") ? GameAssets.Sprite("report_stamp", 48, 24, false) : null, new Color(0.85f, 0.15f, 0.2f, GameAssets.Has("report_stamp") ? 1f : 0.2f));
+        s.stamp.rectTransform.Place(new Vector2(1f, 0f), new Vector2(-80, 40), new Vector2(144, 72));
+        s.stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 12);
+        s.stampText = UIKit.Text(s.stamp.transform, "OK!", 26, new Color(0.85f, 0.15f, 0.2f));
+        s.stampText.rectTransform.Stretch();
+        s.report.gameObject.SetActive(false);
+
+        s.zzz = UIKit.Rect(root, "Zzz").Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200));
+
+        s.fade = UIKit.Image(root, "Fade", null, Color.black);
+        s.fade.rectTransform.Stretch();
+        s.fade.raycastTarget = true;
+
+        s.caption = UIKit.Text(root, "", 22, Color.white).Outlined(UIKit.Ink);
+        s.caption.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(580, 160));
+        return s;
+    }
+
+    public void SetFade(float a)
+    {
+        fade.color = new Color(0, 0, 0, a);
+        fade.raycastTarget = a > 0.5f;
+    }
+
+    public IEnumerator Fade(float to, float duration = 0.5f)
+    {
+        float from = fade.color.a;
+        for (float t = 0; t < duration; t += Time.deltaTime)
+        {
+            SetFade(Mathf.Lerp(from, to, t / duration));
+            yield return null;
+        }
+        SetFade(to);
+    }
+
+    private Coroutine hintRoutine;
+
+    // Dica de controlos; some sozinha ao fim de uns segundos para não tapar o jogo.
+    public void Hint(string text, float seconds = 8f)
+    {
+        if (hintRoutine != null) StopCoroutine(hintRoutine);
+        hint.text = text;
+        hint.color = Color.white;
+        if (text != "") hintRoutine = StartCoroutine(FadeHint(seconds));
+    }
+
+    private IEnumerator FadeHint(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        for (float t = 0; t < 1f; t += Time.deltaTime)
+        {
+            hint.color = new Color(1, 1, 1, 1 - t);
+            yield return null;
+        }
+        hint.text = "";
+    }
+
+    public IEnumerator Caption(string text, float hold = 1.6f, bool waitConfirm = false)
+    {
+        yield return Type(caption, text);
+        yield return Hold(hold, waitConfirm);
+        caption.text = "";
+    }
+
+    public void SetCaption(string text) => caption.text = text;
+
+    public IEnumerator Say(string text, float hold = 1.8f)
+    {
+        speech.gameObject.SetActive(true);
+        StartCoroutine(Pop(speech, 0.2f));
+        yield return Type(speechText, text);
+        yield return Hold(hold, true);
+        speech.gameObject.SetActive(false);
+    }
+
+    // Balão do pensamento a sair de um ponto do ecrã (0..1).
+    public IEnumerator Think(string text, Vector2 screenAnchor)
+    {
+        bubble.gameObject.SetActive(true);
+        bubble.Place(screenAnchor, new Vector2(0, 70), new Vector2(330, 90));
+        bubbleText.text = text;
+        AudioManager.Sfx("bubble_pop");
+        yield return Pop(bubble, 0.35f);
+    }
+
+    public IEnumerator HideThought()
+    {
+        for (float t = 0; t < 0.25f; t += Time.deltaTime)
+        {
+            bubble.localScale = Vector3.one * (1f - t / 0.25f);
+            yield return null;
+        }
+        bubble.gameObject.SetActive(false);
+        bubble.localScale = Vector3.one;
+    }
+
+    public IEnumerator Hands(string sprite)
+    {
+        hands.sprite = GameAssets.Has(sprite) ? GameAssets.Sprite(sprite, 128, 64, false) : null;
+        hands.gameObject.SetActive(true);
+        var rt = hands.rectTransform;
+        for (float t = 0; t < 0.7f; t += Time.deltaTime)
+        {
+            float k = 1f - Mathf.Pow(1f - t / 0.7f, 3);
+            rt.anchoredPosition = new Vector2(Mathf.Sin(t * 9f) * 6f, Mathf.Lerp(-260, 110, k));
+            yield return null;
+        }
+        // Mãos a tremer devagar enquanto se lê a frase.
+        var shaker = StartCoroutine(Wiggle(rt));
+        yield return Caption(Loc.T("cycle.hands"), 1.4f, true);
+        StopCoroutine(shaker);
+        for (float t = 0; t < 0.4f; t += Time.deltaTime)
+        {
+            rt.anchoredPosition = new Vector2(0, Mathf.Lerp(110, -280, t / 0.4f));
+            yield return null;
+        }
+        hands.gameObject.SetActive(false);
+    }
+
+    public IEnumerator Report(string[] lines)
+    {
+        foreach (Transform c in reportLines) Destroy(c.gameObject);
+        report.gameObject.SetActive(true);
+        stamp.gameObject.SetActive(false);
+        AudioManager.Sfx("whoosh_merge");
+        yield return Pop(report, 0.3f);
+        foreach (var line in lines)
+        {
+            var t = UIKit.Text(reportLines, "", 17, UIKit.Ink, TextAnchor.MiddleLeft);
+            yield return Type(t, "• " + line);
+            yield return new WaitForSeconds(0.25f);
+        }
+        stamp.gameObject.SetActive(true);
+        AudioManager.Sfx("stamp");
+        yield return Pop(stamp.rectTransform, 0.15f, 2f);
+        yield return Hold(1.5f, true);
+        report.gameObject.SetActive(false);
+    }
+
+    public IEnumerator Zzz(float duration)
+    {
+        AudioManager.Sfx("zzz");
+        var sprite = GameAssets.Has("zzz") ? GameAssets.Sprite("zzz", 16, 16, false) : null;
+        for (int i = 0; i < 3; i++)
+        {
+            var z = sprite != null ? (Graphic)UIKit.Image(zzz, "z", sprite, Color.white) : UIKit.Text(zzz, "Z", 30, new Color(0.6f, 0.8f, 1f));
+            z.rectTransform.sizeDelta = new Vector2(32, 32);
+            StartCoroutine(FloatZ(z, duration));
+            yield return new WaitForSeconds(duration / 4f);
+        }
+        yield return new WaitForSeconds(duration / 4f);
+    }
+
+    private IEnumerator FloatZ(Graphic g, float duration)
+    {
+        var rt = g.rectTransform;
+        for (float t = 0; t < duration; t += Time.deltaTime)
+        {
+            float k = t / duration;
+            rt.anchoredPosition = new Vector2(Mathf.Sin(k * 8f) * 20f + k * 40f, k * 120f);
+            rt.localScale = Vector3.one * (0.6f + k);
+            g.color = new Color(g.color.r, g.color.g, g.color.b, 1f - k);
+            yield return null;
+        }
+        Destroy(g.gameObject);
+    }
+
+    // Texto a aparecer letra a letra; um clique mostra-o todo.
+    private IEnumerator Type(Text target, string text)
+    {
+        target.text = "";
+        float perChar = 0.025f;
+        int shown = 0;
+        float t = 0;
+        yield return null;
+        while (shown < text.Length)
+        {
+            if (Controls.ConfirmPressed()) { shown = text.Length; }
+            t += Time.deltaTime;
+            int next = Mathf.Min(text.Length, Mathf.FloorToInt(t / perChar));
+            if (next > shown)
+            {
+                if (next / 3 != shown / 3 && text[next - 1] != ' ') AudioManager.Sfx("tick", 0.25f);
+                shown = next;
+            }
+            target.text = text.Substring(0, shown);
+            yield return null;
+        }
+        target.text = text;
+    }
+
+    private IEnumerator Hold(float seconds, bool waitConfirm)
+    {
+        yield return null;
+        if (!waitConfirm)
+        {
+            yield return new WaitForSeconds(seconds);
+            yield break;
+        }
+        // Avança com um clique, ou sozinho depois de um tempo generoso.
+        for (float t = 0; t < seconds + 4f; t += Time.deltaTime)
+        {
+            if (t > 0.25f && Controls.ConfirmPressed()) yield break;
+            yield return null;
+        }
+    }
+
+    private static IEnumerator Pop(RectTransform rt, float duration, float from = 0.3f)
+    {
+        for (float t = 0; t < duration; t += Time.deltaTime)
+        {
+            float k = t / duration;
+            float s = Mathf.LerpUnclamped(from, 1f, 1f + 2.70158f * Mathf.Pow(k - 1, 3) + 1.70158f * Mathf.Pow(k - 1, 2));
+            rt.localScale = Vector3.one * s;
+            yield return null;
+        }
+        rt.localScale = Vector3.one;
+    }
+
+    private static IEnumerator Wiggle(RectTransform rt)
+    {
+        for (float t = 0; ; t += Time.deltaTime)
+        {
+            rt.anchoredPosition = new Vector2(Mathf.Sin(t * 3f) * 8f, 110 + Mathf.Sin(t * 5f) * 4f);
+            yield return null;
+        }
+    }
+}
