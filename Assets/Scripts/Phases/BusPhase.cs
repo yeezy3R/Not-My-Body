@@ -1,0 +1,399 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+// Fase 1: o Autocarro. Tropeça no degrau; o pensamento corre num autocarro DE PERNAS PARA O AR
+// (câmara rodada 180°) com um rolo compressor atrás. Cada salto inverte o sentido do rolo.
+// O pensamento avança para -X no mundo, que com a câmara rodada é a direita do ecrã.
+// Tudo é medido em "d": a distância percorrida desde o início (d = -x no mundo do pensamento).
+public class BusPhase : PhaseBase
+{
+    [Header("Pensamento: movimento")]
+    [SerializeField] private float moveSpeed = 6.5f;
+    [SerializeField] private float accel = 60f;
+    [SerializeField] private float gravity = 44f;
+    [SerializeField] private float jumpVelocity = 15f;
+    [Tooltip("Largar o botão cedo corta o salto (salto variável).")]
+    [SerializeField] private float jumpCut = 0.5f;
+    [SerializeField] private float jumpBuffer = 0.12f;
+
+    [Header("Rolo compressor")]
+    [SerializeField] private float rollerForwardSpeed = 8.5f;
+    [SerializeField] private float rollerBackSpeed = 4.5f;
+    [Tooltip("Ao recuar, o rolo para quando fica a esta distância do jogador.")]
+    [SerializeField] private float rollerMaxGap = 8f;
+    [SerializeField] private float rollerStartGap = 7f;
+    [Tooltip("Quanto a câmara do pensamento olha para a frente do jogador.")]
+    [SerializeField] private float cameraLead = 1.5f;
+
+    [Header("Nível")]
+    [SerializeField] private float goalDistance = 92f;
+    [Tooltip("Distância de cada obstáculo desde o início. Grupos juntos obrigam a saltos seguidos.")]
+    [SerializeField] private float[] obstacles = { 12, 19, 25, 26.8f, 36, 44, 47, 55, 62, 63.8f, 65.6f, 74, 80, 84 };
+
+    [Header("Vergonha")]
+    [SerializeField] private float tripShame = 0.12f;
+    [SerializeField] private float rollerShame = 0.25f;
+    [SerializeField] private float cleanJumpRelief = 0.05f;
+
+    protected override string NextScene => GameFlow.Bakery;
+    protected override SplitScreen.Mode Mode => SplitScreen.Mode.TopBottom;
+    protected override string NameKey => "bus.name";
+    protected override string HandsSprite => "hands_bus";
+    protected override string ThoughtKey => "bus.thought";
+    protected override string HintKey => "bus.hint";
+    protected override string OutsideKey => "bus.outside";
+    protected override string MinigameMusic => "music_bus";
+    protected override Color ThoughtClear => new(1f, 0.55f, 0.75f);
+
+    private class Obstacle { public float d, halfW; public SpriteRenderer sr; public bool done, tripped; }
+
+    private readonly List<Obstacle> obs = new();
+    private CharacterView realHero, thoughtHero;
+    private SpriteRenderer roller, seatArrow;
+    private readonly List<CharacterView> realPassengers = new();
+
+    // Estado do pensamento
+    private float d, vd, y, vy, bufferTimer, stun, invuln;
+    private bool grounded = true;
+    // Estado do rolo
+    private float rd, rollerDir = 1f, rollerSpeed;
+    // Estado do eu real
+    private float realX = 3.2f, realY, realVy, realTrip;
+
+    private const float RealStart = 3.4f, RealSeat = 18f;
+    private float ThoughtFloor => ThoughtY + Floor;
+
+    protected override void Build()
+    {
+        // --- Mundo real: o autocarro visto de lado, passageiros sentados, um lugar livre ao fundo.
+        Fx.Spawn("bus_real", realRoot, Vector3.zero, -100, 320, 180, true);
+        var seats = new[] { 6f, 7.75f, 9.5f, 11.25f, 13f, 14.75f, 16.5f, RealSeat };
+        var rng = new System.Random(7);
+        for (int i = 0; i < seats.Length; i++)
+        {
+            Fx.Spawn("bus_seat", realRoot, new Vector3(seats[i], Floor, 0), -10, 24, 24);
+            if (i < seats.Length - 1)
+            {
+                var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", realRoot, new Vector3(seats[i] + 0.1f, Floor, 0), -5);
+                p.Set(CharacterView.Pose.Sit);
+                realPassengers.Add(p);
+            }
+        }
+        realHero = CharacterView.Create("hero_bus", realRoot, new Vector3(-0.8f, Floor, 0), 5);
+        split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 10;
+
+        // --- Mundo do pensamento: corredor comprido, saturado; o rolo vem de trás (+X).
+        for (int i = 0; i < 7; i++)
+            Fx.Spawn("bus_thought", thoughtRoot, new Vector3(20 - 20 * (i + 1), 0, 0), -100, 320, 180, true);
+        split.Thought.MinX = 20 - 20 * 7;
+        split.Thought.MaxX = 20;
+        split.Thought.Rotated = true;
+        split.Thought.ViewOffset = 1f;
+        split.Real.ViewOffset = 1f;
+
+        // Passageiros sentados no pensamento: decoração ao longo do corredor e no fim.
+        for (float dd = 6; dd < goalDistance - 10; dd += rng.Next(5, 9))
+        {
+            var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", thoughtRoot, new Vector3(-dd, Floor, 0), -20);
+            p.Renderer.color = new Color(1f, 0.85f, 0.95f);
+            p.Set(rng.Next(3) == 0 ? CharacterView.Pose.Idle : CharacterView.Pose.Blush);
+            p.FaceRight(rng.Next(2) == 0);
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            float sd = goalDistance - 6 + i * 2f;
+            Fx.Spawn("bus_seat", thoughtRoot, new Vector3(-sd, Floor, 0), -10, 24, 24).flipX = true;
+            if (i < 3)
+            {
+                var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", thoughtRoot, new Vector3(-sd - 0.1f, Floor, 0), -5);
+                p.Set(CharacterView.Pose.Sit);
+                p.FaceRight(false);
+            }
+        }
+        seatArrow = Fx.Spawn("seat_arrow", thoughtRoot, new Vector3(-goalDistance, Floor + 3.2f, 0), 30, 16, 16);
+
+        string[] kinds = { "obstacle_suitcase", "obstacle_bag", "obstacle_dog", "obstacle_umbrella", "obstacle_puddle" };
+        int[][] sizes = { new[] { 20, 16 }, new[] { 16, 14 }, new[] { 24, 16 }, new[] { 20, 12 }, new[] { 24, 6 } };
+        for (int i = 0; i < obstacles.Length; i++)
+        {
+            int k = (i * 3 + 1) % kinds.Length;
+            var sr = Fx.Spawn(kinds[k], thoughtRoot, new Vector3(-obstacles[i], Floor, 0), 0, sizes[k][0], sizes[k][1]);
+            sr.flipX = true;
+            obs.Add(new Obstacle { d = obstacles[i], halfW = sr.sprite.bounds.extents.x, sr = sr });
+        }
+
+        thoughtHero = CharacterView.Create("hero_bus_thought", thoughtRoot, new Vector3(-2, Floor, 0), 10);
+        thoughtHero.FaceRight(false);
+        roller = Fx.Spawn("roller", thoughtRoot, Vector3.zero, 20, 64, 48);
+        d = 2f;
+        rd = d - rollerStartGap;
+        PlaceThought();
+    }
+
+    protected override Vector2 BubbleAnchor() => RealViewport(realHero.transform.position + Vector3.up * 2.2f);
+
+    protected override IEnumerator Situation()
+    {
+        // Entra no autocarro... e tropeça no degrau.
+        realHero.Set(CharacterView.Pose.Walk);
+        realHero.FaceRight(true);
+        for (float x = -0.8f; x < 2.4f; x += Time.deltaTime * 2.2f)
+        {
+            realHero.transform.localPosition = new Vector3(x, StepHeight(x), 0);
+            yield return null;
+        }
+        realHero.Set(CharacterView.Pose.Trip);
+        realHero.Squash(1.3f, 0.7f);
+        AudioManager.Sfx("trip");
+        split.Real.Shake(0.25f, 0.12f);
+        Fx.Burst("dust", realHero.transform.position, 6, new Color(0.8f, 0.75f, 0.7f), 3f, 0f, 0.4f);
+        for (float x = 2.4f; x < RealStart; x += Time.deltaTime * 3f)
+        {
+            realHero.transform.localPosition = new Vector3(x, Floor, 0);
+            yield return null;
+        }
+        yield return story.Caption(Loc.T("bus.ouch"), 0.9f);
+        // Os passageiros olham. Que vergonha.
+        foreach (var p in realPassengers) p.FaceRight(false);
+        realHero.Set(CharacterView.Pose.Blush);
+        yield return new WaitForSeconds(0.6f);
+    }
+
+    // Os degraus da entrada (na imagem): x 0-19 px a y 162, x 20-49 a y 157, depois o chão a y 152.
+    private static float StepHeight(float x) => x < 1.25f ? 18f / 16f : x < 3.06f ? 23f / 16f : Floor;
+
+    protected override void StartMinigame()
+    {
+        realHero.transform.localPosition = new Vector3(RealStart, Floor, 0);
+        realHero.Set(CharacterView.Pose.Idle);
+        foreach (var p in realPassengers) p.FaceRight(true);
+        AudioManager.Loop("roller_loop", true);
+    }
+
+    private void Update()
+    {
+        if (seatArrow) seatArrow.transform.localPosition = new Vector3(-goalDistance, Floor + 3.4f + Mathf.Sin(Time.time * 6f) * 0.25f, 0);
+        if (!Playing) return;
+        float dt = Time.deltaTime;
+        UpdateThought(dt);
+        UpdateRoller(dt);
+        UpdateReal(dt);
+        PlaceThought();
+    }
+
+    private void UpdateThought(float dt)
+    {
+        stun -= dt;
+        invuln -= dt;
+        bufferTimer -= dt;
+        // Direita do ecrã = avançar (d cresce), apesar de o mundo estar rodado.
+        float input = stun > 0 ? 0f : Controls.Horizontal();
+        vd = Mathf.MoveTowards(vd, input * moveSpeed, accel * dt);
+        if (Controls.JumpPressed()) bufferTimer = jumpBuffer;
+
+        if (grounded && bufferTimer > 0 && stun <= 0)
+        {
+            bufferTimer = 0;
+            vy = jumpVelocity;
+            grounded = false;
+            AudioManager.Sfx("jump");
+            thoughtHero.Squash(0.7f, 1.35f);
+            FlipRoller();
+            // O eu real imita... em pequeno: um pulinho estranho.
+            realVy = 4.5f;
+            Fx.Burst("dust", thoughtHero.transform.position, 4, Color.white, 3f, 0f, 0.3f);
+        }
+
+        if (!grounded)
+        {
+            if (vy > 0 && !Controls.JumpHeld()) vy *= Mathf.Pow(jumpCut, dt * 20f);
+            vy -= gravity * dt;
+            y += vy * dt;
+            if (y <= 0)
+            {
+                y = 0;
+                vy = 0;
+                grounded = true;
+                AudioManager.Sfx("land", 0.6f);
+                thoughtHero.Squash(1.3f, 0.75f);
+                Fx.Burst("dust", thoughtHero.transform.position, 5, Color.white, 2.5f, 0f, 0.35f);
+            }
+        }
+
+        d += vd * dt;
+        // Invulnerável depois de um choque: o rolo empurra em vez de passar por cima.
+        if (invuln > 0 && rd > d - 0.3f) rd = d - 0.3f;
+
+        // Obstáculos: no chão por cima de um = tropeção; passar por cima no ar = salto limpo.
+        foreach (var o in obs)
+        {
+            if (o.done) continue;
+            bool over = Mathf.Abs(d - o.d) < o.halfW + 0.35f;
+            if (over && grounded && !o.tripped && stun <= 0)
+            {
+                o.tripped = true;
+                Trip();
+            }
+            if (d > o.d + o.halfW + 0.3f)
+            {
+                o.done = true;
+                if (!o.tripped)
+                {
+                    shame.Add(-cleanJumpRelief);
+                    Fx.Burst("star", o.sr.transform.position + Vector3.up, 5, new Color(1f, 0.95f, 0.4f), 5f, 4f, 0.5f);
+                }
+            }
+        }
+
+        if (grounded && Mathf.Abs(vd) > 0.5f && Random.value < dt * 6f)
+            Fx.Burst("dust", thoughtHero.transform.position, 1, new Color(1, 1, 1, 0.7f), 1.5f, 0f, 0.3f);
+
+        if (d >= goalDistance - 0.2f) Won = true;
+    }
+
+    private void Trip()
+    {
+        stun = 0.45f;
+        vd = 0;
+        thoughtHero.Set(CharacterView.Pose.Trip);
+        thoughtHero.Squash(1.3f, 0.7f);
+        AudioManager.Sfx("trip");
+        split.Thought.Shake(0.25f, 0.2f);
+        shame.Add(tripShame);
+        realTrip = 0.5f;
+        // Passa por cima do obstáculo aos tropeções: perde tempo, não fica preso.
+        StartCoroutine(StumbleOver());
+    }
+
+    private IEnumerator StumbleOver()
+    {
+        var o = obs.Find(x => x.tripped && !x.done);
+        if (o == null) yield break;
+        float target = o.d + o.halfW + 0.6f;
+        while (stun > 0 && d < target)
+        {
+            d = Mathf.MoveTowards(d, target, Time.deltaTime * 3f);
+            yield return null;
+        }
+    }
+
+    private void FlipRoller()
+    {
+        rollerDir = -rollerDir;
+        rollerSpeed *= 0.3f;
+        AudioManager.Sfx("roller_flip", 0.8f);
+        roller.transform.localScale = new Vector3(1.25f, 0.8f, 1);
+    }
+
+    private void UpdateRoller(float dt)
+    {
+        float target = rollerDir > 0 ? rollerForwardSpeed : -rollerBackSpeed;
+        if (rollerDir < 0 && d - rd > rollerMaxGap) target = 0; // recuou o suficiente: espera
+        rollerSpeed = Mathf.MoveTowards(rollerSpeed, target, 14f * dt);
+        rd += rollerSpeed * dt;
+        roller.transform.localScale = Vector3.Lerp(roller.transform.localScale, Vector3.one, dt * 10f);
+
+        // Apanhou o jogador?
+        if (rd >= d - 0.3f && y < 2.4f && invuln <= 0)
+        {
+            invuln = 1.2f;
+            shame.Add(rollerShame);
+            AudioManager.Sfx("hit");
+            split.Thought.Shake(0.35f, 0.35f);
+            split.Real.Shake(0.15f, 0.06f);
+            thoughtHero.Set(CharacterView.Pose.Trip);
+            realTrip = 0.6f;
+            vy = 9f; grounded = false;
+            vd = moveSpeed * 1.6f;
+            stun = 0.4f;
+            rollerDir = -1f; // ressalta para trás
+            rollerSpeed = -rollerBackSpeed;
+        }
+
+        // O som do motor sobe quando ele se aproxima.
+        float gap = Mathf.Clamp01(1f - (d - rd) / 14f);
+        AudioManager.Loop("roller_loop", true, 0.8f + gap * 0.5f);
+    }
+
+    private void UpdateReal(float dt)
+    {
+        // O eu real avança no autocarro ao ritmo do pensamento, em pequeno.
+        float progress = Mathf.Clamp01(d / goalDistance);
+        float targetX = Mathf.Lerp(RealStart, RealSeat - 1.2f, progress);
+        bool walking = Mathf.Abs(targetX - realX) > 0.01f;
+        realX = Mathf.MoveTowards(realX, targetX, dt * 2.5f);
+        realVy -= 40f * dt;
+        realY = Mathf.Max(0, realY + realVy * dt);
+        realTrip -= dt;
+        realHero.transform.localPosition = new Vector3(realX, Floor + realY, 0);
+        if (realTrip > 0) realHero.Set(CharacterView.Pose.Trip);
+        else if (realY > 0.01f) realHero.Set(CharacterView.Pose.Jump);
+        else if (walking) realHero.Set(CharacterView.Pose.Walk);
+        else realHero.Set(shame.Value > 0.5f ? CharacterView.Pose.Blush : CharacterView.Pose.Idle);
+    }
+
+    private void PlaceThought()
+    {
+        thoughtHero.transform.localPosition = new Vector3(-d, Floor + y, 0);
+        if (Playing && stun <= 0)
+        {
+            if (!grounded) thoughtHero.Set(CharacterView.Pose.Jump);
+            else if (Mathf.Abs(vd) > 0.3f) thoughtHero.Set(CharacterView.Pose.Walk);
+            else thoughtHero.Set(shame.Value > 0.5f ? CharacterView.Pose.Blush : CharacterView.Pose.Idle);
+            if (Mathf.Abs(vd) > 0.1f) thoughtHero.FaceRight(vd < 0); // avançar = olhar para -X
+        }
+        // Pisca enquanto está invulnerável.
+        thoughtHero.Renderer.enabled = invuln <= 0 || Mathf.Repeat(Time.time * 12f, 1f) > 0.4f;
+
+        float rollerCenter = rd - roller.sprite.bounds.extents.x;
+        roller.transform.localPosition = new Vector3(-rollerCenter, Floor, 0);
+        roller.flipX = rollerDir > 0; // a frente do rolo aponta para onde vai
+        var frames = GameAssets.Frames("roller", 64, 48, 2);
+        roller.sprite = frames[(int)(Time.time * 8f) % frames.Length];
+
+        split.Thought.TargetX = -(d + cameraLead); // mostra o que vem à frente e o rolo atrás
+        split.Real.TargetX = 10f;
+    }
+
+    protected override IEnumerator Victory()
+    {
+        AudioManager.Sfx("seat");
+        thoughtHero.transform.localPosition = new Vector3(-goalDistance, Floor, 0);
+        thoughtHero.Set(CharacterView.Pose.Sit);
+        thoughtHero.FaceRight(false);
+        thoughtHero.Renderer.enabled = true;
+        seatArrow.enabled = false;
+        Fx.Confetti(thoughtHero.transform.position + Vector3.up * 1.5f, 40);
+        // O rolo dá meia-volta, envergonhado.
+        rollerDir = -1;
+        for (float t = 0; t < 1.6f; t += Time.deltaTime)
+        {
+            rd -= rollerBackSpeed * 2f * Time.deltaTime;
+            PlaceRollerOnly();
+            realX = Mathf.MoveTowards(realX, RealSeat, Time.deltaTime * 2.5f);
+            realHero.transform.localPosition = new Vector3(realX, Floor, 0);
+            realHero.Set(realX < RealSeat ? CharacterView.Pose.Walk : CharacterView.Pose.Sit);
+            yield return null;
+        }
+    }
+
+    private void PlaceRollerOnly()
+    {
+        float rollerCenter = rd - roller.sprite.bounds.extents.x;
+        roller.transform.localPosition = new Vector3(-rollerCenter, Floor, 0);
+        roller.flipX = false;
+    }
+
+    protected override IEnumerator Ending()
+    {
+        realHero.transform.localPosition = new Vector3(RealSeat + 0.1f, Floor, 0);
+        realHero.Set(CharacterView.Pose.Sit);
+        yield return new WaitForSeconds(0.8f);
+    }
+
+    protected override string[] ReportLines() => new[]
+    {
+        Loc.T("bus.r1", ShamePercent), Loc.T("bus.r2"), Loc.T("bus.r3"), Loc.T("bus.r4"),
+    };
+}
