@@ -31,4 +31,4 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 2. Builds Windows + WebGL (precisam de aprovação do Diogo).
 3. Página do itch.io.
 
-Ver também: [[estrutura]] · [[decisoes]] · [[licoes]]
+Arranque noutra conta: [[arranque]] · Ver também: [[estrutura]] · [[decisoes]] · [[licoes]]
