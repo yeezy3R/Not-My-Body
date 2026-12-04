@@ -48,7 +48,7 @@ public static class NotMyBodyTools
     private static readonly Dictionary<string, Vector2Int> Strips = new()
     {
         ["roller"] = new Vector2Int(64, 48),
-        ["bread_monster"] = new Vector2Int(64, 64),
+        ["bread_monster"] = new Vector2Int(48, 48),
         ["faucet"] = new Vector2Int(32, 32),
     };
 

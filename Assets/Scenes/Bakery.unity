@@ -170,8 +170,8 @@ MonoBehaviour:
   spreadDegrees: 5
   monsterHp: 100
   damagePerDrop: 0.6
-  attackEvery: 1.9
-  attackEveryAngry: 1.25
+  attackEvery: 1.6
+  attackEveryAngry: 1.05
   crumbFlightTime: 1.15
   crumbShame: 0.1
   reliefPer10: 0.03

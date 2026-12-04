@@ -123,8 +123,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -133,7 +133,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 05a2a1aabff3d1b4a8cc86468f41c167
+      spriteID: 8765795333332b34c992024ede5065a6
       internalID: 4545926806580355361
       vertices: []
       indices: 
@@ -143,10 +143,10 @@ TextureImporter:
       name: bread_monster_1
       rect:
         serializedVersion: 2
-        x: 64
+        x: 48
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -155,7 +155,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6a018982ad345dd4dbeaaa453711ffd7
+      spriteID: 3c7b37765b444e44ba06bd71717e6c5b
       internalID: -1413270245219982110
       vertices: []
       indices: 
@@ -165,10 +165,10 @@ TextureImporter:
       name: bread_monster_2
       rect:
         serializedVersion: 2
-        x: 128
+        x: 96
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -177,7 +177,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 386db9aa9d700c94281694bd6b75ab9c
+      spriteID: f0bcd5534281fd5439ba243222771b0b
       internalID: 7874590467609280218
       vertices: []
       indices: 
@@ -187,10 +187,10 @@ TextureImporter:
       name: bread_monster_3
       rect:
         serializedVersion: 2
-        x: 192
+        x: 144
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -199,7 +199,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a1eaacf47988b0b4cb73f3db0a6c0524
+      spriteID: f0a63710e98cd2947948a2aeaa0c2258
       internalID: -4342345562779953273
       vertices: []
       indices: 
@@ -209,10 +209,10 @@ TextureImporter:
       name: bread_monster_4
       rect:
         serializedVersion: 2
-        x: 256
+        x: 192
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -221,7 +221,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0d08510934c30ad4c8f7c932fed26734
+      spriteID: 4ac26e1610e2dc8418073937c5547662
       internalID: 6565805022985512128
       vertices: []
       indices: 
@@ -231,10 +231,10 @@ TextureImporter:
       name: bread_monster_5
       rect:
         serializedVersion: 2
-        x: 320
+        x: 240
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -243,7 +243,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 36a9a13589d6dbd4fbb5a85a66d266a2
+      spriteID: 3132a783d4540e44d91548ee475a1ada
       internalID: 4419120058647013190
       vertices: []
       indices: 
@@ -253,10 +253,10 @@ TextureImporter:
       name: bread_monster_6
       rect:
         serializedVersion: 2
-        x: 384
+        x: 288
         y: 0
-        width: 64
-        height: 64
+        width: 48
+        height: 48
       alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -265,7 +265,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d627a6d4e2aaf2749ab7873bef792d40
+      spriteID: 2035e0dbfb86b0d46805fd7d8e27e9ea
       internalID: -1485744290858248019
       vertices: []
       indices: 

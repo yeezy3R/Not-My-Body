@@ -63,7 +63,7 @@ def props():
                     ('obstacle_umbrella', pr.umbrella), ('obstacle_puddle', pr.puddle), ('bus_seat', pr.bus_seat),
                     ('obstacle_banana', pr.banana), ('obstacle_backpack', pr.backpack), ('obstacle_groceries', pr.groceries),
                     ('seat_arrow', pr.seat_arrow), ('hose_nozzle', pr.hose_nozzle), ('water_drop', pr.water_drop),
-                    ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_bonus', pr.bread_bonus),
+                    ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_wrong', pr.bread_wrong), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
                     ('barber_chair', pr.barber_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:
