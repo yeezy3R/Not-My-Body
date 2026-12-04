@@ -36,6 +36,9 @@ public class BusPhase : PhaseBase
     [SerializeField] private float rollerShame = 0.25f;
     [SerializeField] private float cleanJumpRelief = 0.05f;
 
+    [Header("Juice")]
+    [SerializeField] private float hitStop = 0.09f;
+
     protected override string NextScene => GameFlow.Bakery;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.TopBottom;
     protected override string NameKey => "bus.name";
@@ -180,6 +183,8 @@ public class BusPhase : PhaseBase
         UpdateRoller(dt);
         UpdateReal(dt);
         PlaceThought();
+        // Pisca enquanto está invulnerável depois do rolo.
+        thoughtHero.Renderer.enabled = invuln <= 0 || Mathf.Repeat(Time.time * 14f, 1f) > 0.35f;
     }
 
     private void UpdateThought(float dt)
@@ -284,6 +289,7 @@ public class BusPhase : PhaseBase
         rollerSpeed *= 0.3f;
         AudioManager.Sfx("roller_flip", 0.8f);
         roller.transform.localScale = new Vector3(1.25f, 0.8f, 1);
+        Fx.Burst("dust", roller.transform.position, 6, new Color(0.85f, 0.8f, 0.7f), 4f, 0f, 0.4f);
     }
 
     private void UpdateRoller(float dt)
@@ -310,11 +316,22 @@ public class BusPhase : PhaseBase
             stun = 0.4f;
             rollerDir = -1f; // ressalta para trás
             rollerSpeed = -rollerBackSpeed;
+            Fx.Burst("star", thoughtHero.transform.position + Vector3.up, 8, new Color(1f, 0.6f, 0.5f), 6f, 0f, 0.5f);
+            Fx.Burst("sweat", realHero.transform.position + Vector3.up * 2f, 3, Color.white, 2.5f, 6f, 0.5f);
+            StartCoroutine(HitStop());
         }
 
         // O som do motor sobe quando ele se aproxima.
         float gap = Mathf.Clamp01(1f - (d - rd) / 14f);
         AudioManager.Loop("roller_loop", true, 0.8f + gap * 0.5f);
+    }
+
+    // Pausa curtinha no impacto: o choque sente-se. Não mexe se o jogo estiver em pausa.
+    private IEnumerator HitStop()
+    {
+        Time.timeScale = 0.05f;
+        yield return new WaitForSecondsRealtime(hitStop);
+        if (!PauseMenu.Paused) Time.timeScale = 1f;
     }
 
     private void UpdateReal(float dt)
