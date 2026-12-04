@@ -5,7 +5,8 @@
 - 2026-12-04: Fases 3-5 num ecrã "Em breve" - porquê: jam de 48 h, Autocarro e Padaria primeiro.
 - 2026-12-04: Arte e som gerados por scripts Python - porquê: sozinho em 48 h; creditado como IA.
 - 2026-12-04: Unity 6 2D com URP - porquê: é o template com que o projeto foi criado e o padrão da equipa.
-- 2026-12-04: Padaria também com o pensamento rodado 180° - porquê: tema "Up Side Down" em todas as fases; a água cai "para cima".
+- 2026-12-04: Padaria com o pensamento normal, sem inverter - porquê: o Diogo preferiu (a inversão de 180° foi experimentada e retirada).
+- 2026-12-04: Caixas de texto do tamanho do texto (StoryUI.Fit), letra mais pequena - porquê: o Diogo achou-as grandes demais.
 - 2026-12-04: Cabeleireiro lado a lado sem inverter (pensamento à esquerda) - porquê: pedido do Diogo; a luta pede espaço.
 - 2026-12-04: Cabeleireiro usa vida 100/100 em vez da vergonha (herói -10, boss -8) - porquê: pedido do Diogo, luta justa.
 - 2026-12-04: Mensagens para ler em caixa bege (painel do relatório) - porquê: pedido do Diogo, estilo único em todo o jogo.

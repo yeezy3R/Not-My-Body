@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Fase 2: a Padaria. Pede o pão com o nome errado. Ecrã esquerda/direita: à esquerda o real a
-// corar com a fila impaciente; à direita, DE PERNAS PARA O AR (câmara rodada 180°), o pão errado vira monstro. Clicar na torneira e segurar
+// corar com a fila impaciente; à direita o pão errado vira monstro. Clicar na torneira e segurar
 // o rato para regar até o pão murchar. A água também desfaz as migalhas que o monstro cospe.
 public class BakeryPhase : PhaseBase
 {
@@ -73,10 +73,7 @@ public class BakeryPhase : PhaseBase
         // --- Pensamento: a mesma padaria, em pesadelo de desenho animado.
         Fx.Spawn("bakery_thought", thoughtRoot, Vector3.zero, -100, 320, 180, true);
         split.Thought.MinX = 0; split.Thought.MaxX = 20; split.Thought.TargetX = 10.5f;
-        split.Thought.FullHeightAlways = true;
-        // Tema "Up Side Down": como no Autocarro, o pensamento é o real de pernas para o ar.
-        // A água e as migalhas "caem" para cima no ecrã. A pontaria usa ScreenToWorldPoint, que já conta com a rotação.
-        split.Thought.Rotated = true;
+        split.Thought.FullHeightAlways = true; // pensamento normal, sem inverter (pedido do Diogo)
         split.Real.FullHeightAlways = true;
 
         thoughtHero = CharacterView.Create("hero_bakery_thought", thoughtRoot, new Vector3(7.4f, Floor, 0), 10);

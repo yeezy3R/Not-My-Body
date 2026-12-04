@@ -73,7 +73,7 @@ public static class Loc
         ["bakery.order"] = ("Queria uma... bola de Berlinda? Berlim! Berlim.", "I'd like a... croissoint? Croissant! Croissant."),
         ["bakery.wrong"] = ("Aqui tem. Uma broa.", "Here you go. Cornbread."),
         ["bakery.thought"] = ("Até o pão se está a rir de mim!", "Even the bread is laughing at me!"),
-        ["bakery.hint"] = ("Segura o botão do rato e aponta para regar\nAqui está tudo ao contrário: até a água cai para cima! Murcha o pão monstro!", "Hold the mouse button and aim to spray\nEverything is upside down here: even water falls up! Wilt the monster bread!"),
+        ["bakery.hint"] = ("Segura o botão do rato e aponta para regar\nMurcha o pão monstro!", "Hold the mouse button and aim to spray\nWilt the monster bread!"),
         ["bakery.tap"] = ("Clica na torneira!", "Click the tap!"),
         ["bakery.fixed"] = ("Ah, era uma bola de Berlim! Leve mais esta, por conta da casa.", "Oh, you meant a croissant! Have this one too, on the house."),
         ["bakery.outside"] = ("Trocou um nome. O padeiro até achou graça.", "Mixed up a name. The baker found it funny."),

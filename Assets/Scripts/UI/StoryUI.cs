@@ -18,6 +18,17 @@ public class StoryUI : MonoBehaviour
     private GameObject captionBox;
     private CanvasGroup hintBox;
 
+    // As caixas ficam só do tamanho do texto (antes eram fixas e grandes demais).
+    private const float BoxPad = 10f, HintPad = 6f;
+
+    private static void Fit(RectTransform box, Text t, string text, float maxWidth, float pad)
+    {
+        var gen = t.cachedTextGeneratorForLayout;
+        float w = Mathf.Min(maxWidth, gen.GetPreferredWidth(text, t.GetGenerationSettings(Vector2.zero)) / t.pixelsPerUnit + 2f);
+        float h = gen.GetPreferredHeight(text, t.GetGenerationSettings(new Vector2(w, 0))) / t.pixelsPerUnit;
+        box.sizeDelta = new Vector2(w + pad * 2f, h + pad * 2f);
+    }
+
     public static StoryUI Create()
     {
         var s = new GameObject("StoryUI").AddComponent<StoryUI>();
@@ -25,11 +36,11 @@ public class StoryUI : MonoBehaviour
         s.Canvas.transform.SetParent(s.transform);
         var root = s.Canvas.transform;
 
-        var hintPanel = UIKit.Panel(root, "HintBox").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(620, 56));
+        var hintPanel = UIKit.Panel(root, "HintBox").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(300, 30));
         s.hintBox = hintPanel.gameObject.AddComponent<CanvasGroup>();
         s.hintBox.blocksRaycasts = false;
-        s.hint = UIKit.Text(hintPanel, "", 13, UIKit.Ink);
-        s.hint.rectTransform.Stretch(8);
+        s.hint = UIKit.Text(hintPanel, "", 11, UIKit.Ink);
+        s.hint.rectTransform.Stretch(HintPad);
         hintPanel.gameObject.SetActive(false);
 
         // Balão do pensamento: nuvem branca com bolinhas.
@@ -44,9 +55,9 @@ public class StoryUI : MonoBehaviour
         s.bubble.gameObject.SetActive(false);
 
         // Fala de uma personagem: caixa em baixo.
-        s.speech = UIKit.Panel(root, "Speech").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 62), new Vector2(520, 60));
-        s.speechText = UIKit.Text(s.speech, "", 16, UIKit.Ink);
-        s.speechText.rectTransform.Stretch(10);
+        s.speech = UIKit.Panel(root, "Speech").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 56), new Vector2(300, 40));
+        s.speechText = UIKit.Text(s.speech, "", 14, UIKit.Ink);
+        s.speechText.rectTransform.Stretch(BoxPad);
         s.speech.gameObject.SetActive(false);
 
         s.hands = UIKit.Image(root, "Hands", GameAssets.Has("hands_bus") ? GameAssets.Sprite("hands_bus", 128, 64, false) : null, Color.white);
@@ -76,10 +87,10 @@ public class StoryUI : MonoBehaviour
         s.fade.rectTransform.Stretch();
         s.fade.raycastTarget = true;
 
-        var capPanel = UIKit.Panel(root, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(580, 130));
+        var capPanel = UIKit.Panel(root, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 60));
         s.captionBox = capPanel.gameObject;
-        s.caption = UIKit.Text(capPanel, "", 22, UIKit.Ink);
-        s.caption.rectTransform.Stretch(14);
+        s.caption = UIKit.Text(capPanel, "", 17, UIKit.Ink);
+        s.caption.rectTransform.Stretch(BoxPad);
         s.captionBox.SetActive(false);
         return s;
     }
@@ -108,6 +119,7 @@ public class StoryUI : MonoBehaviour
     {
         if (hintRoutine != null) StopCoroutine(hintRoutine);
         hint.text = text;
+        Fit((RectTransform)hintBox.transform, hint, text, 560f, HintPad);
         hintBox.alpha = 1f;
         hintBox.gameObject.SetActive(text != "");
         if (text != "") hintRoutine = StartCoroutine(FadeHint(seconds));
@@ -128,6 +140,7 @@ public class StoryUI : MonoBehaviour
     public IEnumerator Caption(string text, float hold = 1.6f, bool waitConfirm = false)
     {
         captionBox.SetActive(true);
+        Fit((RectTransform)captionBox.transform, caption, text, 440f, BoxPad);
         StartCoroutine(Pop((RectTransform)captionBox.transform, 0.2f));
         yield return Type(caption, text);
         yield return Hold(hold, waitConfirm);
@@ -135,11 +148,12 @@ public class StoryUI : MonoBehaviour
         captionBox.SetActive(false);
     }
 
-    public void SetCaption(string text) { caption.text = text; captionBox.SetActive(text != ""); }
+    public void SetCaption(string text) { caption.text = text; Fit((RectTransform)captionBox.transform, caption, text, 440f, BoxPad); captionBox.SetActive(text != ""); }
 
     public IEnumerator Say(string text, float hold = 1.8f)
     {
         speech.gameObject.SetActive(true);
+        Fit(speech, speechText, text, 440f, BoxPad);
         StartCoroutine(Pop(speech, 0.2f));
         yield return Type(speechText, text);
         yield return Hold(hold, true);

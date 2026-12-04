@@ -17,7 +17,7 @@ minijogo no pensamento (o "eu real" imita em pequeno: salto = pulinho, dano = tr
    rodada 180°. Esquerda/direita seguem o ecrã; o salto vai para o meio do ecrã. Um rolo compressor vem de trás;
    **vai até ao fim do autocarro e volta ao início, sem parar**; é preciso saltar-lhe por cima (mudado a pedido do Diogo, 2026-12-04). Obstáculos no chão obrigam a saltar. Objetivo: o único lugar livre.
    - Vergonha: tropeçar num obstáculo +12%, rolo +25%, saltar limpo um obstáculo −5%.
-2. **Padaria**. Ecrã esquerda/direita: à esquerda o real a corar com a fila; à direita, de pernas para o ar (câmara rodada 180°, como no Autocarro; a água e as migalhas caem para cima no ecrã), o pão errado vira monstro (decidido 2026-12-04: todas as fases têm o pensamento invertido, por causa do tema).
+2. **Padaria**. Ecrã esquerda/direita: à esquerda o real a corar com a fila; à direita, normal (sem inverter, pedido do Diogo 2026-12-04), o pão errado vira monstro.
    Clicar na torneira, pegar na mangueira e segurar o rato para atirar água até o pão murchar.
    O monstro cospe migalhas: a água desfaz-nas; se acertam, +10%. Acertar o monstro baixa a vergonha.
    No fim, o padeiro troca o pão e dá um extra.

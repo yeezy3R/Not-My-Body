@@ -53,19 +53,19 @@ public class ComingSoonScreen : ScreenBase
         for (float t = 0; t < 1f; t += Time.deltaTime) { fade.color = new Color(0, 0, 0, 1 - t); yield return null; }
         fade.color = Color.clear;
         // Mensagens na caixa bege, como o relatório.
-        var box = UIKit.Panel(canvas.transform, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -50), new Vector2(620, 60));
-        var caption = UIKit.Text(box, "", 20, UIKit.Ink);
-        caption.rectTransform.Stretch(10);
+        var box = UIKit.Panel(canvas.transform, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -40), new Vector2(420, 40));
+        var caption = UIKit.Text(box, "", 15, UIKit.Ink);
+        caption.rectTransform.Stretch(8);
         caption.text = Loc.T("end.wake");
         yield return new WaitForSeconds(2f);
         me.Set(CharacterView.Pose.Idle);
         me.Squash(0.8f, 1.2f);
         AudioManager.Jingle("jingle_end");
         caption.text = Loc.T("end.message");
-        box.Place(new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(620, 110)); // 3 linhas
+        box.Place(new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(500, 76)); // 3 linhas
         yield return new WaitForSeconds(3.5f);
-        var thanksBox = UIKit.Panel(canvas.transform, "ThanksBox").rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(340, 54));
-        UIKit.LocText(thanksBox, "end.thanks", 24, UIKit.Ink).rectTransform.Stretch(6);
+        var thanksBox = UIKit.Panel(canvas.transform, "ThanksBox").rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(250, 38));
+        UIKit.LocText(thanksBox, "end.thanks", 18, UIKit.Ink).rectTransform.Stretch(6);
         Fx.Confetti(new Vector3(10, 2, 0), 60);
         AudioManager.Music("music_soon");
         Column(canvas.transform, new Vector2(0.5f, 0f), new Vector2(0, 70), 40,

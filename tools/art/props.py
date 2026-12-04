@@ -500,17 +500,29 @@ def hands(kind):
             cv.fill(mrect(cv.M(), fx - 1, top + 1, fx + 1, top + 2), light(skin, .25))
         cv.fill(hand_m & edge_left(hand_m), shade(skin, .25))
         if kind == 'bakery':
-            # wrinkles, pink polish peeking at fingertips, rings
+            # Mãos de senhora: rugas nos nós dos dedos, verniz cor-de-rosa, anéis à volta do dedo.
+            wr = shade(skin, .3)
             for fx, top in tips:
-                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top), P['pink'])
-                cv.fill(mrect(cv.M(), fx - 2, top + 14, fx + 2, top + 14), shade(skin, .25))
-            fx, top = tips[1] if side < 0 else tips[2]
-            ring = mrect(cv.M(), fx - 2, 30, fx + 2, 31)
-            cv.fill(ring, P['yellow']); cv.px(fx, 29, P['red']); cv.px(fx - 1, 29, P['red'])
-            fx, top = tips[3] if side < 0 else tips[0]
-            cv.fill(mrect(cv.M(), fx - 2, 31, fx + 2, 32), P['gray_l'])
-            for y in (43, 49):
-                cv.fill(mline(cv.M(), [(cx - 4, y), (cx + 3, y + 1)]), shade(skin, .2))
+                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top + 1) & fingers, P['pink'])   # verniz
+                cv.px(fx, top, light(P['pink'], .4))
+                for jy in (top + 7, top + 12):                                           # rugas nos nós
+                    if jy < 34:
+                        cv.fill(mrect(cv.M(), fx - 1, jy, fx + 1, jy) & fingers, wr)
+                        cv.px(fx, jy + 1, shade(skin, .18))
+            # anel de ouro com pedra vermelha (anelar) e aliança prateada (mindinho)
+            for idx, band, gem in ((2 if side < 0 else 1, P['yellow'], P['red']), (3 if side < 0 else 0, P['gray_l'], None)):
+                fx, top = tips[idx]
+                ring = mrect(cv.M(), fx - 2, 31, fx + 2, 32)
+                cv.fill(ring, band); cv.fill(mrect(cv.M(), fx - 2, 32, fx + 2, 32), shade(band, .3))
+                cv.px(fx - 3, 31, OUT); cv.px(fx + 3, 31, OUT); cv.px(fx - 3, 32, OUT); cv.px(fx + 3, 32, OUT)
+                if gem:
+                    g = mrect(cv.M(), fx - 1, 29, fx + 1, 30)
+                    cv.outline_mask(g, OUT); cv.fill(g, gem); cv.px(fx - 1, 29, light(gem, .5))
+            # palma mais enrugada e veias suaves no pulso
+            for y in (43, 46, 49):
+                cv.fill(mline(cv.M(), [(cx - 5, y), (cx + 4, y + 1)]), shade(skin, .18))
+            cv.fill(mline(cv.M(), [(cx - 3, 54), (cx - 1, 50), (cx - 2, 47)]), mix(skin, P["blue"], .25))
+            cv.fill(mline(cv.M(), [(cx + 3, 54), (cx + 4, 51)]), mix(skin, P["blue"], .25))
         # sleeve
         sl = mrect(cv.M(), cx - 14, 55, cx + 14, 63)
         cf = mrect(cv.M(), cx - 13, 52, cx + 13, 56)
@@ -532,6 +544,11 @@ def hands(kind):
             body(cv, cf, sleeve)
             for x in range(cx - 12, cx + 13, 2):
                 cv.px(x, 53, light(sleeve, .4))
+            # punho de renda creme, aos bicos
+            for x in range(cx - 13, cx + 14):
+                if (x - cx) % 3 != 1:
+                    cv.px(x, 52, P['cream'])
+                cv.px(x, 53, P['cream'] if (x - cx) % 3 else light(P['cream'], .3))
             # bracelet
             bm = mrect(cv.M(), cx - 11, 50, cx + 11, 51)
             cv.fill(bm, P['yellow'])
