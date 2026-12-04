@@ -55,7 +55,7 @@ public static class NotMyBodyTools
     private static readonly HashSet<string> CenterPivot = new()
     {
         "bread_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
-        "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "seat_arrow",
+        "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "seat_arrow",
     };
 
     public static Vector2Int? FrameSize(string path)
@@ -73,6 +73,28 @@ public static class NotMyBodyTools
         if (name == "hose_nozzle") return new Vector2(0f, 0.5f);
         if (CenterPivot.Contains(name)) return new Vector2(0.5f, 0.5f);
         return new Vector2(0.5f, 0f);
+    }
+
+    // Ao abrir o projeto ou recompilar: se houver arte ou som que o catálogo ainda não conhece
+    // (ex.: depois de correr os scripts Python), faz o Refresh Assets sozinho.
+    [InitializeOnLoadMethod]
+    private static void AutoRefresh()
+    {
+        EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var cat = AssetDatabase.LoadAssetAtPath<GameAssets>("Assets/Resources/GameAssets.asset");
+            var known = new HashSet<string>();
+            if (cat != null)
+            {
+                foreach (var s in cat.sprites) known.Add(s.name);
+                foreach (var c in cat.clips) known.Add(c.name);
+            }
+            bool missing = Directory.GetFiles("Assets/Art", "*.png", SearchOption.AllDirectories)
+                .Concat(Directory.GetFiles("Assets/Audio", "*.wav", SearchOption.AllDirectories))
+                .Any(f => !known.Contains(Path.GetFileNameWithoutExtension(f)));
+            if (missing) RefreshAssets();
+        };
     }
 
     [MenuItem("Tools/Not My Body/Refresh Assets")]
@@ -170,6 +192,7 @@ public static class NotMyBodyTools
         var scenes = new (string name, System.Type type)[]
         {
             (GameFlow.Menu, typeof(MainMenu)),
+            (GameFlow.Intro, typeof(IntroScreen)),
             (GameFlow.Bus, typeof(BusPhase)),
             (GameFlow.Bakery, typeof(BakeryPhase)),
             (GameFlow.Salon, typeof(SalonPhase)),

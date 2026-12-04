@@ -31,7 +31,7 @@ public class MainMenu : ScreenBase
 
         var items = new System.Collections.Generic.List<(string, System.Action)>
         {
-            ("menu.play", () => { PhaseBase.SkipIntro = false; GameFlow.Load(GameFlow.Bus); }),
+            ("menu.play", () => { PhaseBase.SkipIntro = false; GameFlow.Load(GameFlow.Intro); }),
             ("menu.options", OpenOptions),
             ("menu.credits", () => GameFlow.Load(GameFlow.Credits)),
         };

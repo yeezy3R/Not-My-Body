@@ -130,19 +130,19 @@ TextureImporter:
       name: hero_salon_mullet_0
       rect:
         serializedVersion: 2
-        x: 2
+        x: 0
         y: 0
-        width: 18
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6489df60a6c739f80800000000000000
+      spriteID: 60989f69febaf19459fe85915d5ab9de
       internalID: -8100994509883729850
       vertices: []
       indices: 
@@ -152,19 +152,19 @@ TextureImporter:
       name: hero_salon_mullet_1
       rect:
         serializedVersion: 2
-        x: 26
+        x: 24
         y: 0
-        width: 18
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: cba627b7f01001d00800000000000000
+      spriteID: 0bcaaea8e9e1288439a2520c74780703
       internalID: 941253488127666876
       vertices: []
       indices: 
@@ -174,19 +174,19 @@ TextureImporter:
       name: hero_salon_mullet_2
       rect:
         serializedVersion: 2
-        x: 50
+        x: 48
         y: 0
-        width: 19
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 650365201cd27f8a0800000000000000
+      spriteID: 19ab688693b034f40adb0a0c1914bf0b
       internalID: -6271493649098985386
       vertices: []
       indices: 
@@ -196,19 +196,19 @@ TextureImporter:
       name: hero_salon_mullet_3
       rect:
         serializedVersion: 2
-        x: 74
+        x: 72
         y: 0
-        width: 18
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 0db396e0ec0283f70800000000000000
+      spriteID: 50cae44865ace384d8f06ca33d69603e
       internalID: 9167113110889774032
       vertices: []
       indices: 
@@ -218,19 +218,19 @@ TextureImporter:
       name: hero_salon_mullet_4
       rect:
         serializedVersion: 2
-        x: 98
+        x: 96
         y: 0
-        width: 18
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 390f631b795cb9570800000000000000
+      spriteID: dcff6646af1f52d4196d52952b397623
       internalID: 8474584379131621523
       vertices: []
       indices: 
@@ -240,19 +240,19 @@ TextureImporter:
       name: hero_salon_mullet_5
       rect:
         serializedVersion: 2
-        x: 122
+        x: 120
         y: 0
-        width: 18
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: de7e28e4602c2efb0800000000000000
+      spriteID: 4a212bbb156187d4cace25a98c890497
       internalID: -4619916935385913363
       vertices: []
       indices: 
@@ -262,19 +262,19 @@ TextureImporter:
       name: hero_salon_mullet_6
       rect:
         serializedVersion: 2
-        x: 146
+        x: 144
         y: 0
-        width: 21
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 77eb9a185ba8a39c0800000000000000
+      spriteID: 8dc3d54d84f74644ca77b7c5fb165c24
       internalID: -3946689611267719561
       vertices: []
       indices: 
@@ -284,19 +284,19 @@ TextureImporter:
       name: hero_salon_mullet_7
       rect:
         serializedVersion: 2
-        x: 171
+        x: 168
         y: 0
-        width: 22
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7d4eb6f3bd1481120800000000000000
+      spriteID: 54f6430ec7f18ec4bb06333cef3d3a51
       internalID: 2384728412610356439
       vertices: []
       indices: 
@@ -306,19 +306,19 @@ TextureImporter:
       name: hero_salon_mullet_8
       rect:
         serializedVersion: 2
-        x: 194
+        x: 192
         y: 0
-        width: 20
-        height: 29
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: b4999aadd5e88a5e0800000000000000
+      spriteID: dbdeafbf822acd242bbed8fb1680b8ee
       internalID: -1898110709185013429
       vertices: []
       indices: 
@@ -328,19 +328,19 @@ TextureImporter:
       name: hero_salon_mullet_9
       rect:
         serializedVersion: 2
-        x: 218
+        x: 216
         y: 0
-        width: 20
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7bed657d9e617a9c0800000000000000
+      spriteID: 6617e4e399ada4d4aac0d85f5c578a96
       internalID: -3916136157379371337
       vertices: []
       indices: 
@@ -350,7 +350,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 680520eb7a8f8b640a0d410cc49eed9b
     internalID: 0
     vertices: []
     indices: 

@@ -465,10 +465,12 @@ def refund_money():
 
 # ------------------------------------------------------------ hands 128x64
 def hands(kind):
-    """kind: 'bus', 'bakery' ou 'salon' (salon = igual ao bus por agora)."""
+    """kind: 'bus' (fato), 'bakery' (senhora) ou 'salon' (rapariga de hoodie lilás)."""
     cv = Cv(128, 64)
-    if kind in ('bus', 'salon'):
+    if kind == 'bus':
         skin = P['skin2']; sleeve = P['white']; cuff = P['white']; jacket = None
+    elif kind == 'salon':
+        skin = P['skin2']; sleeve = P['lilac']; cuff = P['lilac']
     else:
         skin = P['skin1']; sleeve = P['lilac']; cuff = P['cream']
     for side in (-1, 1):
@@ -510,7 +512,8 @@ def hands(kind):
                         cv.fill(mrect(cv.M(), fx - 1, jy, fx + 1, jy) & fingers, wr)
                         cv.px(fx, jy + 1, shade(skin, .18))
             # anel de ouro com pedra vermelha (anelar) e aliança prateada (mindinho)
-            for idx, band, gem in ((2 if side < 0 else 1, P['yellow'], P['red']), (3 if side < 0 else 0, P['gray_l'], None)):
+            rings = ((2, P['yellow'], P['red']), (3, P['gray_l'], None)) if side < 0 else ()   # mão direita sem anéis
+            for idx, band, gem in rings:
                 fx, top = tips[idx]
                 ring = mrect(cv.M(), fx - 2, 31, fx + 2, 32)
                 cv.fill(ring, band); cv.fill(mrect(cv.M(), fx - 2, 32, fx + 2, 32), shade(band, .3))
@@ -526,7 +529,19 @@ def hands(kind):
         # sleeve
         sl = mrect(cv.M(), cx - 14, 55, cx + 14, 63)
         cf = mrect(cv.M(), cx - 13, 52, cx + 13, 56)
-        if kind in ('bus', 'salon'):
+        if kind == 'salon':
+            # hoodie lilás: manga larga com canelado no punho e unhas curtas pintadas de roxo
+            body(cv, sl, sleeve, hl=.25)
+            body(cv, cf, shade(sleeve, .15))
+            for x in range(cx - 12, cx + 13, 2):
+                cv.fill(mrect(cv.M(), x, 53, x, 55), shade(sleeve, .35))
+            for fx, top in tips:
+                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top + 1) & fingers, P['purple'])
+            # pulseira de fio no pulso esquerdo
+            if side < 0:
+                for x in range(cx - 11, cx + 12):
+                    cv.px(x, 51, P['teal'] if x % 3 else P['yellow'])
+        elif kind == 'bus':
             body(cv, sl, P['blue_d'], hl=.2)   # suit jacket
             body(cv, cf, cuff)
             cv.fill(mrect(cv.M(), cx + side * 6, 53, cx + side * 7, 54), P['gray'])  # cufflink

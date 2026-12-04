@@ -11,3 +11,5 @@
 - 2026-12-04: Cabeleireiro usa vida 100/100 em vez da vergonha (herói -10, boss -8) - porquê: pedido do Diogo, luta justa.
 - 2026-12-04: Mensagens para ler em caixa bege (painel do relatório) - porquê: pedido do Diogo, estilo único em todo o jogo.
 - 2026-12-04: Python 3.12 instalado no PC do Diogo (winget, + Pillow, numpy) - porquê: gerar arte e som aqui.
+- 2026-12-04: Tema no Cabeleireiro só no fundo (salão do pensamento de pernas para o ar) e nos textos, ecrã sem inverter - porquê: o Diogo quer o tema mas a luta lado a lado.
+- 2026-12-04: Rolo do Autocarro mais pequeno (rollerScale 0,7, choque encolhe junto) e começa ao fundo, a vir de frente - porquê: pedido do Diogo.

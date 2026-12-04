@@ -5,10 +5,10 @@ UI) é construído em código no `Start`. Afinações no Inspector desse objeto.
 
 | Pasta ou ficheiro | O que tem |
 | --- | --- |
-| `Assets/Scenes/` | `Menu`, `Bus`, `Bakery`, `ComingSoon`, `Credits` (criadas por Tools > Not My Body > Build Scenes) |
+| `Assets/Scenes/` | `Menu`, `Intro`, `Bus`, `Bakery`, `ComingSoon`, `Credits` (criadas por Tools > Not My Body > Build Scenes) |
 | `Assets/Scripts/Core/` | `Loc` (PT/EN), `GameAssets` (catálogo), `AudioManager`, `Controls`, `CharacterView`, `SplitScreen`, `Fx` |
 | `Assets/Scripts/Phases/` | `PhaseBase` (ciclo comum), `BusPhase`, `BakeryPhase` |
-| `Assets/Scripts/UI/` | `UIKit` (UI em código), `StoryUI`, `ShameMeter`, `PauseMenu`, `OptionsPanel` + `GameFlow`, `MenuScreens` (ScreenBase, Bob), `MainMenu`, `ComingSoonScreen`, `CreditsScreen` (um ficheiro por componente de cena) |
+| `Assets/Scripts/UI/` | `UIKit` (UI em código), `StoryUI`, `ShameMeter`, `PauseMenu`, `OptionsPanel` + `GameFlow`, `MenuScreens` (ScreenBase, Bob), `MainMenu`, `IntroScreen` (chega da escola e adormece → Bus), `ComingSoonScreen`, `CreditsScreen` (um ficheiro por componente de cena) |
 | `Assets/Scripts/Editor/NotMyBodyTools.cs` | importa arte (16 PPU, point), corta tiras, cria o catálogo e as cenas |
 | `Assets/Art/` | PNG gerados por `tools/art/generate.py` |
 | `Assets/Audio/` | WAV gerados por `tools/audio/generate.py` |

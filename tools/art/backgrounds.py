@@ -572,10 +572,26 @@ def salon_thought():
     for sx, c in [(30, P['yellow']), (100, P['cyan']), (170, P['pink'])]:
         d.polygon([(sx - 5, 0), (sx + 5, 0), (sx + 40, FLOOR), (sx - 30, FLOOR)],
                   fill=(*mix(P['purple'], c, .2), 255))
-    # luzes de palco no teto
-    for x in range(12, 170, 26):
-        d.ellipse([x - 9, 0, x + 9, 16], fill=(*P['yellow_l'], 255), outline=(*OUT, 255))
-        d.ellipse([x - 4, 4, x + 4, 10], fill=(*P['white'], 255))
+    # TEMA: o salão de pernas para o ar - o chão quadriculado é o teto e os móveis estão pendurados
+    R(d, 0, 0, W, 9, P['gray_l'])
+    for x in range(0, W, 12):
+        if (x // 12) % 2:
+            R(d, x, 0, min(x + 11, W - 1), 9, P['gray'])
+    R(d, 0, 10, W, 10, OUT)
+    for cx in (48, 108):          # cadeiras de barbeiro ao contrário (pé colado ao teto)
+        R(d, cx - 8, 11, cx + 8, 12, P['gray_d'], outline=OUT)
+        R(d, cx - 1, 13, cx + 1, 17, P['gray'])
+        R(d, cx - 10, 18, cx + 10, 21, P['red'], outline=OUT)
+        R(d, cx - 6, 22, cx, 23, P['red'], outline=OUT)
+        d.polygon([(cx + 6, 22), (cx + 11, 21), (cx + 13, 36), (cx + 8, 38)], fill=(*P['red'], 255), outline=(*OUT, 255))
+    R(d, 4, 11, 10, 44, P['white'], outline=OUT)   # poste de barbeiro de cabeça para baixo
+    for k in range(0, 32, 6):
+        d.line([4, 12 + k, 10, 18 + k], fill=(*P['red'], 255), width=2)
+    # luzes de palco penduradas
+    for x in (22, 78, 180, 240):
+        d.line([x, 11, x, 14], fill=(*OUT, 255))
+        d.ellipse([x - 5, 14, x + 5, 22], fill=(*P['yellow_l'], 255), outline=(*OUT, 255))
+        d.ellipse([x - 2, 16, x + 2, 19], fill=(*P['white'], 255))
     # tesouras gigantes na parede (pivo em 80, 66)
     blade = P['gray_l']
     d.polygon([(33, 28), (39, 24), (117, 95), (111, 101)], fill=(*blade, 255), outline=(*OUT, 255))

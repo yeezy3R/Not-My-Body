@@ -130,19 +130,19 @@ TextureImporter:
       name: npc_barber_0
       rect:
         serializedVersion: 2
-        x: 5
+        x: 0
         y: 0
-        width: 16
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 2200ad8764cda3ef0800000000000000
+      spriteID: dfb56e2827a4361479fa8cb66f03749b
       internalID: -127547444193263582
       vertices: []
       indices: 
@@ -152,19 +152,19 @@ TextureImporter:
       name: npc_barber_1
       rect:
         serializedVersion: 2
-        x: 29
+        x: 24
         y: 0
-        width: 16
-        height: 30
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 21e8028d4ddcf27d0800000000000000
+      spriteID: 271ff86dbeb4e694d8b8b5bc9ab0dbd8
       internalID: -2940905717606871534
       vertices: []
       indices: 
@@ -174,19 +174,19 @@ TextureImporter:
       name: npc_barber_2
       rect:
         serializedVersion: 2
-        x: 52
+        x: 48
         y: 0
-        width: 18
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: e245f5f97b0676830800000000000000
+      spriteID: ebb84d4236bcee546a16f4bc023176c9
       internalID: 4064323530494268462
       vertices: []
       indices: 
@@ -196,19 +196,19 @@ TextureImporter:
       name: npc_barber_3
       rect:
         serializedVersion: 2
-        x: 77
+        x: 72
         y: 0
-        width: 16
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6eac17f1f9a56ba20800000000000000
+      spriteID: 7e856c5fc103fc242ae83f841a035158
       internalID: 3077747034828163814
       vertices: []
       indices: 
@@ -218,19 +218,19 @@ TextureImporter:
       name: npc_barber_4
       rect:
         serializedVersion: 2
-        x: 101
+        x: 96
         y: 0
-        width: 16
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 7ffb7d406df85b710800000000000000
+      spriteID: 3d1d20efd1ab4b34fb38b5289812344e
       internalID: 1708429783023992823
       vertices: []
       indices: 
@@ -240,19 +240,19 @@ TextureImporter:
       name: npc_barber_5
       rect:
         serializedVersion: 2
-        x: 125
+        x: 120
         y: 0
-        width: 16
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: a2e541865ce37f340800000000000000
+      spriteID: fa08f2ce90f3919469c8c154596b8785
       internalID: 4897452137364348458
       vertices: []
       indices: 
@@ -262,19 +262,19 @@ TextureImporter:
       name: npc_barber_6
       rect:
         serializedVersion: 2
-        x: 147
+        x: 144
         y: 0
-        width: 19
+        width: 24
         height: 32
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 6b0b4427c2b6223e0800000000000000
+      spriteID: 42dbc5ea8a9a94340a314e4dde1dee84
       internalID: -2079982239251910474
       vertices: []
       indices: 
@@ -284,19 +284,19 @@ TextureImporter:
       name: npc_barber_7
       rect:
         serializedVersion: 2
-        x: 170
+        x: 168
         y: 0
-        width: 22
-        height: 29
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: de60620e54cb7dc70800000000000000
+      spriteID: d1db63a5739187849abb00f31f035104
       internalID: 8995865788995208941
       vertices: []
       indices: 
@@ -306,19 +306,19 @@ TextureImporter:
       name: npc_barber_8
       rect:
         serializedVersion: 2
-        x: 197
+        x: 192
         y: 0
-        width: 18
-        height: 27
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 171024d651d8a4c20800000000000000
+      spriteID: bbf50e137536f474ba22898c1b2221dd
       internalID: 3191518409112289649
       vertices: []
       indices: 
@@ -328,19 +328,19 @@ TextureImporter:
       name: npc_barber_9
       rect:
         serializedVersion: 2
-        x: 221
+        x: 216
         y: 0
-        width: 18
-        height: 31
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: c48ddf2211940f1c0800000000000000
+      spriteID: c93315e660b37774aaf684e0a3274563
       internalID: -4471994092028569524
       vertices: []
       indices: 
@@ -350,7 +350,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 1cdfa80f3f02c1b4d87eba6928c8be82
     internalID: 0
     vertices: []
     indices: 

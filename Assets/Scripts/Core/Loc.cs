@@ -55,7 +55,15 @@ public static class Loc
         ["cycle.shame"] = ("Vergonha", "Embarrassment"),
         ["cycle.outside"] = ("Visto de fora:", "Seen from outside:"),
         ["cycle.report"] = ("Relatório do dia", "Daily report"),
+        ["cycle.again"] = ("Jogar de novo", "Play again"),
+        ["cycle.next"] = ("Continuar", "Continue"),
         ["cycle.sleep"] = ("E de repente... sono.", "And suddenly... sleepy."),
+
+        // Introdução: chega da escola e adormece
+        ["intro.home"] = ("Fim das aulas. Finalmente em casa.", "School's out. Home at last."),
+        ["intro.tired"] = ("Que dia... Estou morto de cansaço.", "What a day... I'm dead tired."),
+        ["intro.nap"] = ("Só vou fechar os olhos um bocadinho...", "I'll just close my eyes for a bit..."),
+        ["intro.next"] = ("Mas não foi aqui que acordou...", "But that's not where they woke up..."),
 
         // Fase 1: autocarro
         ["bus.name"] = ("Fase 1 · O Autocarro", "Phase 1 · The Bus"),
@@ -94,7 +102,7 @@ public static class Loc
         ["salon.done"] = ("Pronto! Ficou um espetáculo.", "Done! It looks amazing."),
         ["salon.refund"] = ("Não gostei nada disto. Quero o reembolso!", "I don't like this at all. I want a refund!"),
         ["salon.never"] = ("Reembolso? Mas está perfeito!", "A refund? But it's perfect!"),
-        ["salon.thought"] = ("Isto agora é pessoal.", "Now it's personal."),
+        ["salon.thought"] = ("O cabelo ficou de pernas para o ar. Isto agora é pessoal.", "My hair is upside down. Now it's personal."),
         ["salon.hint"] = ("A/D para andar · Espaço para saltar · Clica para atirar palavras\nSalta as palavras baixas, fica no chão nas altas, foge das que caem!", "A/D to move · Space to jump · Click to throw words\nJump the low words, stay down for the high ones, dodge the falling ones!"),
         ["salon.you"] = ("TU", "YOU"),
         ["salon.boss"] = ("CABELEIREIRO", "BARBER"),
@@ -113,7 +121,7 @@ public static class Loc
         ["salon.give"] = ("Pronto, pronto! Toma lá!", "Fine, fine! Take it!"),
         ["salon.paid"] = ("Aqui tem o seu dinheiro. O cabelo... fica.", "Here's your money. The hair... stays."),
         ["salon.sad"] = ("*sai com o dinheiro... e com o cabelo*", "*leaves with the money... and the hair*"),
-        ["salon.outside"] = ("Pediu um reembolso com educação. Recebeu-o. O cabelo ficou igual.", "Politely asked for a refund. Got it. The hair stayed the same."),
+        ["salon.outside"] = ("Por dentro, uma guerra. Por fora: pediu o reembolso com educação. O cabelo ficou igual.", "Inside, a war. Outside: politely asked for a refund. The hair stayed the same."),
         ["salon.r1"] = ("Corte: {0} (mal feito)", "Haircut: {0} (botched)"),
         ["salon.r2"] = ("Vida que sobrou: {0}/100", "Health left: {0}/100"),
         ["salon.r3"] = ("Reembolso: 100%", "Refund: 100%"),
