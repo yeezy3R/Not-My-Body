@@ -107,6 +107,11 @@ public class DevAutoPlay : MonoBehaviour
             float od = (float)o.GetType().GetField("d").GetValue(o);
             if (od - d > 0.8f && od - d < 2.2f) want = true;
         }
+        // Rolo: se vem de trás, espera parado e salta quando chega; se vem de frente, salta mais cedo.
+        float rd = Get<float>(bus, "rd"), dir = Get<float>(bus, "rollerDir");
+        float gap = rd - d;
+        if (dir > 0 && gap < 0 && gap > -4.5f) { Controls.BotX = 0f; if (gap > -1.9f) want = true; }
+        if (dir < 0 && gap > 0 && gap < 3.4f) want = true;
         Controls.BotJumpDown = want && grounded && !jumpHeldLastFrame;
         Controls.BotJumpHeld = want || !grounded;
         jumpHeldLastFrame = Controls.BotJumpHeld && !grounded;

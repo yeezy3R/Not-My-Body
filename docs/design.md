@@ -15,7 +15,7 @@ minijogo no pensamento (o "eu real" imita em pequeno: salto = pulinho, dano = tr
 ## MVP (48 h)
 1. **Autocarro** (completo e polido). Ecrã cima/baixo: em baixo o real; em cima o pensamento com a câmara
    rodada 180°. Esquerda/direita seguem o ecrã; o salto vai para o meio do ecrã. Um rolo compressor vem de trás;
-   **cada salto inverte o sentido do rolo**. Obstáculos no chão obrigam a saltar. Objetivo: o único lugar livre.
+   **vai até ao fim do autocarro e volta ao início, sem parar**; é preciso saltar-lhe por cima (mudado a pedido do Diogo, 2026-12-04). Obstáculos no chão obrigam a saltar. Objetivo: o único lugar livre.
    - Vergonha: tropeçar num obstáculo +12%, rolo +25%, saltar limpo um obstáculo −5%.
 2. **Padaria**. Ecrã esquerda/direita: à esquerda o real a corar com a fila; à direita o pão errado vira monstro.
    Clicar na torneira, pegar na mangueira e segurar o rato para atirar água até o pão murchar.

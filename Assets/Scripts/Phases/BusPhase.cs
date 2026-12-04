@@ -18,11 +18,15 @@ public class BusPhase : PhaseBase
     [SerializeField] private float jumpBuffer = 0.12f;
 
     [Header("Rolo compressor")]
+    // Vai e vem pelo autocarro inteiro: do início ao lugar livre e de volta. Salta-lhe por cima.
     [SerializeField] private float rollerForwardSpeed = 8.5f;
-    [SerializeField] private float rollerBackSpeed = 4.5f;
-    [Tooltip("Ao recuar, o rolo para quando fica a esta distância do jogador.")]
-    [SerializeField] private float rollerMaxGap = 6.5f;
+    [SerializeField] private float rollerBackSpeed = 7f;
+    [Tooltip("Onde o rolo começa e dá a volta, atrás do jogador.")]
     [SerializeField] private float rollerStartGap = 6f;
+    [Tooltip("Abaixo desta altura do salto, o rolo apanha-te.")]
+    [SerializeField] private float rollerHitHeight = 1.6f;
+    [Tooltip("Meia largura da zona de choque do rolo.")]
+    [SerializeField] private float rollerHitHalfWidth = 1.1f;
     [Tooltip("Quanto a câmara do pensamento olha para a frente do jogador.")]
     [SerializeField] private float cameraLead = 0.5f;
 
@@ -204,7 +208,6 @@ public class BusPhase : PhaseBase
             grounded = false;
             AudioManager.Sfx("jump");
             thoughtHero.Squash(0.7f, 1.35f);
-            FlipRoller();
             // O eu real imita... em pequeno: um pulinho estranho.
             realVy = 4.5f;
             Fx.Burst("dust", thoughtHero.transform.position, 4, Color.white, 3f, 0f, 0.3f);
@@ -226,9 +229,7 @@ public class BusPhase : PhaseBase
             }
         }
 
-        d += vd * dt;
-        // Invulnerável depois de um choque: o rolo empurra em vez de passar por cima.
-        if (invuln > 0 && rd > d - 0.3f) rd = d - 0.3f;
+        d = Mathf.Max(0.5f, d + vd * dt);
 
         // Obstáculos: no chão por cima de um = tropeção; passar por cima no ar = salto limpo.
         foreach (var o in obs)
@@ -283,26 +284,19 @@ public class BusPhase : PhaseBase
         }
     }
 
-    private void FlipRoller()
-    {
-        rollerDir = -rollerDir;
-        rollerSpeed *= 0.3f;
-        AudioManager.Sfx("roller_flip", 0.8f);
-        roller.transform.localScale = new Vector3(1.25f, 0.8f, 1);
-        Fx.Burst("dust", roller.transform.position, 6, new Color(0.85f, 0.8f, 0.7f), 4f, 0f, 0.4f);
-    }
-
     private void UpdateRoller(float dt)
     {
+        // rd é o centro do rolo. Dá a volta nas pontas, com um apertão de "travagem".
+        float min = 2f - rollerStartGap, max = goalDistance + 1f;
+        if (rollerDir > 0 && rd >= max) TurnRoller(-1f);
+        else if (rollerDir < 0 && rd <= min) TurnRoller(1f);
         float target = rollerDir > 0 ? rollerForwardSpeed : -rollerBackSpeed;
         rollerSpeed = Mathf.MoveTowards(rollerSpeed, target, 14f * dt);
         rd += rollerSpeed * dt;
-        // Nunca fica mais longe do que isto: está sempre à vista, pronto a voltar.
-        rd = Mathf.Max(rd, d - rollerMaxGap);
         roller.transform.localScale = Vector3.Lerp(roller.transform.localScale, Vector3.one, dt * 10f);
 
-        // Apanhou o jogador?
-        if (rd >= d - 0.3f && y < 2.4f && invuln <= 0)
+        // Apanhou o jogador? (no ar e alto o suficiente, passa por baixo)
+        if (Mathf.Abs(rd - d) < rollerHitHalfWidth && y < rollerHitHeight && invuln <= 0)
         {
             invuln = 1.2f;
             shame.Add(rollerShame);
@@ -312,18 +306,25 @@ public class BusPhase : PhaseBase
             thoughtHero.Set(CharacterView.Pose.Trip);
             realTrip = 0.6f;
             vy = 9f; grounded = false;
-            vd = moveSpeed * 1.6f;
+            vd = rollerDir * moveSpeed; // atirado para onde o rolo vai
             stun = 0.4f;
-            rollerDir = -1f; // ressalta para trás
-            rollerSpeed = -rollerBackSpeed;
             Fx.Burst("star", thoughtHero.transform.position + Vector3.up, 8, new Color(1f, 0.6f, 0.5f), 6f, 0f, 0.5f);
             Fx.Burst("sweat", realHero.transform.position + Vector3.up * 2f, 3, Color.white, 2.5f, 6f, 0.5f);
             StartCoroutine(HitStop());
         }
 
         // O som do motor sobe quando ele se aproxima.
-        float gap = Mathf.Clamp01(1f - (d - rd) / 14f);
+        float gap = Mathf.Clamp01(1f - Mathf.Abs(d - rd) / 14f);
         AudioManager.Loop("roller_loop", true, 0.8f + gap * 0.5f);
+    }
+
+    private void TurnRoller(float dir)
+    {
+        rollerDir = dir;
+        rollerSpeed = 0f;
+        AudioManager.Sfx("roller_flip", 0.8f);
+        roller.transform.localScale = new Vector3(1.25f, 0.8f, 1);
+        Fx.Burst("dust", roller.transform.position, 6, new Color(0.85f, 0.8f, 0.7f), 4f, 0f, 0.4f);
     }
 
     // Pausa curtinha no impacto: o choque sente-se. Não mexe se o jogo estiver em pausa.
@@ -364,7 +365,7 @@ public class BusPhase : PhaseBase
         // Pisca enquanto está invulnerável.
         thoughtHero.Renderer.enabled = invuln <= 0 || Mathf.Repeat(Time.time * 12f, 1f) > 0.4f;
 
-        float rollerCenter = rd - roller.sprite.bounds.extents.x;
+        float rollerCenter = rd;
         roller.transform.localPosition = new Vector3(-rollerCenter, Floor, 0);
         roller.flipX = rollerDir > 0; // a frente do rolo aponta para onde vai
         var frames = GameAssets.Frames("roller", 64, 48, 2);
@@ -398,7 +399,7 @@ public class BusPhase : PhaseBase
 
     private void PlaceRollerOnly()
     {
-        float rollerCenter = rd - roller.sprite.bounds.extents.x;
+        float rollerCenter = rd;
         roller.transform.localPosition = new Vector3(-rollerCenter, Floor, 0);
         roller.flipX = false;
     }

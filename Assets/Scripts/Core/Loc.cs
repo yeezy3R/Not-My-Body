@@ -61,7 +61,7 @@ public static class Loc
         ["bus.name"] = ("Fase 1 · O Autocarro", "Phase 1 · The Bus"),
         ["bus.thought"] = ("Quero que o chão me engula!", "I want the floor to swallow me!"),
         ["bus.ouch"] = ("*tropeça no degrau*", "*trips on the step*"),
-        ["bus.hint"] = ("←/→ ou A/D para andar · Espaço para saltar\nCada salto inverte o rolo! Chega ao lugar livre.", "←/→ or A/D to move · Space to jump\nEvery jump reverses the roller! Reach the free seat."),
+        ["bus.hint"] = ("←/→ ou A/D para andar · Espaço para saltar\nO rolo vai e vem: salta-lhe por cima! Chega ao lugar livre.", "←/→ or A/D to move · Space to jump\nThe roller goes back and forth: jump over it! Reach the free seat."),
         ["bus.outside"] = ("Tropeçou num degrau e sentou-se. Ninguém reparou.", "Tripped on a step and sat down. Nobody noticed."),
         ["bus.r1"] = ("Vergonha: {0}%", "Embarrassment: {0}%"),
         ["bus.r2"] = ("Passageiros que repararam: 1 (era um bebé)", "Passengers who noticed: 1 (a baby)"),

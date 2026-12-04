@@ -11,8 +11,12 @@ public static class Controls
     public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause;
     public static Vector2 BotMouse;
 
+    // Em pausa, o jogo não recebe input (os botões da pausa usam o EventSystem).
+    private static bool Blocked => PauseMenu.Paused;
+
     public static float Horizontal()
     {
+        if (Blocked) return 0f;
         if (BotActive) return BotX;
         float x = 0f;
         var k = Keyboard.current;
@@ -32,6 +36,7 @@ public static class Controls
 
     public static bool JumpPressed()
     {
+        if (Blocked) return false;
         if (BotActive) return BotJumpDown;
         var k = Keyboard.current;
         var g = Gamepad.current;
@@ -41,6 +46,7 @@ public static class Controls
 
     public static bool JumpHeld()
     {
+        if (Blocked) return false;
         if (BotActive) return BotJumpHeld;
         var k = Keyboard.current;
         var g = Gamepad.current;
@@ -51,6 +57,7 @@ public static class Controls
     // Avançar texto: espaço, enter, clique ou botão A.
     public static bool ConfirmPressed()
     {
+        if (Blocked) return false;
         if (BotActive && BotConfirm) return true;
         var k = Keyboard.current;
         var g = Gamepad.current;
@@ -69,11 +76,12 @@ public static class Controls
             || (g != null && g.startButton.wasPressedThisFrame);
     }
 
-    public static bool MouseDown() => BotActive ? BotMouseDown : Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+    public static bool MouseDown() => !Blocked && (BotActive ? BotMouseDown : Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
 
     // Regar: rato, ou segurar Espaço / botão do comando como alternativa.
     public static bool SprayHeld()
     {
+        if (Blocked) return false;
         if (BotActive) return BotSpray;
         return (Mouse.current != null && Mouse.current.leftButton.isPressed)
             || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed)
