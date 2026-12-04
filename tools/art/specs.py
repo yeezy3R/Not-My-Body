@@ -47,3 +47,19 @@ EXTRAS = [
 ]
 for i, e in enumerate(EXTRAS):
     e.setdefault('seed', 20 + i)
+
+# ---- fase 3: cabeleireiro (personagens originais) ----
+# herói antes do corte: cabelo comprido e desarrumado
+HERO_SALON = dict(skin='skin2', hair='long', hair_c='brown_d', top='hoodie', top_c='lilac', top2='white',
+                  legs_c='navy', shoe_c='ink', acc=[], h=0, seed=40)
+HERO_SALON_T = dict(HERO_SALON, thought=True, top_c='purple', seed=41)
+# o mesmo herói com o corte mal feito (estilos novos no hair_mask)
+HERO_SALON_MULLET = dict(HERO_SALON, hair='mullet_bad', seed=42)
+HERO_SALON_MIDDLE = dict(HERO_SALON, hair='middle_bad', seed=43)
+HERO_SALON_T_MULLET = dict(HERO_SALON_T, hair='mullet_bad', seed=44)
+HERO_SALON_T_MIDDLE = dict(HERO_SALON_T, hair='middle_bad', seed=45)
+# cabeleireiro: normal e versão boss
+BARBER = dict(skin='skin4', hair='buzz', hair_c='gray', top='shirt', top_c='teal', legs_c='ink',
+              shoe_c='brown_d', acc=['apron', 'mustache'], apron_c='white', wide=True, seed=50)
+BARBER_T = dict(BARBER, thought=True, top_c='red', hair_c='gray_d', acc=['apron', 'mustache_big', 'brows'],
+                seed=51)

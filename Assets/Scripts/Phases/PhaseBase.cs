@@ -139,6 +139,9 @@ public abstract class PhaseBase : MonoBehaviour
 
     protected int ShamePercent => Mathf.RoundToInt(shame.Value * 100f);
 
+    // Para fases que perdem por outra razão que não a vergonha (ex.: vida a 0 no Cabeleireiro).
+    protected void Fail() => failed = true;
+
     // Ponto do mundo real em coordenadas de ecrã 0..1 (para o balão).
     protected Vector2 RealViewport(Vector3 world)
     {

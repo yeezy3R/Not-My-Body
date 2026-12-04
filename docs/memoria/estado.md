@@ -8,7 +8,7 @@ vergonha do dia a dia e o jogador controla o pensamento intrusivo num ecrã divi
 Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-my-body]]
 
 ## Em que ponto está
-- Código escrito: ciclo das fases, ecrã dividido, medidor de vergonha, Autocarro, Padaria, menu,
+- Código escrito: ciclo das fases, ecrã dividido, medidor de vergonha, Autocarro, Padaria, Cabeleireiro, menu,
   opções, pausa, Em breve, final, créditos, PT/EN.
 - Arte (59 PNG) e som (33 WAV) gerados por `tools/art/` e `tools/audio/`.
 - Testado com o bot: Autocarro → Padaria → Em breve correm do início ao fim sem erros.
@@ -17,7 +17,9 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.
 
 ## Em curso
-- Branch `fix/tema-e-bugs`: Padaria invertida (tema), textos revistos (tagline, final), gotas congeladas na vitória, dica da torneira 20 s. Falta testar no Unity (Auto Play).
+- Branch `fix/tema-e-bugs`: Padaria invertida, textos ligados ao tema, bugs. Já no GitHub.
+- Branch `feat/cabeleireiro`: fase 3 (`SalonPhase`, cena `Salon`, arte e som novos) e mensagens em caixa bege
+  (legendas, dicas, final). Falta: Refresh Assets + Auto Play no Unity e jogar à mão.
 
 ## Próximos passos
 1. Diogo joga o Autocarro e a Padaria; afinar números no Inspector.

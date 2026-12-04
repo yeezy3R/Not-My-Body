@@ -103,6 +103,18 @@ def hair_mask(style, X, Y, wild=False, seed=0):
     if style == 'half':     # salon victim: only the back half left
         mrows(m, X, Y - 1, [(3, 5), (1, 5), (0, 5), (0, 5)])
         mrows(m, X, Y + 3, [(0, 3)] * 5)
+    if style == 'mullet_bad':   # curto e torto em cima, comprido e desigual atrás, com um buraco
+        mrows(m, X, Y - 1, [(2, 9), (0, 11), (0, 10), (0, 6)])
+        mpx(m, X + 1, Y - 2); mpx(m, X + 2, Y - 2)          # tufo torto
+        mrows(m, X - 1, Y + 3, [(0, 3)] * 5)                 # lado esquerdo curto
+        mrows(back, X - 2, Y + 3, [(0, 5)] * 5 + [(0, 4), (0, 3), (0, 5), (0, 4), (0, 2), (0, 3), (0, 1)])
+        back &= ~mrect(M(FW, FH), X - 2, Y + 8, X - 1, Y + 9)   # buraco na nuca
+    if style == 'middle_bad':   # risca ao meio torta, um lado mais comprido, madeixa espetada
+        cap_rows()
+        m &= ~mline(M(FW, FH), [(X + 6, Y - 1), (X + 5, Y), (X + 6, Y + 1), (X + 5, Y + 2)])
+        mrows(m, X - 1, Y + 3, [(0, 3)] * 7)                 # lado esquerdo até Y+9
+        mrows(m, X + 9, Y + 3, [(0, 1)] * 2)                 # lado direito só até Y+4
+        mline(m, [(X + 7, Y - 1), (X + 8, Y - 4), (X + 10, Y - 6)])   # madeixa espetada
     if wild:
         rnd = random.Random(seed)
         for _ in range(6):
@@ -339,6 +351,12 @@ def draw_character(sp, pose):
     if 'mustache' in acc:
         cv.fill(mrect(M(FW, FH), X + 7, Y + 9, X + 11, Y + 9), hair_c)
         cv.px(X + 6, Y + 10, hair_c)
+    if 'mustache_big' in acc:   # bigode de boss: mais largo, tapa a boca
+        cv.fill(mrect(M(FW, FH), X + 5, Y + 9, X + 11, Y + 9), hair_c)
+        cv.fill(mrect(M(FW, FH), X + 6, Y + 10, X + 10, Y + 10), hair_c)
+    if 'brows' in acc:          # sobrancelhas zangadas (boss): descem para o nariz
+        cv.fill(mline(M(FW, FH), [(X + 4, Y + 4), (X + 6, Y + 5)]), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 8, Y + 5), (X + 10, Y + 4)]), OUT)
     if 'glasses' in acc:
         gc = col(sp.get('glasses_c', 'ink'))
         gm = mrect(M(FW, FH), X + 4, Y + 5, X + 11, Y + 5)

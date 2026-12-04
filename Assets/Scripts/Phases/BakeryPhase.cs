@@ -25,7 +25,7 @@ public class BakeryPhase : PhaseBase
     [Tooltip("Por cada 10 de vida tirada ao monstro, a vergonha desce isto.")]
     [SerializeField] private float reliefPer10 = 0.03f;
 
-    protected override string NextScene => GameFlow.ComingSoon;
+    protected override string NextScene => GameFlow.Salon;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.LeftRight;
     protected override string NameKey => "bakery.name";
     protected override string HandsSprite => "hands_bakery";

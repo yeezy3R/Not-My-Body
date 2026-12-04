@@ -420,10 +420,54 @@ def hose_nozzle():
     return cv
 
 
+# ------------------------------------------------------------ salon (fase 3)
+def barber_chair():
+    """Cadeira de barbeiro 24x24; pivot em baixo (x 12), encosto à esquerda."""
+    cv = Cv(24, 24)
+    back = mpoly(cv.M(), [(1, 2), (6, 0), (8, 15), (2, 16)])
+    arm = mrect(cv.M(), 7, 10, 13, 11)
+    seat = mrect(cv.M(), 5, 14, 20, 17)
+    pole = mrect(cv.M(), 11, 18, 12, 21)
+    foot = mrect(cv.M(), 6, 22, 18, 23)
+    cv.fill(pole, P['gray']); cv.fill(foot, P['gray_d'])
+    body(cv, back, P['red'])
+    body(cv, arm, P['red'])
+    body(cv, seat, P['red'])
+    cv.fill(mrect(cv.M(), 3, 3, 4, 12) & back, light(P['red'], .3))
+    cv.outline()
+    return cv
+
+
+def cloud():
+    """Nuvem de pó/cabelo cinzenta e fofa, 48x40, para tapar a cabeça."""
+    cv = Cv(48, 40)
+    m = cv.M()
+    for cx, cy, r in [(12, 24, 9), (23, 16, 11), (35, 22, 10), (24, 28, 11), (40, 30, 7), (9, 32, 6)]:
+        mellipse(m, cx, cy, r, r * .9)
+    body(cv, m, P['gray_l'], sh=.22, hl=.3)
+    for x, y in [(17, 12), (28, 9), (33, 20), (12, 20), (38, 26)]:
+        cv.px(x, y, P['white'])
+    cv.outline()
+    return cv
+
+
+def refund_money():
+    """Notas de dinheiro 12x8: duas notas sobrepostas."""
+    cv = Cv(12, 8)
+    back = mrect(cv.M(), 2, 0, 11, 5)
+    front = mrect(cv.M(), 0, 2, 9, 7)
+    body(cv, back, P['green_d'], sh=.25, hl=.25)
+    body(cv, front, P['green'], sh=.25, hl=.25)
+    cv.fill(mellipse(cv.M(), 5, 4.5, 1.6, 1.6) & front, P['yellow_l'])
+    cv.outline()
+    return cv
+
+
 # ------------------------------------------------------------ hands 128x64
 def hands(kind):
+    """kind: 'bus', 'bakery' ou 'salon' (salon = igual ao bus por agora)."""
     cv = Cv(128, 64)
-    if kind == 'bus':
+    if kind in ('bus', 'salon'):
         skin = P['skin2']; sleeve = P['white']; cuff = P['white']; jacket = None
     else:
         skin = P['skin1']; sleeve = P['lilac']; cuff = P['cream']
@@ -470,7 +514,7 @@ def hands(kind):
         # sleeve
         sl = mrect(cv.M(), cx - 14, 55, cx + 14, 63)
         cf = mrect(cv.M(), cx - 13, 52, cx + 13, 56)
-        if kind == 'bus':
+        if kind in ('bus', 'salon'):
             body(cv, sl, P['blue_d'], hl=.2)   # suit jacket
             body(cv, cf, cuff)
             cv.fill(mrect(cv.M(), cx + side * 6, 53, cx + side * 7, 54), P['gray'])  # cufflink

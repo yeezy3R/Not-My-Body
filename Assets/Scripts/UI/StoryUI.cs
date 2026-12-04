@@ -14,6 +14,9 @@ public class StoryUI : MonoBehaviour
     private Text bubbleText, speechText, reportTitle;
     private Image stamp;
     private Text stampText;
+    // Todas as mensagens para o jogador ler vão numa caixa bege, como o relatório.
+    private GameObject captionBox;
+    private CanvasGroup hintBox;
 
     public static StoryUI Create()
     {
@@ -22,8 +25,12 @@ public class StoryUI : MonoBehaviour
         s.Canvas.transform.SetParent(s.transform);
         var root = s.Canvas.transform;
 
-        s.hint = UIKit.Text(root, "", 13, Color.white, TextAnchor.LowerCenter).Outlined(UIKit.Ink);
-        s.hint.rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(600, 40));
+        var hintPanel = UIKit.Panel(root, "HintBox").rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(620, 56));
+        s.hintBox = hintPanel.gameObject.AddComponent<CanvasGroup>();
+        s.hintBox.blocksRaycasts = false;
+        s.hint = UIKit.Text(hintPanel, "", 13, UIKit.Ink);
+        s.hint.rectTransform.Stretch(8);
+        hintPanel.gameObject.SetActive(false);
 
         // Balão do pensamento: nuvem branca com bolinhas.
         s.bubble = UIKit.Rect(root, "Bubble");
@@ -69,8 +76,11 @@ public class StoryUI : MonoBehaviour
         s.fade.rectTransform.Stretch();
         s.fade.raycastTarget = true;
 
-        s.caption = UIKit.Text(root, "", 22, Color.white).Outlined(UIKit.Ink);
-        s.caption.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(580, 160));
+        var capPanel = UIKit.Panel(root, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(580, 130));
+        s.captionBox = capPanel.gameObject;
+        s.caption = UIKit.Text(capPanel, "", 22, UIKit.Ink);
+        s.caption.rectTransform.Stretch(14);
+        s.captionBox.SetActive(false);
         return s;
     }
 
@@ -98,7 +108,8 @@ public class StoryUI : MonoBehaviour
     {
         if (hintRoutine != null) StopCoroutine(hintRoutine);
         hint.text = text;
-        hint.color = Color.white;
+        hintBox.alpha = 1f;
+        hintBox.gameObject.SetActive(text != "");
         if (text != "") hintRoutine = StartCoroutine(FadeHint(seconds));
     }
 
@@ -107,20 +118,24 @@ public class StoryUI : MonoBehaviour
         yield return new WaitForSeconds(seconds);
         for (float t = 0; t < 1f; t += Time.deltaTime)
         {
-            hint.color = new Color(1, 1, 1, 1 - t);
+            hintBox.alpha = 1 - t;
             yield return null;
         }
         hint.text = "";
+        hintBox.gameObject.SetActive(false);
     }
 
     public IEnumerator Caption(string text, float hold = 1.6f, bool waitConfirm = false)
     {
+        captionBox.SetActive(true);
+        StartCoroutine(Pop((RectTransform)captionBox.transform, 0.2f));
         yield return Type(caption, text);
         yield return Hold(hold, waitConfirm);
         caption.text = "";
+        captionBox.SetActive(false);
     }
 
-    public void SetCaption(string text) => caption.text = text;
+    public void SetCaption(string text) { caption.text = text; captionBox.SetActive(text != ""); }
 
     public IEnumerator Say(string text, float hold = 1.8f)
     {

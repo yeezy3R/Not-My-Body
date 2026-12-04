@@ -197,6 +197,36 @@ SOON = dict(
     order=["A", "A2", "B"],
 )
 
+# ------------------------------------------------------------------ salon (cabeleireiro boss)
+# A minor, 160 bpm: riff A, climb B (G# lift), held tense bridge C. 28 bars = 42 s.
+_salon_bass = bounce("A2", "F2", "G2", "E2")
+SALON = dict(
+    name="music_salon", bpm=160, seed=99, lowpass=9000,
+    echo=dict(beats=0.75, fb=0.2, mix=0.1),
+    channels=dict(pulse1=dict(LEAD, duty=0.25, vol=0.34, decay=0.15, sustain=0.5),
+                  pulse2=dict(PAD, duty=0.5, vol=0.14), triangle=dict(BASS, vol=0.5, gate=0.8),
+                  noise=dict(DRUM, vol=0.28)),
+    sections=dict(
+        A=dict(bars=4,
+               pulse1="A5 C6 E5 A5 G5 E5 C5 E5 | F5 A5 C6 A5 F5 A5 C6 A5 | "
+                      "G5 B5 D6 B5 G5 B5 D6 B5 | E5 G#5 B5 E6 D6 B5 G#5 E5",
+               pulse2=stabs("A4+3+7", "F4+4+7", "G4+3+7", "E4+4+7"),
+               triangle=_salon_bass,
+               noise=rep("K h s h K h s o", 4)),
+        B=dict(bars=4,
+               pulse1="E6 D6 C6 B5 A5 . C6 E6 | F6 E6 D6 C6 A5 C6 F5 A5 | "
+                      "G5 . D6 . G6 . F6 E6 | D6 B5 G#5 E5 G#5 B5 E6 -",
+               pulse2=arp("A4 C5 E5", "F4 A4 C5", "G4 B4 D5", "E4 G#4 B4"),
+               triangle=_salon_bass,
+               noise=rep("K h s h K K s o", 4)),
+        C=dict(bars=4,
+               pulse1="A5~ - - - | F5 . A5 . | G5~ - - - | E5 . G#5 .",
+               triangle="A1 - - - | F1 - - - | G1 - - - | E1 - - -",
+               noise="K . s . K . s . | K . s . K s s s | K . s . K . s . | K s K s K s S S"),
+    ),
+    order=["A", "B", "A", "B", "C", "A", "B"],
+)
+
 # ------------------------------------------------------------------ jingles (not looped)
 WIN = dict(
     name="jingle_win", bpm=100, seed=66, loop=False, tail=0.45,
@@ -235,5 +265,5 @@ END = dict(
     order=["J"],
 )
 
-LOOPS = [MENU, BUS, BAKERY, REAL, SOON]
+LOOPS = [MENU, BUS, BAKERY, REAL, SOON, SALON]
 JINGLES = [WIN, LOSE, END]

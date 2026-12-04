@@ -92,6 +92,33 @@ public class DevAutoPlay : MonoBehaviour
         if (bus != null) DriveBus(bus);
         var bakery = FindAnyObjectByType<BakeryPhase>();
         if (bakery != null) DriveBakery(bakery);
+        var salon = FindAnyObjectByType<SalonPhase>();
+        if (salon != null) DriveSalon(salon);
+    }
+
+    // Cabeleireiro: aponta ao boss e clica; salta as palavras baixas; foge das que caem.
+    private void DriveSalon(SalonPhase s)
+    {
+        var cam = Get<SplitScreen>(s, "split").Thought.Cam;
+        var boss = Get<CharacterView>(s, "boss");
+        var hero = Get<CharacterView>(s, "thoughtHero");
+        bool grounded = Get<bool>(s, "grounded");
+        Controls.BotMouse = cam.WorldToScreenPoint(boss.transform.position + Vector3.up * 1.5f);
+        Controls.BotMouseDown = Time.frameCount % 18 == 0;
+        Controls.BotX = 0f;
+        bool jump = false;
+        float hx = hero.transform.position.x;
+        foreach (var w in Get<IList>(s, "bossWords"))
+        {
+            var t = (Transform)w.GetType().GetField("t").GetValue(w);
+            var v = (Vector2)w.GetType().GetField("v").GetValue(w);
+            bool low = (bool)w.GetType().GetField("low").GetValue(w);
+            float dx = t.position.x - hx;
+            if (low && dx > 0.3f && dx < 2.0f) jump = true;
+            if (v.y < 0 && Mathf.Abs(dx) < 1.3f) Controls.BotX = dx > 0 ? -1f : 1f;
+        }
+        Controls.BotJumpDown = jump && grounded;
+        Controls.BotJumpHeld = jump || !grounded;
     }
 
     private static T Get<T>(object o, string field) => (T)o.GetType().GetField(field, F).GetValue(o);

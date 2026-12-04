@@ -38,6 +38,15 @@ def characters():
     save(ch.render(specs.BAKER, 'real', .4), 'Characters', 'npc_baker.png')
     for i, e in enumerate(specs.EXTRAS, 1):
         save(ch.render(e, 'real', .4), 'Characters', f'extra_{i:02d}.png')
+    # fase 3: cabeleireiro
+    save(ch.render(specs.HERO_SALON, 'real', .5), 'Characters', 'hero_salon.png')
+    save(ch.render(specs.HERO_SALON_T, 'thought', 1.0), 'Characters', 'hero_salon_thought.png')
+    save(ch.render(specs.HERO_SALON_MULLET, 'real', .5), 'Characters', 'hero_salon_mullet.png')
+    save(ch.render(specs.HERO_SALON_MIDDLE, 'real', .5), 'Characters', 'hero_salon_middle.png')
+    save(ch.render(specs.HERO_SALON_T_MULLET, 'thought', 1.0), 'Characters', 'hero_salon_thought_mullet.png')
+    save(ch.render(specs.HERO_SALON_T_MIDDLE, 'thought', 1.0), 'Characters', 'hero_salon_thought_middle.png')
+    save(ch.render(specs.BARBER, 'real', .4), 'Characters', 'npc_barber.png')
+    save(ch.render(specs.BARBER_T, 'thought', 1.0), 'Characters', 'npc_barber_thought.png')
 
 
 def backgrounds():
@@ -55,10 +64,12 @@ def props():
                     ('seat_arrow', pr.seat_arrow), ('hose_nozzle', pr.hose_nozzle), ('water_drop', pr.water_drop),
                     ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
-                    ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat)]:
+                    ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
+                    ('barber_chair', pr.barber_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:
         save(f(), S, name + '.png')
     save(pr.hands('bus'), S, 'hands_bus.png')
     save(pr.hands('bakery'), S, 'hands_bakery.png')
+    save(pr.hands('salon'), S, 'hands_salon.png')
 
 
 def uis():

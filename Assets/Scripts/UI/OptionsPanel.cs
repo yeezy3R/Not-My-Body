@@ -53,7 +53,7 @@ public static class OptionsPanel
 // Nomes das cenas e mudança de cena.
 public static class GameFlow
 {
-    public const string Menu = "Menu", Bus = "Bus", Bakery = "Bakery", ComingSoon = "ComingSoon", Credits = "Credits";
+    public const string Menu = "Menu", Bus = "Bus", Bakery = "Bakery", Salon = "Salon", ComingSoon = "ComingSoon", Credits = "Credits";
 
     public static void Load(string scene)
     {

@@ -21,8 +21,16 @@ minijogo no pensamento (o "eu real" imita em pequeno: salto = pulinho, dano = tr
    Clicar na torneira, pegar na mangueira e segurar o rato para atirar água até o pão murchar.
    O monstro cospe migalhas: a água desfaz-nas; se acertam, +10%. Acertar o monstro baixa a vergonha.
    No fim, o padeiro troca o pão e dá um extra.
-3. Cabeleireiro, Sala de aula e Apresentação: ecrã **"Em breve"** (imagem + frase cada).
-4. Menu, opções (música, efeitos, língua PT/EN, ecrã inteiro), pausa (Esc) e créditos.
+3. **Cabeleireiro** (pedido do Diogo, 2026-12-04). Real: entra, pergunta "Já é a minha vez?" - "Não." (dano: o corpo
+   fica vermelho um instante + som curto). Espera, é chamado, senta-se e escolhe o corte (mullet ou risca ao meio).
+   Uma nuvem tapa o corte (suspense, tesouradas); o cabelo aparece mal feito; pede o reembolso.
+   Ecrã lado a lado, **sem inverter** (escolha do Diogo): à esquerda o pensamento (boss fight), à direita o real.
+   Luta de palavras: clicar atira palavras para onde está o rato; o cabeleireiro defende-se com palavras (anulam-se
+   ao chocar) e ataca com palavras baixas (saltar), altas (ficar no chão) e, a meio da vida, chuva (fugir).
+   Vida 100 para os dois: palavra do herói -10, do cabeleireiro -8. Vida 0 = repete a luta (salta a história).
+   No fim recebe o reembolso, mas sai triste, com o cabelo na mesma.
+4. Sala de aula e Apresentação: ecrã **"Em breve"** (imagem + frase cada).
+5. Menu, opções (música, efeitos, língua PT/EN, ecrã inteiro), pausa (Esc) e créditos.
 5. Fim da demo: mensagem final "Nem tudo corre como queremos…".
 
 ## Controlos

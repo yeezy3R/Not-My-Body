@@ -24,7 +24,8 @@ Entre as duas metades há um **medidor de vergonha**. Sobe quando falhas e desce
 | --- | --- | --- |
 | **Autocarro** | cima / baixo (o pensamento está de pernas para o ar) | Chegar ao único lugar livre. Salta os obstáculos e o rolo compressor que anda de uma ponta à outra do autocarro. |
 | **Padaria** | esquerda / direita (o pensamento também está de pernas para o ar: a água cai para cima) | Deram-te o pão errado e ele virou monstro. Rega-o com a mangueira até murchar e desfaz as migalhas que ele cospe. |
-| Cabeleireiro, Sala de aula, Apresentação | — | Em breve |
+| **Cabeleireiro** | esquerda (pensamento) / direita (real), sem inverter | O corte ficou mal feito e queres o reembolso: luta de palavras contra o cabeleireiro. Clica para atirar palavras, salta e foge das dele. |
+| Sala de aula, Apresentação | — | Em breve |
 
 ### Controlos
 
@@ -45,7 +46,7 @@ O jogo tem menu, opções (música, efeitos, língua **PT/EN**, ecrã inteiro), 
 2. As cenas não estão no repositório. Cria-as com **Tools > Not My Body > Build Scenes**.
 3. Abre `Assets/Scenes/Menu.unity` e carrega em **Play**.
 
-Cenas: `Menu`, `Bus`, `Bakery`, `ComingSoon` e `Credits`.
+Cenas: `Menu`, `Bus`, `Bakery`, `Salon`, `ComingSoon` e `Credits`.
 
 ### Ferramentas no editor (`Tools > Not My Body`)
 
