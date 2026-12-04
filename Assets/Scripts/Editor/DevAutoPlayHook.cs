@@ -6,6 +6,10 @@ public static class DevAutoPlayHook
 {
     static DevAutoPlayHook()
     {
+        // Play começa sempre no Menu, seja qual for a cena aberta (com a SampleScene o jogo não arrancava).
+        EditorApplication.delayCall += () =>
+            UnityEditor.SceneManagement.EditorSceneManager.playModeStartScene =
+                AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Menu.unity");
         EditorApplication.playModeStateChanged += s =>
         {
             if (s != PlayModeStateChange.EnteredPlayMode) return;
