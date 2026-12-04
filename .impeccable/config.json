@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-04T10:25:58.215Z",
         "reason": "Claude: L30 .dividido é a imitação do ecrã do jogo; o rótulo da barra de vergonha está posicionado de propósito por cima da imagem"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "Projetos/not-my-body-site/index.html"
+        ],
+        "createdAt": "2026-12-04T10:26:42.670Z",
+        "reason": "Claude: .lema já tem line-height:1.5 em css/estilo.css; o aviso aponta para o span dentro dele"
       }
     ]
   }
