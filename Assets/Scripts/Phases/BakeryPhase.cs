@@ -25,7 +25,7 @@ public class BakeryPhase : PhaseBase
     [Tooltip("Por cada 10 de vida tirada ao monstro, a vergonha desce isto.")]
     [SerializeField] private float reliefPer10 = 0.03f;
 
-    protected override string NextScene => GameFlow.ComingSoon;
+    protected override string NextScene => GameFlow.Salon;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.LeftRight;
     protected override string NameKey => "bakery.name";
     protected override string HandsSprite => "hands_bakery";
@@ -73,7 +73,7 @@ public class BakeryPhase : PhaseBase
         // --- Pensamento: a mesma padaria, em pesadelo de desenho animado.
         Fx.Spawn("bakery_thought", thoughtRoot, Vector3.zero, -100, 320, 180, true);
         split.Thought.MinX = 0; split.Thought.MaxX = 20; split.Thought.TargetX = 10.5f;
-        split.Thought.FullHeightAlways = true;
+        split.Thought.FullHeightAlways = true; // pensamento normal, sem inverter (pedido do Diogo)
         split.Real.FullHeightAlways = true;
 
         thoughtHero = CharacterView.Create("hero_bakery_thought", thoughtRoot, new Vector3(7.4f, Floor, 0), 10);
@@ -377,6 +377,9 @@ public class BakeryPhase : PhaseBase
         AudioManager.Loop("water_loop", false);
         foreach (var c in crumbs) Destroy(c.t.gameObject);
         crumbs.Clear();
+        // As gotas ficavam congeladas no ar depois de ganhar.
+        foreach (var dr in drops) Destroy(dr.t.gameObject);
+        drops.Clear();
         thoughtHero.Set(CharacterView.Pose.Jump);
         Fx.Confetti(thoughtHero.transform.position + Vector3.up * 2, 30);
         // O pão murcho cai no chão.

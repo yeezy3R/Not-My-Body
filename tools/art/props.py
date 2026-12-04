@@ -420,11 +420,57 @@ def hose_nozzle():
     return cv
 
 
+# ------------------------------------------------------------ salon (fase 3)
+def barber_chair():
+    """Cadeira de barbeiro 24x24; pivot em baixo (x 12), encosto à esquerda."""
+    cv = Cv(24, 24)
+    back = mpoly(cv.M(), [(1, 2), (6, 0), (8, 15), (2, 16)])
+    arm = mrect(cv.M(), 7, 10, 13, 11)
+    seat = mrect(cv.M(), 5, 14, 20, 17)
+    pole = mrect(cv.M(), 11, 18, 12, 21)
+    foot = mrect(cv.M(), 6, 22, 18, 23)
+    cv.fill(pole, P['gray']); cv.fill(foot, P['gray_d'])
+    body(cv, back, P['red'])
+    body(cv, arm, P['red'])
+    body(cv, seat, P['red'])
+    cv.fill(mrect(cv.M(), 3, 3, 4, 12) & back, light(P['red'], .3))
+    cv.outline()
+    return cv
+
+
+def cloud():
+    """Nuvem de pó/cabelo cinzenta e fofa, 48x40, para tapar a cabeça."""
+    cv = Cv(48, 40)
+    m = cv.M()
+    for cx, cy, r in [(12, 24, 9), (23, 16, 11), (35, 22, 10), (24, 28, 11), (40, 30, 7), (9, 32, 6)]:
+        mellipse(m, cx, cy, r, r * .9)
+    body(cv, m, P['gray_l'], sh=.22, hl=.3)
+    for x, y in [(17, 12), (28, 9), (33, 20), (12, 20), (38, 26)]:
+        cv.px(x, y, P['white'])
+    cv.outline()
+    return cv
+
+
+def refund_money():
+    """Notas de dinheiro 12x8: duas notas sobrepostas."""
+    cv = Cv(12, 8)
+    back = mrect(cv.M(), 2, 0, 11, 5)
+    front = mrect(cv.M(), 0, 2, 9, 7)
+    body(cv, back, P['green_d'], sh=.25, hl=.25)
+    body(cv, front, P['green'], sh=.25, hl=.25)
+    cv.fill(mellipse(cv.M(), 5, 4.5, 1.6, 1.6) & front, P['yellow_l'])
+    cv.outline()
+    return cv
+
+
 # ------------------------------------------------------------ hands 128x64
 def hands(kind):
+    """kind: 'bus' (fato), 'bakery' (senhora) ou 'salon' (rapariga de hoodie lilás)."""
     cv = Cv(128, 64)
     if kind == 'bus':
         skin = P['skin2']; sleeve = P['white']; cuff = P['white']; jacket = None
+    elif kind == 'salon':
+        skin = P['skin2']; sleeve = P['lilac']; cuff = P['lilac']
     else:
         skin = P['skin1']; sleeve = P['lilac']; cuff = P['cream']
     for side in (-1, 1):
@@ -456,21 +502,46 @@ def hands(kind):
             cv.fill(mrect(cv.M(), fx - 1, top + 1, fx + 1, top + 2), light(skin, .25))
         cv.fill(hand_m & edge_left(hand_m), shade(skin, .25))
         if kind == 'bakery':
-            # wrinkles, pink polish peeking at fingertips, rings
+            # Mãos de senhora: rugas nos nós dos dedos, verniz cor-de-rosa, anéis à volta do dedo.
+            wr = shade(skin, .3)
             for fx, top in tips:
-                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top), P['pink'])
-                cv.fill(mrect(cv.M(), fx - 2, top + 14, fx + 2, top + 14), shade(skin, .25))
-            fx, top = tips[1] if side < 0 else tips[2]
-            ring = mrect(cv.M(), fx - 2, 30, fx + 2, 31)
-            cv.fill(ring, P['yellow']); cv.px(fx, 29, P['red']); cv.px(fx - 1, 29, P['red'])
-            fx, top = tips[3] if side < 0 else tips[0]
-            cv.fill(mrect(cv.M(), fx - 2, 31, fx + 2, 32), P['gray_l'])
-            for y in (43, 49):
-                cv.fill(mline(cv.M(), [(cx - 4, y), (cx + 3, y + 1)]), shade(skin, .2))
+                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top + 1) & fingers, P['pink'])   # verniz
+                cv.px(fx, top, light(P['pink'], .4))
+                for jy in (top + 7, top + 12):                                           # rugas nos nós
+                    if jy < 34:
+                        cv.fill(mrect(cv.M(), fx - 1, jy, fx + 1, jy) & fingers, wr)
+                        cv.px(fx, jy + 1, shade(skin, .18))
+            # anel de ouro com pedra vermelha (anelar) e aliança prateada (mindinho)
+            rings = ((2, P['yellow'], P['red']), (3, P['gray_l'], None)) if side < 0 else ()   # mão direita sem anéis
+            for idx, band, gem in rings:
+                fx, top = tips[idx]
+                ring = mrect(cv.M(), fx - 2, 31, fx + 2, 32)
+                cv.fill(ring, band); cv.fill(mrect(cv.M(), fx - 2, 32, fx + 2, 32), shade(band, .3))
+                cv.px(fx - 3, 31, OUT); cv.px(fx + 3, 31, OUT); cv.px(fx - 3, 32, OUT); cv.px(fx + 3, 32, OUT)
+                if gem:
+                    g = mrect(cv.M(), fx - 1, 29, fx + 1, 30)
+                    cv.outline_mask(g, OUT); cv.fill(g, gem); cv.px(fx - 1, 29, light(gem, .5))
+            # palma mais enrugada e veias suaves no pulso
+            for y in (43, 46, 49):
+                cv.fill(mline(cv.M(), [(cx - 5, y), (cx + 4, y + 1)]), shade(skin, .18))
+            cv.fill(mline(cv.M(), [(cx - 3, 54), (cx - 1, 50), (cx - 2, 47)]), mix(skin, P["blue"], .25))
+            cv.fill(mline(cv.M(), [(cx + 3, 54), (cx + 4, 51)]), mix(skin, P["blue"], .25))
         # sleeve
         sl = mrect(cv.M(), cx - 14, 55, cx + 14, 63)
         cf = mrect(cv.M(), cx - 13, 52, cx + 13, 56)
-        if kind == 'bus':
+        if kind == 'salon':
+            # hoodie lilás: manga larga com canelado no punho e unhas curtas pintadas de roxo
+            body(cv, sl, sleeve, hl=.25)
+            body(cv, cf, shade(sleeve, .15))
+            for x in range(cx - 12, cx + 13, 2):
+                cv.fill(mrect(cv.M(), x, 53, x, 55), shade(sleeve, .35))
+            for fx, top in tips:
+                cv.fill(mrect(cv.M(), fx - 1, top, fx + 1, top + 1) & fingers, P['purple'])
+            # pulseira de fio no pulso esquerdo
+            if side < 0:
+                for x in range(cx - 11, cx + 12):
+                    cv.px(x, 51, P['teal'] if x % 3 else P['yellow'])
+        elif kind == 'bus':
             body(cv, sl, P['blue_d'], hl=.2)   # suit jacket
             body(cv, cf, cuff)
             cv.fill(mrect(cv.M(), cx + side * 6, 53, cx + side * 7, 54), P['gray'])  # cufflink
@@ -488,6 +559,11 @@ def hands(kind):
             body(cv, cf, sleeve)
             for x in range(cx - 12, cx + 13, 2):
                 cv.px(x, 53, light(sleeve, .4))
+            # punho de renda creme, aos bicos
+            for x in range(cx - 13, cx + 14):
+                if (x - cx) % 3 != 1:
+                    cv.px(x, 52, P['cream'])
+                cv.px(x, 53, P['cream'] if (x - cx) % 3 else light(P['cream'], .3))
             # bracelet
             bm = mrect(cv.M(), cx - 11, 50, cx + 11, 51)
             cv.fill(bm, P['yellow'])

@@ -498,7 +498,131 @@ def menu():
     return finish(im, None)
 
 
+# ------------------------------------------------------------ salon (fase 3)
+def salon_real():
+    """Salão real dessaturado. Porta x0-30, banco x40-90, espelho x158-202 (vidro 160-200),
+    balcão e caixa x236-296. A cadeira NÃO está desenhada (é um prop)."""
+    im, d = new(P['cream'])
+    vgrad(d, 0, 13, W - 1, FLOOR - 1, light(P['cream'], .15), mix(P['cream'], P['gray_l'], .3), steps=4)
+    # teto com calhas de luz
+    R(d, 0, 0, W, 12, P['gray_l']); R(d, 0, 12, W, 13, P['gray'])
+    for lx in (60, 180, 260):
+        R(d, lx - 14, 5, lx + 14, 8, P['white']); R(d, lx - 14, 9, lx + 14, 9, P['gray'])
+    # rodapé de azulejo verde-azulado
+    panel = mix(P['teal'], P['gray_l'], .35)
+    R(d, 0, 110, W, FLOOR - 1, panel)
+    R(d, 0, 110, W, 112, shade(panel, .25)); R(d, 0, 113, W, 113, light(panel, .3))
+    for x in range(0, W, 20):
+        d.line([x, 116, x, FLOOR - 1], fill=(*shade(panel, .2), 255))
+    # quadro na parede
+    R(d, 100, 30, 124, 56, P['pink'], outline=OUT)
+    d.ellipse([106, 36, 118, 48], fill=(*P['yellow'], 255))
+    # espelho por cima da cadeira (x 158-202, centro x 180)
+    R(d, 158, 34, 202, 88, P['brown_d'], outline=OUT)
+    glass = mix(P['cyan'], P['white'], .5)
+    vgrad(d, 160, 36, 200, 86, light(glass, .3), mix(glass, P['blue'], .25), steps=4)
+    for k in range(3):
+        d.line([166 + k * 5, 84, 176 + k * 5, 40], fill=(*P['white'], 255))
+    # prateleira com frascos
+    R(d, 156, 102, 204, 104, P['brown'], outline=OUT)
+    for x, c in [(162, P['red']), (172, P['lime']), (184, P['pink']), (194, P['yellow'])]:
+        R(d, x, 92, x + 5, 101, c, outline=OUT)
+    # porta à esquerda (x 0-30)
+    R(d, 0, 14, 30, FLOOR - 1, P['brown'], outline=OUT)
+    R(d, 4, 22, 26, 78, mix(P['cyan'], P['white'], .4), outline=OUT)
+    d.line([8, 74, 18, 26], fill=(*P['white'], 255))
+    R(d, 4, 88, 26, 146, P['brown_l'], outline=OUT)
+    R(d, 22, 110, 24, 116, P['yellow'])
+    # banco de espera (x 40-90)
+    R(d, 40, 108, 90, 120, P['red'], outline=OUT)
+    R(d, 40, 121, 90, 127, P['red_d'], outline=OUT)
+    R(d, 43, 128, 46, FLOOR - 1, P['gray_d']); R(d, 84, 128, 87, FLOOR - 1, P['gray_d'])
+    # balcão (x 236-296) e caixa registadora (x 262-288)
+    R(d, 236, 118, 296, 122, P['brown_l'], outline=OUT)
+    R(d, 238, 123, 294, FLOOR - 1, P['brown'])
+    for x in range(242, 296, 12):
+        R(d, x, 128, x + 1, FLOOR - 4, shade(P['brown'], .3))
+    R(d, 262, 100, 288, 117, P['gray'], outline=OUT)
+    R(d, 266, 92, 284, 99, P['gray_d'], outline=OUT)
+    R(d, 268, 94, 282, 97, P['lime'])
+    for y in (104, 109):
+        for x in range(266, 286, 4):
+            R(d, x, y, x + 2, y + 1, P['white'])
+    # poste de barbeiro (x 302-310)
+    R(d, 302, 56, 310, 110, P['white'], outline=OUT)
+    for k in range(0, 56, 8):
+        d.line([302, 56 + k + 8, 310, 56 + k], fill=(*P['red'], 255), width=3)
+    # chão quadriculado
+    R(d, 0, FLOOR, W, H - 1, P['gray_l'])
+    for row, (y0, y1) in enumerate([(FLOOR, 159), (159, 168), (168, H)]):
+        for x in range(0, W, 16):
+            if ((x // 16) + row) % 2:
+                R(d, x, y0, min(x + 15, W - 1), y1 - 1, P['gray'])
+    R(d, 0, FLOOR, W, FLOOR, OUT)
+    return finish(im, 'real', 1.0)
+
+
+def salon_thought():
+    """Arena de boss saturada e cartoon. So x 0-160 aparece no ecra: o importante fica ai.
+    Tesouras gigantes (x 14-120), espelho rachado (x 126-158), luzes de palco no teto."""
+    rnd = random.Random(12)
+    im, d = new(P['purple'])
+    vgrad(d, 0, 0, W - 1, FLOOR, P['navy'], P['purple'], steps=6)
+    # raios de palco vindos de cima (cor misturada, sem transparencia)
+    for sx, c in [(30, P['yellow']), (100, P['cyan']), (170, P['pink'])]:
+        d.polygon([(sx - 5, 0), (sx + 5, 0), (sx + 40, FLOOR), (sx - 30, FLOOR)],
+                  fill=(*mix(P['purple'], c, .2), 255))
+    # TEMA: o salão de pernas para o ar - o chão quadriculado é o teto e os móveis estão pendurados
+    R(d, 0, 0, W, 9, P['gray_l'])
+    for x in range(0, W, 12):
+        if (x // 12) % 2:
+            R(d, x, 0, min(x + 11, W - 1), 9, P['gray'])
+    R(d, 0, 10, W, 10, OUT)
+    for cx in (48, 108):          # cadeiras de barbeiro ao contrário (pé colado ao teto)
+        R(d, cx - 8, 11, cx + 8, 12, P['gray_d'], outline=OUT)
+        R(d, cx - 1, 13, cx + 1, 17, P['gray'])
+        R(d, cx - 10, 18, cx + 10, 21, P['red'], outline=OUT)
+        R(d, cx - 6, 22, cx, 23, P['red'], outline=OUT)
+        d.polygon([(cx + 6, 22), (cx + 11, 21), (cx + 13, 36), (cx + 8, 38)], fill=(*P['red'], 255), outline=(*OUT, 255))
+    R(d, 4, 11, 10, 44, P['white'], outline=OUT)   # poste de barbeiro de cabeça para baixo
+    for k in range(0, 32, 6):
+        d.line([4, 12 + k, 10, 18 + k], fill=(*P['red'], 255), width=2)
+    # luzes de palco penduradas
+    for x in (22, 78, 180, 240):
+        d.line([x, 11, x, 14], fill=(*OUT, 255))
+        d.ellipse([x - 5, 14, x + 5, 22], fill=(*P['yellow_l'], 255), outline=(*OUT, 255))
+        d.ellipse([x - 2, 16, x + 2, 19], fill=(*P['white'], 255))
+    # tesouras gigantes na parede (pivo em 80, 66)
+    blade = P['gray_l']
+    d.polygon([(33, 28), (39, 24), (117, 95), (111, 101)], fill=(*blade, 255), outline=(*OUT, 255))
+    d.polygon([(33, 104), (39, 108), (117, 37), (111, 31)], fill=(*blade, 255), outline=(*OUT, 255))
+    d.ellipse([14, 24, 36, 46], outline=(*OUT, 255), width=4)
+    d.ellipse([14, 84, 36, 106], outline=(*OUT, 255), width=4)
+    d.ellipse([76, 62, 84, 70], fill=(*P['yellow'], 255), outline=(*OUT, 255))
+    # espelho rachado (x 126-158)
+    d.rectangle([126, 18, 158, 92], fill=(*P['yellow'], 255), outline=(*OUT, 255))
+    d.rectangle([130, 22, 154, 88], fill=(*mix(P['cyan'], P['white'], .3), 255))
+    for pts in ([(136, 26), (141, 40), (137, 50), (146, 62), (140, 78)], [(150, 22), (146, 36), (152, 46)]):
+        d.line(pts, fill=(*OUT, 255), width=1)
+    # parede de baixo: listras vermelhas
+    R(d, 0, 106, W, 107, OUT)
+    for x in range(0, W, 16):
+        R(d, x, 108, x + 7, FLOOR - 1, P['red'])
+    # chao xadrez roxo/amarelo com fios de cabelo
+    R(d, 0, FLOOR, W, H - 1, P['yellow'])
+    for row, (y0, y1) in enumerate([(FLOOR, 159), (159, 168), (168, H)]):
+        for x in range(0, W, 16):
+            if ((x // 16) + row) % 2:
+                R(d, x, y0, min(x + 15, W - 1), y1 - 1, P['purple'])
+    R(d, 0, FLOOR, W, FLOOR, OUT)
+    for _ in range(14):
+        x, y = rnd.randint(0, W - 1), rnd.randint(FLOOR + 4, H - 2)
+        d.line([x, y, x + rnd.randint(4, 8), y + rnd.randint(-2, 2)], fill=(*P['brown_d'], 255))
+    return finish(im, 'thought', .4)
+
+
 ALL = {
     'bus_real': bus_real, 'bus_thought': bus_thought, 'bakery_real': lambda: bakery(False),
     'bakery_thought': lambda: bakery(True), 'bedroom': bedroom, 'menu': menu,
+    'salon_real': salon_real, 'salon_thought': salon_thought,
 }

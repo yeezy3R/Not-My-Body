@@ -285,6 +285,61 @@ def pause():
     return buf
 
 
+# ------------------------------------------------------------------ cabeleireiro (boss)
+def damage():
+    """'Ai' seco quando o corpo fica vermelho: tom a descer curto, com mordida de ruído no início."""
+    n = secs(0.17); t = tt(n)
+    f = 520 * (240 / 520) ** np.minimum(t / 0.12, 1)
+    y = 0.5 * pulse(f, 0.3) * np.exp(-t / 0.06)
+    y += 0.5 * fft_filter(noise(n, rng(30)), lp=2500) * np.exp(-t / 0.01)
+    return y * att(n, 0.002)
+
+
+def snip():
+    """Tesoura a fechar: clique de ruído agudo com um tinido metálico muito curto (toca em rajada)."""
+    n = secs(0.09); t = tt(n)
+    y = 1.5 * fft_filter(noise(n, rng(31)), lp=11000, hp=3000) * np.exp(-t / 0.012)
+    y += 0.25 * sine(3100, n) * np.exp(-t / 0.02) + 0.1 * sine(4700, n) * np.exp(-t / 0.01)
+    return y * att(n, 0.0005)
+
+
+def word_throw():
+    """Palavra a voar: blip agudo a subir com um sopro curto de ar."""
+    n = secs(0.16); t = tt(n)
+    f = 900 * (2600 / 900) ** np.minimum(t / 0.1, 1)
+    y = 0.5 * pulse(f, 0.25) * np.exp(-t / 0.05)
+    y += 0.25 * fft_filter(noise(n, rng(32)), hp=2000) * np.exp(-t / 0.04)
+    return y * att(n, 0.002)
+
+
+def word_hit():
+    """Palavra que acerta no boss: 'pof' com corpo grave e um estalo por cima."""
+    y = thump(0.22, 220, 60, 0.07, 1200, 0.6, seed=33)
+    n = secs(0.05); t = tt(n)
+    return place(y, 0.4 * sine(1400, n) * np.exp(-t / 0.012), 0)
+
+
+def word_block():
+    """Duas palavras que chocam e se anulam: dois tons quase iguais que batem entre si e cortam."""
+    d = 0.3
+    n = secs(d); t = tt(n)
+    env = np.exp(-t / 0.09) * np.clip((d - t) / 0.02, 0, 1)
+    y = 0.35 * (sine(1046, n) + sine(1108, n)) * env
+    y += 0.4 * fft_filter(noise(n, rng(34)), lp=4000, hp=800) * np.exp(-t / 0.02)
+    return y * att(n, 0.001)
+
+
+def cash():
+    """Caixa registadora do reembolso: 'ka' mecânico e depois o 'ching' de dois sinos."""
+    buf = np.zeros(secs(0.9))
+    n = secs(0.05); t = tt(n)
+    place(buf, 2 * fft_filter(noise(n, rng(35)), hp=1500) * np.exp(-t / 0.004), 0)
+    place(buf, 0.3 * sine(1900, n) * np.exp(-t / 0.012), 0)
+    place(buf, 0.45 * bell(2093, 0.7, 0.3), 0.1)
+    place(buf, 0.35 * bell(2637, 0.7, 0.28), 0.13)
+    return buf
+
+
 ALL = [jump, land, trip, hit, shame_up, shame_down, click, hover, bubble_pop, whoosh_split,
        whoosh_merge, water_loop, splat, wilt, crumb_spit, roller_loop, roller_flip, seat, stamp,
-       zzz, wake, faucet, tick, gong, pause]
+       zzz, wake, faucet, tick, gong, pause, damage, snip, word_throw, word_hit, word_block, cash]

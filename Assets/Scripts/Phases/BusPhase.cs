@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Fase 1: o Autocarro. Tropeça no degrau; o pensamento corre num autocarro DE PERNAS PARA O AR
-// (câmara rodada 180°) com um rolo compressor atrás. Cada salto inverte o sentido do rolo.
+// (câmara rodada 180°) com um rolo compressor que vai e vem pelo autocarro todo: salta-lhe por cima.
 // O pensamento avança para -X no mundo, que com a câmara rodada é a direita do ecrã.
 // Tudo é medido em "d": a distância percorrida desde o início (d = -x no mundo do pensamento).
 public class BusPhase : PhaseBase
@@ -23,6 +23,8 @@ public class BusPhase : PhaseBase
     [SerializeField] private float rollerBackSpeed = 7f;
     [Tooltip("Onde o rolo começa e dá a volta, atrás do jogador.")]
     [SerializeField] private float rollerStartGap = 6f;
+    [Tooltip("Tamanho do rolo (1 = original). A zona de choque encolhe junto.")]
+    [SerializeField] private float rollerScale = 0.7f;
     [Tooltip("Abaixo desta altura do salto, o rolo apanha-te.")]
     [SerializeField] private float rollerHitHeight = 1.6f;
     [Tooltip("Meia largura da zona de choque do rolo.")]
@@ -90,7 +92,7 @@ public class BusPhase : PhaseBase
         realHero = CharacterView.Create("hero_bus", realRoot, new Vector3(-0.8f, Floor, 0), 5);
         split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 10;
 
-        // --- Mundo do pensamento: corredor comprido, saturado; o rolo vem de trás (+X).
+        // --- Mundo do pensamento: corredor comprido, saturado; o rolo começa ao fundo e vem de frente.
         for (int i = 0; i < 7; i++)
             Fx.Spawn("bus_thought", thoughtRoot, new Vector3(20 - 20 * (i + 1), 0, 0), -100, 320, 180, true);
         split.Thought.MinX = 20 - 20 * 7;
@@ -134,7 +136,10 @@ public class BusPhase : PhaseBase
         thoughtHero.FaceRight(false);
         roller = Fx.Spawn("roller", thoughtRoot, Vector3.zero, 20, 64, 48);
         d = 2f;
-        rd = d - rollerStartGap;
+        roller.transform.localScale = Vector3.one * rollerScale;
+        // Começa do lado contrário: ao fundo, junto ao lugar livre, e vem de frente contra o jogador.
+        rd = goalDistance + 1f;
+        rollerDir = -1f;
         PlaceThought();
     }
 
@@ -186,9 +191,7 @@ public class BusPhase : PhaseBase
         UpdateThought(dt);
         UpdateRoller(dt);
         UpdateReal(dt);
-        PlaceThought();
-        // Pisca enquanto está invulnerável depois do rolo.
-        thoughtHero.Renderer.enabled = invuln <= 0 || Mathf.Repeat(Time.time * 14f, 1f) > 0.35f;
+        PlaceThought(); // também faz o piscar da invulnerabilidade
     }
 
     private void UpdateThought(float dt)
@@ -293,10 +296,10 @@ public class BusPhase : PhaseBase
         float target = rollerDir > 0 ? rollerForwardSpeed : -rollerBackSpeed;
         rollerSpeed = Mathf.MoveTowards(rollerSpeed, target, 14f * dt);
         rd += rollerSpeed * dt;
-        roller.transform.localScale = Vector3.Lerp(roller.transform.localScale, Vector3.one, dt * 10f);
+        roller.transform.localScale = Vector3.Lerp(roller.transform.localScale, Vector3.one * rollerScale, dt * 10f);
 
         // Apanhou o jogador? (no ar e alto o suficiente, passa por baixo)
-        if (Mathf.Abs(rd - d) < rollerHitHalfWidth && y < rollerHitHeight && invuln <= 0)
+        if (Mathf.Abs(rd - d) < rollerHitHalfWidth * rollerScale && y < rollerHitHeight * rollerScale && invuln <= 0)
         {
             invuln = 1.2f;
             shame.Add(rollerShame);
@@ -323,7 +326,7 @@ public class BusPhase : PhaseBase
         rollerDir = dir;
         rollerSpeed = 0f;
         AudioManager.Sfx("roller_flip", 0.8f);
-        roller.transform.localScale = new Vector3(1.25f, 0.8f, 1);
+        roller.transform.localScale = new Vector3(1.25f, 0.8f, 1) * rollerScale;
         Fx.Burst("dust", roller.transform.position, 6, new Color(0.85f, 0.8f, 0.7f), 4f, 0f, 0.4f);
     }
 

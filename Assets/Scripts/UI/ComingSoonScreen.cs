@@ -16,11 +16,12 @@ public class ComingSoonScreen : ScreenBase
         var root = UIKit.Rect(canvas.transform, "Soon").Stretch();
         UIKit.LocText(root, "soon.title", 34, UIKit.Cream).Outlined(UIKit.Ink)
             .rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -40), new Vector2(400, 50));
-        string[] imgs = { "soon_salon", "soon_class", "soon_presentation" };
-        string[] keys = { "soon.salon", "soon.class", "soon.presentation" };
-        for (int i = 0; i < 3; i++)
+        // O Cabeleireiro já é jogável (fase 3): ficam só duas fases por vir.
+        string[] imgs = { "soon_class", "soon_presentation" };
+        string[] keys = { "soon.class", "soon.presentation" };
+        for (int i = 0; i < imgs.Length; i++)
         {
-            var card = UIKit.Panel(root, "Card").rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(-200 + i * 200, 10), new Vector2(180, 200));
+            var card = UIKit.Panel(root, "Card").rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(-110 + i * 220, 10), new Vector2(180, 200));
             var img = UIKit.Image(card, "Img", GameAssets.Sprite(imgs[i], 96, 64, false), Color.white);
             img.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(160, 107));
             UIKit.LocText(card, keys[i], 13, UIKit.Ink).rectTransform.Place(new Vector2(0.5f, 0f), new Vector2(0, 45), new Vector2(160, 70));
@@ -51,18 +52,20 @@ public class ComingSoonScreen : ScreenBase
         AudioManager.Sfx("wake");
         for (float t = 0; t < 1f; t += Time.deltaTime) { fade.color = new Color(0, 0, 0, 1 - t); yield return null; }
         fade.color = Color.clear;
-        var caption = UIKit.Text(canvas.transform, "", 20, Color.white).Outlined(UIKit.Ink);
-        caption.rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(600, 60));
+        // Mensagens na caixa bege, como o relatório.
+        var box = UIKit.Panel(canvas.transform, "CaptionBox").rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -40), new Vector2(420, 40));
+        var caption = UIKit.Text(box, "", 15, UIKit.Ink);
+        caption.rectTransform.Stretch(8);
         caption.text = Loc.T("end.wake");
         yield return new WaitForSeconds(2f);
         me.Set(CharacterView.Pose.Idle);
         me.Squash(0.8f, 1.2f);
         AudioManager.Jingle("jingle_end");
         caption.text = Loc.T("end.message");
-        caption.rectTransform.sizeDelta = new Vector2(600, 90);
+        box.Place(new Vector2(0.5f, 1f), new Vector2(0, -56), new Vector2(500, 76)); // 3 linhas
         yield return new WaitForSeconds(3.5f);
-        var thanks = UIKit.LocText(canvas.transform, "end.thanks", 24, UIKit.Cream).Outlined(UIKit.Ink);
-        thanks.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(500, 40));
+        var thanksBox = UIKit.Panel(canvas.transform, "ThanksBox").rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(250, 38));
+        UIKit.LocText(thanksBox, "end.thanks", 18, UIKit.Ink).rectTransform.Stretch(6);
         Fx.Confetti(new Vector3(10, 2, 0), 60);
         AudioManager.Music("music_soon");
         Column(canvas.transform, new Vector2(0.5f, 0f), new Vector2(0, 70), 40,

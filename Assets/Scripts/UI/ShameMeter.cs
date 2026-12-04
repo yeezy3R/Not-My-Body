@@ -71,6 +71,9 @@ public class ShameMeter : MonoBehaviour
 
     public void ResetValue() { Value = shown = 0f; }
 
+    // Esconde a barra e deixa só a linha do meio (fases com vida própria).
+    public void HideBar() => bar.gameObject.SetActive(false);
+
     private void Update()
     {
         float t = split.T;

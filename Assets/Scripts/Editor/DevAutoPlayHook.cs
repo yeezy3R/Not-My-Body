@@ -1,13 +1,17 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 
 // Liga o DevAutoPlay ao entrar em Play, se tiver sido pedido (Tools > Not My Body > Auto Play).
+// Também faz o Play começar sempre no Menu, seja qual for a cena aberta (com a SampleScene o jogo não arrancava).
 [InitializeOnLoad]
 public static class DevAutoPlayHook
 {
     static DevAutoPlayHook()
     {
+        EditorApplication.delayCall += () => StartFrom("Menu");
         EditorApplication.playModeStateChanged += s =>
         {
+            if (s == PlayModeStateChange.EnteredEditMode) { StartFrom("Menu"); return; }
             if (s != PlayModeStateChange.EnteredPlayMode) return;
             var prefix = SessionState.GetString("nmb.autoplay", "");
             if (prefix == "") return;
@@ -16,6 +20,9 @@ public static class DevAutoPlayHook
         };
     }
 
+    private static void StartFrom(string scene) =>
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>($"Assets/Scenes/{scene}.unity");
+
     public static void Arm(string prefix, float every, bool play)
     {
         SessionState.SetString("nmb.autoplay", prefix);
@@ -23,9 +30,11 @@ public static class DevAutoPlayHook
         SessionState.SetBool("nmb.autoplay.play", play);
     }
 
+    // O bot joga Autocarro → Padaria → Cabeleireiro → Em breve.
     [MenuItem("Tools/Not My Body/Auto Play (bot)")]
     private static void AutoPlay()
     {
+        StartFrom("Bus");
         Arm("auto", 2f, true);
         EditorApplication.isPlaying = true;
     }
@@ -33,7 +42,7 @@ public static class DevAutoPlayHook
     [MenuItem("Tools/Not My Body/Menu Tour (bot)")]
     private static void Tour()
     {
-        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Menu.unity");
+        StartFrom("Menu");
         Arm("tour", 99f, false);
         EditorApplication.isPlaying = true;
     }

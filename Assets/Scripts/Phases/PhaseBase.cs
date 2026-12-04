@@ -96,7 +96,7 @@ public abstract class PhaseBase : MonoBehaviour
         }
 
         AudioManager.Music(MinigameMusic);
-        story.Hint(Loc.T(HintKey));
+        story.Hint(Loc.T(HintKey), 20f); // 8 s era pouco para descobrir a torneira
         shame.Locked = false;
         Playing = true;
         StartMinigame();
@@ -131,13 +131,45 @@ public abstract class PhaseBase : MonoBehaviour
         yield return Ending();
         yield return story.Caption(Loc.T("cycle.outside") + "\n" + Loc.T(OutsideKey), 2.2f, true);
         yield return story.Report(ReportLines());
+
+        // Fim da fase: jogar outra vez esta fase ou seguir para a próxima.
+        bool replay = false;
+        yield return EndChoice(r => replay = r);
+        if (replay)
+        {
+            yield return story.Fade(1f, 0.5f);
+            GameFlow.Load(SceneManager.GetActiveScene().name);
+            yield break;
+        }
         yield return story.Caption(Loc.T("cycle.sleep"), 0.8f);
         StartCoroutine(story.Fade(1f, 1.2f));
         yield return story.Zzz(1.4f);
         GameFlow.Load(NextScene);
     }
 
+    private IEnumerator EndChoice(System.Action<bool> done)
+    {
+        UIKit.EnsureEventSystem();
+        var panel = UIKit.Panel(story.Canvas.transform, "End Choice").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(380, 90));
+        int pick = -1;
+        var again = UIKit.Button(panel, "cycle.again", () => pick = 1, new Vector2(160, 36));
+        again.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0.5f), new Vector2(-88, 0), new Vector2(160, 36));
+        var next = UIKit.Button(panel, "cycle.next", () => pick = 0, new Vector2(160, 36));
+        next.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0.5f), new Vector2(88, 0), new Vector2(160, 36));
+        UIKit.Select(next);
+        for (float t = 0; pick < 0; t += Time.deltaTime)
+        {
+            if (Controls.BotActive && t > 0.8f) pick = 0; // o bot de teste segue em frente
+            yield return null;
+        }
+        Destroy(panel.gameObject);
+        done(pick == 1);
+    }
+
     protected int ShamePercent => Mathf.RoundToInt(shame.Value * 100f);
+
+    // Para fases que perdem por outra razão que não a vergonha (ex.: vida a 0 no Cabeleireiro).
+    protected void Fail() => failed = true;
 
     // Ponto do mundo real em coordenadas de ecrã 0..1 (para o balão).
     protected Vector2 RealViewport(Vector3 world)
