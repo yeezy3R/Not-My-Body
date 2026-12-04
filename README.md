@@ -96,4 +96,4 @@ Windows e WebGL, com publicação no itch.io.
 
 ## Créditos
 
-Feito por **Diogo Ferreira** ([@yeezy3R](https://github.com/yeezy3R)). A arte, o som e o código foram feitos com ajuda de IA. Os detalhes estão em [`docs/creditos.md`](docs/creditos.md).
+Feito por **Diogo Ferreira** ([@yeezy3R](https://github.com/yeezy3R)), **Simão Barreto** e **Daniel Ribeiro**. A arte, o som e o código foram feitos com ajuda de IA. Os detalhes estão em [`docs/creditos.md`](docs/creditos.md).
