@@ -12,14 +12,16 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
   opções, pausa, Em breve, final, créditos, PT/EN.
 - Arte (59 PNG) e som (33 WAV) gerados por `tools/art/` e `tools/audio/`.
 - Testado com o bot: Autocarro → Padaria → Em breve correm do início ao fim sem erros.
-- Falta: alguém jogar à mão (sensação dos saltos, dificuldade), juice, fonte em pixel, builds.
+- Menus testados com Tools > Not My Body > Menu Tour (bot): opções, PT/EN, créditos, pausa, final.
+- Juice no Autocarro: pausa no choque do rolo, piscar invulnerável, partículas.
+- Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.
 
 ## Em curso
 - Branch `setup/not-my-body`: primeira versão jogável.
 
 ## Próximos passos
 1. Diogo joga o Autocarro e a Padaria; afinar números no Inspector.
-2. Juice e polimento do Autocarro; depois Padaria.
-3. Builds Windows + WebGL.
+2. Builds Windows + WebGL (precisam de aprovação do Diogo).
+3. Página do itch.io.
 
 Ver também: [[estrutura]] · [[decisoes]] · [[licoes]]
