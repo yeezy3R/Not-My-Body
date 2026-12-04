@@ -139,7 +139,7 @@ public static class Loc
         // Créditos
         ["credits.title"] = ("Créditos", "Credits"),
         ["credits.body"] = (
-            "Not My Body · Game jam \"Up Side Down\"\n\nFeito por\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nProgramação, arte em pixel e música chiptune\nfeitas com a ajuda de IA (Claude)\n\nFeito com Unity 6 · Obrigado por jogares!",
-            "Not My Body · Game jam \"Up Side Down\"\n\nMade by\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nProgramming, pixel art and chiptune music\nmade with the help of AI (Claude)\n\nMade with Unity 6 · Thanks for playing!"),
+            "Not My Body · Game jam \"Up Side Down\"\n\nEquipa\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nProgramação, arte em pixel e música chiptune\nfeitas com a ajuda de IA (Claude)\n\nFeito com Unity 6 · Obrigado por jogares!",
+            "Not My Body · Game jam \"Up Side Down\"\n\nTeam\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nProgramming, pixel art and chiptune music\nmade with the help of AI (Claude)\n\nMade with Unity 6 · Thanks for playing!"),
     };
 }
