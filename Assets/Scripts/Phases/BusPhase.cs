@@ -21,10 +21,10 @@ public class BusPhase : PhaseBase
     [SerializeField] private float rollerForwardSpeed = 8.5f;
     [SerializeField] private float rollerBackSpeed = 4.5f;
     [Tooltip("Ao recuar, o rolo para quando fica a esta distância do jogador.")]
-    [SerializeField] private float rollerMaxGap = 8f;
-    [SerializeField] private float rollerStartGap = 7f;
+    [SerializeField] private float rollerMaxGap = 6.5f;
+    [SerializeField] private float rollerStartGap = 6f;
     [Tooltip("Quanto a câmara do pensamento olha para a frente do jogador.")]
-    [SerializeField] private float cameraLead = 1.5f;
+    [SerializeField] private float cameraLead = 0.5f;
 
     [Header("Nível")]
     [SerializeField] private float goalDistance = 92f;
@@ -289,9 +289,10 @@ public class BusPhase : PhaseBase
     private void UpdateRoller(float dt)
     {
         float target = rollerDir > 0 ? rollerForwardSpeed : -rollerBackSpeed;
-        if (rollerDir < 0 && d - rd > rollerMaxGap) target = 0; // recuou o suficiente: espera
         rollerSpeed = Mathf.MoveTowards(rollerSpeed, target, 14f * dt);
         rd += rollerSpeed * dt;
+        // Nunca fica mais longe do que isto: está sempre à vista, pronto a voltar.
+        rd = Mathf.Max(rd, d - rollerMaxGap);
         roller.transform.localScale = Vector3.Lerp(roller.transform.localScale, Vector3.one, dt * 10f);
 
         // Apanhou o jogador?

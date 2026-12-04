@@ -91,7 +91,27 @@ public class StoryUI : MonoBehaviour
         SetFade(to);
     }
 
-    public void Hint(string text) => hint.text = text;
+    private Coroutine hintRoutine;
+
+    // Dica de controlos; some sozinha ao fim de uns segundos para não tapar o jogo.
+    public void Hint(string text, float seconds = 8f)
+    {
+        if (hintRoutine != null) StopCoroutine(hintRoutine);
+        hint.text = text;
+        hint.color = Color.white;
+        if (text != "") hintRoutine = StartCoroutine(FadeHint(seconds));
+    }
+
+    private IEnumerator FadeHint(float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        for (float t = 0; t < 1f; t += Time.deltaTime)
+        {
+            hint.color = new Color(1, 1, 1, 1 - t);
+            yield return null;
+        }
+        hint.text = "";
+    }
 
     public IEnumerator Caption(string text, float hold = 1.6f, bool waitConfirm = false)
     {
