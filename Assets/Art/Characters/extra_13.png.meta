@@ -142,7 +142,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 96a9fc01088e447449c1d928a2dd9aa7
+      spriteID: 80d36732b5c2a284380c81caf773e301
       internalID: 7712265793004774870
       vertices: []
       indices: 
@@ -164,7 +164,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 369957398a2ad6549bc247ba4fe321e2
+      spriteID: 6093aa5daeb135840865adb800934bd7
       internalID: -5525324223943770659
       vertices: []
       indices: 
@@ -186,7 +186,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 10001449129268b47935498a4f40a18a
+      spriteID: 4fef01ab501f5034294bfaf17106a99e
       internalID: -4550237727892916910
       vertices: []
       indices: 
@@ -208,7 +208,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c3df4fb24be296443b9d3faae6b68cbe
+      spriteID: cbc3da1a79987784ebf1bf57842db8f3
       internalID: 9147855930389669621
       vertices: []
       indices: 
@@ -230,7 +230,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c30017dd3e3c4194e87a5969d3229d95
+      spriteID: 8c186f935c5f2614c9fbf1b18f9596fa
       internalID: 6453653245568373921
       vertices: []
       indices: 
@@ -252,7 +252,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fd1ebf9fcb7ba9647890660ef0897274
+      spriteID: 9adee54bb9a464e4186e7d522e1ed035
       internalID: 2708663791067166387
       vertices: []
       indices: 
@@ -274,7 +274,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0943bb68a22f39f4ba2fcb3e79825d1e
+      spriteID: 3942e131cf5bfab4bac020fd0b3baa6f
       internalID: -2101473860512706120
       vertices: []
       indices: 
@@ -296,7 +296,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0851eb699bd08364eb6a8caec1aea277
+      spriteID: b54885190396f924ca56c35d478fd2b1
       internalID: 495814479570083634
       vertices: []
       indices: 
@@ -318,7 +318,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4170b91ceecf35b4fad59d38e6ca0a9b
+      spriteID: cf37d39a09a6d644eb48870f924d2b06
       internalID: -6201174050751648272
       vertices: []
       indices: 
@@ -340,8 +340,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 56a8c11dc31fbd54e9d2b89460d766e0
+      spriteID: 09bd1d9e915756e44b2961ded78b463a
       internalID: -138327258269720040
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_13_10
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4d58633f3ffb5594c89b620093692c64
+      internalID: -1666695006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_13_11
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cc8b9c151bb0684ea129617cd120b4f
+      internalID: -774875448
       vertices: []
       indices: 
       edges: []
@@ -362,6 +406,8 @@ TextureImporter:
     nameFileIdTable:
       extra_13_0: 7712265793004774870
       extra_13_1: -5525324223943770659
+      extra_13_10: -1666695006
+      extra_13_11: -774875448
       extra_13_2: -4550237727892916910
       extra_13_3: 9147855930389669621
       extra_13_4: 6453653245568373921

@@ -142,7 +142,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: af47f1a943e723a488f4dfc73da87653
+      spriteID: e335ee30da724074cb6719de3a678903
       internalID: -8410838648002080163
       vertices: []
       indices: 
@@ -164,7 +164,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d3211c8d1ea19aa40a95f636b4a796b7
+      spriteID: 3d08d181564970a4db935931efdb1055
       internalID: 6048937061670985424
       vertices: []
       indices: 
@@ -186,7 +186,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fe78f5b1196235e4db02841f6a67d210
+      spriteID: 206a464e7e49f394e98f89983d46d20e
       internalID: -4292934981546430286
       vertices: []
       indices: 
@@ -208,7 +208,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 232ae9de0316e6e458064e4d290ea343
+      spriteID: 5c51e22d21cd64944bb932f13f51b1a1
       internalID: 9094533892746293101
       vertices: []
       indices: 
@@ -230,7 +230,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f5d7709c3b68a174fbce5a84deeb5999
+      spriteID: 6780dac2650056a4e80f511b111cebcf
       internalID: 2716843242861252224
       vertices: []
       indices: 
@@ -252,7 +252,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: adf221aef3fb28845891e66a9a646da7
+      spriteID: 19fe53b08f7ba0145968a708ce2b1e6e
       internalID: 8409244891659193705
       vertices: []
       indices: 
@@ -274,7 +274,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9c2c04388c5415c409ca98c3ef2b4f7f
+      spriteID: 609dff75a58380d4586025e12122e4cb
       internalID: 8264315701256198566
       vertices: []
       indices: 
@@ -296,7 +296,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 580d1ae049e941843b02ed088ffb0767
+      spriteID: a70221e55a113c941b4fb92389c25ac2
       internalID: -4550045154242000957
       vertices: []
       indices: 
@@ -318,7 +318,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f9f98fefba39f3348a9e37cdb42aecc8
+      spriteID: 40ea11941ce691740a2fe74e89b7fe75
       internalID: -541257797225161995
       vertices: []
       indices: 
@@ -340,8 +340,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cef78bf4e23edea4cbe1e16175c7a25e
+      spriteID: 493ca968aeae2ac42b08c4782c09f06e
       internalID: -8815729117339614652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_08_10
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a58a739effde4c742824bfef364e06e7
+      internalID: 139404524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: extra_08_11
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 0
+        width: 24
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3dce82cd5dea8a9498a27d46b3c834c0
+      internalID: 796978668
       vertices: []
       indices: 
       edges: []
@@ -362,6 +406,8 @@ TextureImporter:
     nameFileIdTable:
       extra_08_0: -8410838648002080163
       extra_08_1: 6048937061670985424
+      extra_08_10: 139404524
+      extra_08_11: 796978668
       extra_08_2: -4292934981546430286
       extra_08_3: 9094533892746293101
       extra_08_4: 2716843242861252224

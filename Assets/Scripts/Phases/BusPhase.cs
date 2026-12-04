@@ -34,8 +34,16 @@ public class BusPhase : PhaseBase
 
     [Header("Nível")]
     [SerializeField] private float goalDistance = 92f;
-    [Tooltip("Distância de cada obstáculo desde o início. Grupos juntos obrigam a saltos seguidos.")]
-    [SerializeField] private float[] obstacles = { 12, 19, 25, 26.8f, 36, 44, 47, 55, 62, 63.8f, 65.6f, 74, 80, 84 };
+    [Tooltip("Distância de cada obstáculo desde o início. No máximo 2 seguidos (um par salta-se de uma vez); depois, espaço para aterrar.")]
+    [SerializeField] private float[] obstacles = { 12, 19, 25, 26.8f, 36, 44, 47, 55, 62, 63.8f, 70, 76, 80, 84 };
+
+    [Header("Fila de bancos ao fundo (profundidade)")]
+    [SerializeField] private float backRowScale = 0.85f;
+    [Tooltip("Quanto a fila sobe em relação ao chão do corredor (fica atrás).")]
+    [SerializeField] private float backRowLift = 0.35f;
+    [SerializeField] private Color backRowTint = new(0.7f, 0.65f, 0.75f, 0.75f);
+    [Tooltip("Os passageiros seguem o herói com os olhos; a esta distância viram-se para ele.")]
+    [SerializeField] private float watchTurnRange = 1.5f;
 
     [Header("Vergonha")]
     [SerializeField] private float tripShame = 0.12f;
@@ -61,6 +69,7 @@ public class BusPhase : PhaseBase
     private CharacterView realHero, thoughtHero;
     private SpriteRenderer roller, seatArrow;
     private readonly List<CharacterView> realPassengers = new();
+    private readonly List<(CharacterView view, float d)> watchers = new();
 
     // Estado do pensamento
     private float d, vd, y, vy, bufferTimer, stun, invuln;
@@ -101,29 +110,30 @@ public class BusPhase : PhaseBase
         split.Thought.ViewOffset = 1f;
         split.Real.ViewOffset = 1f;
 
-        // Passageiros sentados no pensamento: decoração ao longo do corredor e no fim.
-        for (float dd = 6; dd < goalDistance - 10; dd += rng.Next(5, 9))
+        // Fila de bancos ocupados atrás do corredor (mais pequena, escura e transparente: profundidade),
+        // para não se confundir com os obstáculos no chão. Só o lugar livre do fim fica à frente e nítido.
+        var backRow = new GameObject("BackRow").transform;
+        backRow.SetParent(thoughtRoot, false);
+        backRow.localPosition = new Vector3(0, Floor + backRowLift, 0);
+        backRow.localScale = Vector3.one * backRowScale;
+        for (float sd = 4f; sd < goalDistance - 1f; sd += 2f)
         {
-            var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", thoughtRoot, new Vector3(-dd, Floor, 0), -20);
-            p.Renderer.color = new Color(1f, 0.85f, 0.95f);
-            p.Set(rng.Next(3) == 0 ? CharacterView.Pose.Idle : CharacterView.Pose.Blush);
-            p.FaceRight(rng.Next(2) == 0);
+            var seat = Fx.Spawn("bus_seat", backRow, new Vector3(-sd / backRowScale, 0, 0), -30, 24, 24);
+            seat.flipX = true;
+            seat.color = backRowTint;
+            var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", backRow, new Vector3((-sd - 0.1f) / backRowScale, 0, 0), -25);
+            p.Set(CharacterView.Pose.Sit);
+            p.FaceRight(false);
+            p.Renderer.color = backRowTint;
+            watchers.Add((p, sd));
         }
-        for (int i = 0; i < 4; i++)
-        {
-            float sd = goalDistance - 6 + i * 2f;
-            Fx.Spawn("bus_seat", thoughtRoot, new Vector3(-sd, Floor, 0), -10, 24, 24).flipX = true;
-            if (i < 3)
-            {
-                var p = CharacterView.Create($"extra_{rng.Next(1, 15):00}", thoughtRoot, new Vector3(-sd - 0.1f, Floor, 0), -5);
-                p.Set(CharacterView.Pose.Sit);
-                p.FaceRight(false);
-            }
-        }
+        Fx.Spawn("bus_seat", thoughtRoot, new Vector3(-goalDistance, Floor, 0), -10, 24, 24).flipX = true;
         seatArrow = Fx.Spawn("seat_arrow", thoughtRoot, new Vector3(-goalDistance, Floor + 3.2f, 0), 30, 16, 16);
 
-        string[] kinds = { "obstacle_suitcase", "obstacle_bag", "obstacle_dog", "obstacle_umbrella", "obstacle_puddle" };
-        int[][] sizes = { new[] { 20, 16 }, new[] { 16, 14 }, new[] { 24, 16 }, new[] { 20, 12 }, new[] { 24, 6 } };
+        string[] kinds = { "obstacle_suitcase", "obstacle_bag", "obstacle_dog", "obstacle_umbrella", "obstacle_puddle",
+                           "obstacle_banana", "obstacle_backpack", "obstacle_groceries" };
+        int[][] sizes = { new[] { 20, 16 }, new[] { 16, 14 }, new[] { 24, 16 }, new[] { 20, 12 }, new[] { 24, 6 },
+                          new[] { 16, 8 }, new[] { 18, 14 }, new[] { 22, 14 } };
         for (int i = 0; i < obstacles.Length; i++)
         {
             int k = (i * 3 + 1) % kinds.Length;
@@ -186,6 +196,7 @@ public class BusPhase : PhaseBase
     private void Update()
     {
         if (seatArrow) seatArrow.transform.localPosition = new Vector3(-goalDistance, Floor + 3.4f + Mathf.Sin(Time.time * 6f) * 0.25f, 0);
+        UpdateWatchers();
         if (!Playing) return;
         float dt = Time.deltaTime;
         UpdateThought(dt);
@@ -259,6 +270,20 @@ public class BusPhase : PhaseBase
             Fx.Burst("dust", thoughtHero.transform.position, 1, new Color(1, 1, 1, 0.7f), 1.5f, 0f, 0.3f);
 
         if (d >= goalDistance - 0.2f) Won = true;
+    }
+
+    // Os passageiros sentados seguem o herói com os olhos; quando ele passa mesmo ao lado, viram-se.
+    // Olham para a frente do autocarro (d a crescer); o herói atrás deles é d menor.
+    private void UpdateWatchers()
+    {
+        foreach (var (view, wd) in watchers)
+        {
+            float dx = d - wd;
+            bool behind = dx < 0;
+            bool turn = behind && -dx < watchTurnRange;
+            view.FaceRight(turn); // FaceRight(false) = olhar para a frente do autocarro
+            view.Set(turn || !behind ? CharacterView.Pose.SitLookForward : CharacterView.Pose.SitLookBack);
+        }
     }
 
     private void Trip()

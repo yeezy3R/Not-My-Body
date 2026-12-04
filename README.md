@@ -34,6 +34,7 @@ Entre as duas metades há um **medidor de vergonha**. Sobe quando falhas e desce
 | Mover (Autocarro) | A / D ou ← / → | Stick esquerdo |
 | Saltar (Autocarro) | Espaço, W ou ↑ | A |
 | Regar (Padaria) | Clicar na torneira, depois segurar o botão esquerdo e apontar com o rato | — |
+| Andar / saltar (Padaria) | A / D, Espaço | — |
 | Pausa | Esc ou P | — |
 
 O jogo tem menu, opções (música, efeitos, língua **PT/EN**, ecrã inteiro), pausa e créditos.

@@ -37,7 +37,7 @@ def characters():
     save(ch.render(specs.HERO_SELF), 'Characters', 'hero_self.png')
     save(ch.render(specs.BAKER, 'real', .4), 'Characters', 'npc_baker.png')
     for i, e in enumerate(specs.EXTRAS, 1):
-        save(ch.render(e, 'real', .4), 'Characters', f'extra_{i:02d}.png')
+        save(ch.render(e, 'real', .4, look=True), 'Characters', f'extra_{i:02d}.png')
     # fase 3: cabeleireiro
     save(ch.render(specs.HERO_SALON, 'real', .5), 'Characters', 'hero_salon.png')
     save(ch.render(specs.HERO_SALON_T, 'thought', 1.0), 'Characters', 'hero_salon_thought.png')
@@ -61,8 +61,9 @@ def props():
     save(strip([pr.faucet(0), pr.faucet(1)]), S, 'faucet.png')
     for name, f in [('obstacle_suitcase', pr.suitcase), ('obstacle_bag', pr.bag), ('obstacle_dog', pr.dog),
                     ('obstacle_umbrella', pr.umbrella), ('obstacle_puddle', pr.puddle), ('bus_seat', pr.bus_seat),
+                    ('obstacle_banana', pr.banana), ('obstacle_backpack', pr.backpack), ('obstacle_groceries', pr.groceries),
                     ('seat_arrow', pr.seat_arrow), ('hose_nozzle', pr.hose_nozzle), ('water_drop', pr.water_drop),
-                    ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_bonus', pr.bread_bonus),
+                    ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_wrong', pr.bread_wrong), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
                     ('barber_chair', pr.barber_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:

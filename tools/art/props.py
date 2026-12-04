@@ -93,137 +93,161 @@ def roller_frame(f):
     return cv
 
 
-# ------------------------------------------------------------ bread monster 64x64 x7
-def bread_frame(f):
-    cv = Cv(64, 64)
-    sag = [0, 0, 0, .1, .4, .7, 1][f]
-    bob = [0, 1, -1, 0, 0, 0, 0][f]
-    wet = f >= 3
-    base = P['orange'] if not wet else mix(P['orange'], P['brown_l'], .3 + sag * .4)
-    crust = mix(P['brown_l'], P['orange'], .3) if not wet else mix(P['brown_l'], P['gray'], .3 * sag)
-    ground = 61
-    if f == 6:
-        # soggy puddle
-        pud = mellipse(cv.M(), 31.5, 56, 26, 6)
-        lump = mellipse(cv.M(), 31.5, 52, 16, 7)
-        mp = pud | lump
-        body(cv, mp, crust, hl=.2)
-        for x in (18, 26, 34, 42):
-            cv.fill(mline(cv.M(), [(x, 50), (x + 2, 56)]), shade(crust, .3))
-        # sad face
-        for ex in (25, 37):
-            cv.fill(mrect(cv.M(), ex, 50, ex + 1, 51), OUT)
-            cv.px(ex - 1 if ex == 25 else ex + 2, 49, OUT)
-        cv.fill(mline(cv.M(), [(29, 56), (31, 55), (33, 55), (35, 56)]), OUT)
-        # water
-        wm = mellipse(cv.M(), 12, 60, 5, 1.5) | mellipse(cv.M(), 52, 61, 6, 1.5)
-        cv.fill(wm & ~cv.opaque(), P['cyan'])
-        cv.outline(OUT)
-        for x, y in ((22, 45), (40, 46)):
-            cv.px(x, y, P['cyan']); cv.px(x, y + 1, P['cyan'])
-        return cv
-    # crescent body: segments along an arc
-    H = 40 * (1 - sag * .45)
-    spread = 1 + sag * .25
+# ------------------------------------------------------------ bread monster 48x48 x7
+# Junção de pães: corpo de pão de forma (fatia à frente com a cara), braços de baguete e
+# um croissant por cabeça. Frames: 0-1 parado, 2 ataque, 3 molhado, 4-5 a murchar, 6 papa.
+BREAD_SIZE = 48
+
+
+def _baguette(cv, a, b, c, w=3):
+    m = mline(cv.M(), [a, b], w)
+    cv.fill(m, c)
+    cv.fill(m & edge_bottom(m), shade(c, .3))
+    cv.fill(m & edge_top(m), light(c, .25))
+    for k in (.3, .55, .8):   # golpes da baguete
+        x = int(round(a[0] + (b[0] - a[0]) * k)); y = int(round(a[1] + (b[1] - a[1]) * k))
+        cv.px(x + 1, y, light(c, .55)); cv.px(x, y + 1, light(c, .55))
+    return m
+
+
+def _croissant(cv, cx, cy, c, tilt=0.0):
     segs = []
-    for i in range(-3, 4):
-        t = i / 3.0
-        cx = 31.5 + t * 18 * spread
-        droop = sag * 6 * (1 - abs(t))
-        cy = ground - 9 - (H - 10) * (1 - t * t) ** .8 + droop + bob * (1 - abs(t))
-        rx = 7.5 - abs(i) * 0.9 + (2 if i == 0 else 0)
-        ry = (H * .45) * (1 - abs(t) * .55) + 3
-        if i == 0:
-            cy = ground - ry - 1 + bob + sag * 2
-        segs.append((cx, cy, rx, max(4.5, min(ry, ground - cy - 1))))
-    # segments back to front: ends first
-    order = [0, 6, 1, 5, 2, 4, 3]
-    for k in order:
-        cx, cy, rx, ry = segs[k]
-        m = mellipse(cv.M(), cx, cy, rx, ry)
-        c = base if k == 3 else (crust if k in (0, 6) else mix(base, crust, .4))
-        cv.outline_mask(m, shade(c, .55))
-        cv.fill(m, c)
-        cv.fill(m & ~mellipse(cv.M(), cx + .8, cy - .8, rx - 1, ry - 1), shade(c, .28))
-        if not wet or sag < .3:
-            cv.fill(m & mellipse(cv.M(), cx - rx * .2, cy - ry * .55, rx * .45, ry * .2), light(c, .45))
-    # baguette scoring on the middle
-    cx, cy, rx, ry = segs[3]
-    for k in range(3):
-        y = int(cy - ry * .75 + k * 3)
-        cv.fill(mline(cv.M(), [(cx - 4 + k, y + 2), (cx - 1 + k, y)]) & mellipse(cv.M(), cx, cy, rx, ry),
-                light(base, .5))
-    # arms (tiny) behind
-    arm_up = f in (0, 2)
-    ay = segs[2][1] + 2
+    for i in range(-2, 3):
+        t = i / 2
+        segs.append((i, cx + t * 11, cy - (1 - t * t) * 3 + abs(t) ** 1.5 * 4 + t * tilt,
+                     4.2 - abs(i) * .7, 3.3 - abs(i) * .5))
+    for k in (0, 4, 1, 3, 2):   # pontas primeiro, meio por cima
+        i, x, y, rx, ry = segs[k]
+        m = mellipse(cv.M(), x, y, rx, ry)
+        col = c if i % 2 == 0 else mix(c, P['brown'], .25)
+        cv.outline_mask(m, shade(col, .5))
+        cv.fill(m, col)
+        cv.fill(m & edge_bottom(m), shade(col, .3))
+        cv.fill(m & mellipse(cv.M(), x - rx * .2, y - ry * .5, rx * .45, ry * .25), light(col, .5))
+
+
+def bread_frame(f):
+    S = BREAD_SIZE
+    cv = Cv(S, S)
+    sag = [0, 0, 0, .1, .4, .7, 1][f]
+    bob = [0, 1, 0, 0, 0, 0, 0][f]
+    wet = f >= 3
+
+    def wc(c):
+        return mix(c, P['gray'], .2 + .35 * sag) if wet else c
+    crust = wc(mix(P['brown_l'], P['orange'], .35))
+    crumbc = wc(P['cream'])
+    gold = wc(mix(P['orange'], P['yellow'], .25))
+    ground = S - 2
+    cx = 23.5
+
+    if f == 6:
+        # papa de pão: tudo derretido numa poça
+        pud = mellipse(cv.M(), cx, ground - 3, 20, 4) | mellipse(cv.M(), cx, ground - 6, 12, 5)
+        body(cv, pud, crust, hl=.15)
+        cv.fill(mellipse(cv.M(), cx, ground - 6, 8, 3) & pud, crumbc)
+        _baguette(cv, (3, ground - 3), (13, ground - 5), gold)
+        _baguette(cv, (34, ground - 5), (44, ground - 2), gold)
+        _croissant(cv, cx + 1, ground - 11, gold, tilt=3)
+        cv.outline(OUT)
+        for ex in (cx - 4, cx + 3):
+            cv.fill(mrect(cv.M(), int(ex), ground - 6, int(ex) + 1, ground - 6), OUT)
+        cv.fill(mline(cv.M(), [(cx - 2, ground - 3), (cx, ground - 4), (cx + 2, ground - 3)]), OUT)
+        wm = mellipse(cv.M(), 5, ground, 4, 1.2) | mellipse(cv.M(), 42, ground, 4, 1.2)
+        cv.fill(wm & ~cv.opaque(), P['cyan'])
+        return cv
+
+    top = int(round(17 + sag * 9)) + bob     # topo da fatia; desce ao murchar
+    bw = 10 + int(round(sag * 2))             # meia largura; alarga ao murchar
+    x0, x1 = int(cx - bw), int(cx + bw + 1)
+
+    # braços de baguete (atrás do corpo)
+    sy = top + 11
     for side in (-1, 1):
-        x0 = 31.5 + side * 12 * spread
-        x1 = 31.5 + side * (22 + (2 if arm_up else 0)) * spread
-        y1 = ay - (5 if arm_up else -3) + sag * 8
-        am = mline(cv.M(), [(x0, ay), (x1, y1)], 2)
-        cv.fill(am & ~cv.opaque(), crust)
-        hm = mellipse(cv.M(), x1 + .5 + side, y1 + .5, 2, 2)
-        cv.fill(hm & ~cv.opaque(), light(crust, .2))
+        sx = (x0 + 2) if side < 0 else (x1 - 2)
+        if f == 2:
+            end = (sx + side * 10, top - 5)                 # braços no ar: ataque
+        elif sag > 0:
+            end = (sx + side * 8, sy + 6 + int(sag * 8))     # caídos
+        else:
+            end = (sx + side * 12, sy + 6 + bob)
+        _baguette(cv, (sx, sy), end, gold)
+
+    # corpo: pão de forma com cúpula
+    loaf = mrect(cv.M(), x0, top + 4, x1, ground)
+    dome = mellipse(cv.M(), cx + .5, top + 5, bw + 2.5, 5 - sag * 2)
+    bm = loaf | dome
+    body(cv, bm, crust, hl=.25)
+    inner = ~dil(~bm)
+    inner = ~dil(~inner) & ~edge_top(inner)
+    cv.fill(inner, crumbc)
+    cv.fill(inner & edge_bottom(inner), shade(crumbc, .18))
+    rnd = random.Random(7)
+    for _ in range(14):   # poros do miolo
+        x = rnd.randint(x0 + 3, x1 - 3); y = rnd.randint(top + 6, ground - 3)
+        if inner[y, x]:
+            cv.px(x, y, shade(crumbc, .22))
+
+    # cabeça de croissant
+    _croissant(cv, cx + 1, top - 1 - (1 if f == 2 else 0) + int(sag * 2), gold, tilt=sag * 3)
     cv.outline(OUT)
-    # face
-    fy = int(cy - ry * .1)
-    fx = int(cx)
-    if f == 3:   # hurt squint
-        for s in (-1, 1):
-            ex = fx + s * 5
-            cv.fill(mline(cv.M(), [(ex - 2 * s, fy - 3), (ex + s, fy - 1), (ex - 2 * s, fy + 1)]), OUT)
-    elif f in (4, 5):   # droopy sad
-        for s in (-1, 1):
-            ex = fx + s * 5
-            cv.fill(mrect(cv.M(), ex - 1, fy, ex + 1, fy + 1), OUT)
-            cv.fill(mline(cv.M(), [(ex - 2, fy - 2 + (1 if s < 0 else 0)), (ex + 2, fy - 1 - (1 if s < 0 else 0) + 1)]), OUT)
-    else:
-        for s in (-1, 1):
-            ex = fx + s * 5
-            e = mellipse(cv.M(), ex + .5, fy + .5, 2.6, 2.6)
-            cv.outline_mask(e, OUT); cv.fill(e, P['yellow_l'])
-            cv.fill(mrect(cv.M(), ex - (0 if s < 0 else 1) + 0, fy, ex + (1 if s < 0 else 0), fy + 1), OUT)
-            # angry brow
-            cv.fill(mline(cv.M(), [(ex + 3 * s, fy - 5), (ex - 2 * s, fy - 2)], 1), OUT)
-            cv.fill(mline(cv.M(), [(ex + 3 * s, fy - 4), (ex - 2 * s, fy - 1)], 1) & ~e, OUT)
-    # mouth
-    my = fy + 5
+
+    # cara na fatia
+    ey = top + 10
+    for s in (-1, 1):
+        ex = int(cx + .5 + s * 5) - (1 if s < 0 else 0)
+        if f == 3:      # olhos fechados com força: > <
+            cv.fill(mline(cv.M(), [(ex, ey - 1), (ex + s * -2, ey), (ex, ey + 1)]), OUT)
+            continue
+        e = mrect(cv.M(), ex - 1, ey - 1, ex + 1, ey + 1)
+        cv.fill(e, P['white'])
+        if sag >= .4:   # pálpebras pesadas
+            cv.fill(mrect(cv.M(), ex - 1, ey - 1, ex + 1, ey - 1), shade(crumbc, .4))
+            cv.fill(mrect(cv.M(), ex - (1 if s > 0 else 0), ey, ex + (0 if s > 0 else 1), ey + 1), OUT)
+            cv.fill(mline(cv.M(), [(ex - 2 * s, ey - 3), (ex + 2 * s, ey - 2)]), OUT)   # sobrancelha triste
+        else:
+            cv.fill(mrect(cv.M(), ex - (1 if s > 0 else 0), ey, ex + (0 if s > 0 else 1), ey + 1), OUT)
+            cv.fill(mline(cv.M(), [(ex + 2 * s, ey - 4), (ex - 2 * s, ey - 2)]), OUT)   # zangado
+    my = ey + 5
     if f == 2:
-        mouth = mellipse(cv.M(), fx + .5, my + 3.5, 6.5, 5.5)
-    elif f in (4, 5):
-        mouth = mellipse(cv.M(), fx + .5, my + 1.5, 3, 1.2)
+        mouth = mrect(cv.M(), int(cx) - 4, my - 1, int(cx) + 5, my + 4)
     elif f == 3:
-        mouth = mrect(cv.M(), fx - 3, my, fx + 4, my + 1)
+        mouth = mrect(cv.M(), int(cx) - 2, my, int(cx) + 3, my + 1)
+    elif sag >= .4:
+        mouth = mline(cv.M(), [(cx - 3, my + 2), (cx - 1, my), (cx + 2, my), (cx + 4, my + 2)])
     else:
-        mouth = mellipse(cv.M(), fx + .5, my + 1.5, 5, 2.5 + (f == 1) * .5)
+        mouth = mrect(cv.M(), int(cx) - 3, my, int(cx) + 4, my + 2)
     cv.fill(mouth, OUT)
     if f in (0, 1, 2):
-        inner = mouth & ~dil(~mouth)
-        cv.fill(inner, P['red_d'])
-        teeth = M(64, 64)
-        top = edge_top(inner)
-        for x in range(0, 64, 2):
-            teeth[:, x] = False if x % 4 else teeth[:, x]
-        tt = top.copy()
-        tt[:, 1::3] = False
+        inn = mouth & ~dil(~mouth)
+        cv.fill(inn, P['red_d'])
+        tt = edge_top(mouth) & mouth
+        tt[:, 1::2] = False
         cv.fill(tt, P['white'])
-        cv.fill(edge_bottom(inner) & ~edge_left(inner) & ~edge_right(inner), P['white'])
-        cv.fill(mellipse(cv.M(), fx + .5, my + 4 + (2 if f == 2 else 0), 2.5, 1.2) & inner, P['pink'])
-    if f == 2:   # spit crumbs
-        for (x, y) in [(fx + 9, my + 1), (fx + 12, my + 4), (fx + 8, my + 6), (fx - 10, my + 2), (fx - 12, my + 5)]:
-            cm = mellipse(cv.M(), x, y, 1.3, 1.3)
-            cv.fill(cm & ~cv.opaque(), P['brown_l'])
-        cv.outline(OUT)
+        if f == 2:
+            cv.fill(mrect(cv.M(), int(cx) - 1, my + 2, int(cx) + 2, my + 3), P['pink'])
+            for (x, y) in [(int(cx) + 9, my), (int(cx) - 9, my + 1), (int(cx) + 11, my + 3)]:
+                cm = mellipse(cv.M(), x, y, 1.2, 1.2)
+                cv.fill(cm & ~cv.opaque(), P['brown_l'])
+            cv.outline(OUT)
     if wet:
         rnd = random.Random(f)
-        for _ in range(4 + f):
-            x = rnd.randint(int(cx - rx - 8), int(cx + rx + 8)); y = rnd.randint(int(cy - ry), ground - 6)
+        for _ in range(3 + f):
+            x = rnd.randint(x0 + 1, x1 - 1); y = rnd.randint(top, ground - 3)
             if cv.a[y, x, 3] and tuple(cv.a[y, x, :3]) != OUT:
                 cv.px(x, y, P['cyan']); cv.px(x, y + 1, light(P['cyan'], .4))
-        # drips
-        for x in (int(segs[2][0]), int(segs[4][0])):
-            yb = int(segs[2][1] + segs[2][3])
-            cv.px(x, yb + 1, P['cyan']); cv.px(x, yb + 2, P['cyan'])
+        for x in (x0 + 3, x1 - 4):
+            cv.px(x, ground + 1, P['cyan'])
+    return cv
+
+
+def bread_wrong():
+    """o pão errado, no mundo real: um pão de forma pequeno e normal."""
+    cv = Cv(14, 10)
+    m = mrect(cv.M(), 1, 3, 12, 9) | mellipse(cv.M(), 6.5, 3.5, 6.5, 2.5)
+    body(cv, m, mix(P['brown_l'], P['orange'], .35), hl=.25)
+    cv.fill(mrect(cv.M(), 3, 5, 10, 8), P['cream'])
+    cv.outline()
     return cv
 
 
@@ -302,6 +326,52 @@ def puddle():
     cv.fill(m, c)
     cv.fill(mrect(cv.M(), 5, 2, 9, 2) & m, light(c, .35)); cv.px(15, 2, light(c, .5))
     cv.fill(m & edge_bottom(m), shade(c, .3))
+    cv.outline()
+    return cv
+
+
+def banana():
+    cv = Cv(16, 8)
+    c = P['yellow']
+    core = mellipse(cv.M(), 8, 5, 3, 1.6)
+    peels = (mline(cv.M(), [(6, 5), (3, 6), (1, 7)], 2) | mline(cv.M(), [(10, 5), (13, 6), (14, 7)], 2)
+             | mline(cv.M(), [(8, 4), (9, 2), (11, 1)], 1))
+    cv.fill(peels, c)
+    cv.fill(peels & edge_bottom(peels), shade(c, .3))
+    body(cv, core, P['cream'], hl=.1)
+    cv.px(11, 1, P['brown_d']); cv.px(1, 7, P['brown']); cv.px(14, 7, P['brown'])
+    cv.outline()
+    return cv
+
+
+def backpack():
+    cv = Cv(18, 14)
+    c = P['green']
+    b = mellipse(cv.M(), 9, 8, 7.5, 4.6) | mrect(cv.M(), 3, 8, 15, 12)
+    pocket = mrect(cv.M(), 5, 8, 12, 12)
+    strap = mline(cv.M(), [(15, 7), (17, 10), (16, 13)], 1)
+    cv.fill(strap, P['green_d'])
+    body(cv, b, c)
+    cv.outline_mask(pocket, OUT); cv.fill(pocket, shade(c, .2))
+    cv.fill(mrect(cv.M(), 5, 8, 12, 8), P['yellow'])   # zip
+    cv.px(8, 9, P['gray_l'])
+    cv.fill(mrect(cv.M(), 2, 5, 3, 6), P['orange'])    # keychain
+    cv.outline()
+    return cv
+
+
+def groceries():
+    cv = Cv(22, 14)
+    bag_ = mpoly(cv.M(), [(1, 5), (11, 3), (13, 12), (2, 12)])
+    handle = mline(cv.M(), [(3, 5), (4, 1), (8, 0), (10, 3)], 1)
+    cv.fill(handle, P['gray_l'])
+    body(cv, bag_, P['white'], sh=.15)
+    cv.fill(mrect(cv.M(), 4, 7, 8, 9) & bag_, P['blue'])          # shop logo
+    cv.fill(mrect(cv.M(), 9, 3, 11, 6) & ~bag_ & mrect(cv.M(), 9, 3, 12, 6), P['lime'])  # leaf sticking out
+    for cx, cy in ((14.5, 10.5), (18.5, 11), (16.5, 7.5)):
+        o = mellipse(cv.M(), cx, cy, 2, 2)
+        cv.outline_mask(o, OUT); cv.fill(o, P['orange'])
+        cv.px(int(cx) - 1, int(cy) - 1, light(P['orange'], .5))
     cv.outline()
     return cv
 
