@@ -1,0 +1,2 @@
+# Os sprites do site são pequenos e ficam no Git normal (no repositório do jogo, *.png vai para o LFS).
+*.png -filter -diff -merge binary
