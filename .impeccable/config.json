@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "Projetos/not-my-body-site/index.html"
+        ],
+        "createdAt": "2026-12-04T10:25:58.215Z",
+        "reason": "Claude: L30 .dividido é a imitação do ecrã do jogo; o rótulo da barra de vergonha está posicionado de propósito por cima da imagem"
+      }
+    ]
+  }
+}
