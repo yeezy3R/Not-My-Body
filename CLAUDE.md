@@ -12,7 +12,9 @@ em `docs/planos/` seguem a língua do pedido. Código, nomes de scripts e commit
 ## Motor e comandos do jogo
 
 **Unity 6 (6000.4.7f1), 2D, URP** (Renderer2D), Input System 1.19 (`Assets/InputSystem_Actions.inputactions`).
-Ainda sem jogo: só `Assets/Scenes/SampleScene.unity`. Começa com `/equipa-jogos:novo-jogo <tema>`.
+Jogo: **Not My Body** (jam "Up Side Down"). Cenas em `Assets/Scenes/` (começar por `Menu`), criadas por
+Tools > Not My Body > Build Scenes; arte/som por `python tools/art/generate.py` e `python tools/audio/generate.py`,
+depois Tools > Not My Body > Refresh Assets. Teste automático: Tools > Not My Body > Auto Play (bot).
 
 - Abrir: Unity Hub → `My project` · Correr: Play no editor (ou pelo MCP for Unity)
 - Build: File → Build Profiles (ou `/build`) · Testes: Unity Test Runner, se existirem

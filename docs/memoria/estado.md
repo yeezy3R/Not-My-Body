@@ -10,14 +10,15 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 ## Em que ponto está
 - Código escrito: ciclo das fases, ecrã dividido, medidor de vergonha, Autocarro, Padaria, menu,
   opções, pausa, Em breve, final, créditos, PT/EN.
-- Som e música gerados (`tools/audio/`). Arte a ser gerada (`tools/art/`).
-- Por testar no editor.
+- Arte (59 PNG) e som (33 WAV) gerados por `tools/art/` e `tools/audio/`.
+- Testado com o bot: Autocarro → Padaria → Em breve correm do início ao fim sem erros.
+- Falta: alguém jogar à mão (sensação dos saltos, dificuldade), juice, fonte em pixel, builds.
 
 ## Em curso
 - Branch `setup/not-my-body`: primeira versão jogável.
 
 ## Próximos passos
-1. Compilar, criar as cenas, jogar o Autocarro e afinar.
+1. Diogo joga o Autocarro e a Padaria; afinar números no Inspector.
 2. Juice e polimento do Autocarro; depois Padaria.
 3. Builds Windows + WebGL.
 
