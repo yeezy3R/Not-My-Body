@@ -18,12 +18,15 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.
 
 ## Em curso
-- Branch `fix/tema-e-bugs`: Padaria invertida, textos ligados ao tema, bugs. Já no GitHub.
-- Branch `feat/cabeleireiro`: fase 3 (`SalonPhase`, cena `Salon`, arte e som novos) e mensagens em caixa bege
-  (legendas, dicas, final). Faltava tudo no jogo porque o catálogo não tinha a arte do salão: agora o editor
-  faz Refresh Assets sozinho quando há ficheiros novos. Salão do pensamento com móveis ao contrário (tema),
-  mãos próprias (hoodie), Padaria sem anéis na mão direita. Falta: Auto Play no Unity e jogar à mão.
-
+- Cabeleireiro (fase 3) e caixas bege já no `main` (PR #6). O editor faz Refresh Assets sozinho com ficheiros novos.
+- Branches locais empilhados, sem push: `fix/creditos` → `feat/autocarro-bancos` → `feat/padaria-boss`.
+- `feat/padaria-boss`: ecrã 30/70 (`SplitScreen.ThoughtShare`), herói anda (A/D) e salta, preso à torneira
+  (`hoseLength`); boss novo 48x48 (pão de forma + baguetes + croissant), passeia mais, ataca 1.6 s / 1.05 s,
+  rajadas de 2 e 3 migalhas; pão errado normal na mão do padeiro; dicas à frente da linha, no lado do pensamento.
+- `feat/autocarro-bancos` (sobre `fix/creditos`: créditos "Equipa" com os 3 nomes): no pensamento do
+  Autocarro, fila de bancos ocupados ao fundo (`BackRow`, 85%, 75% opaca) cujos passageiros seguem o herói
+  com os olhos (frames 10-11 dos `extra_*`) e viram-se quando passa; obstáculos novos banana, mochila, saco
+  de compras; no máximo 2 obstáculos seguidos. Compila; falta o Diogo jogar.
 - Intro nova (`IntroScreen`): cena `Intro.unity` criada e no Build Profile; Menu → Jogar → Intro testado (sem erros).
 
 ## Próximos passos

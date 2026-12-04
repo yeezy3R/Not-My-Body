@@ -81,7 +81,7 @@ public static class Loc
         ["bakery.order"] = ("Queria uma... bola de Berlinda? Berlim! Berlim.", "I'd like a... croissoint? Croissant! Croissant."),
         ["bakery.wrong"] = ("Aqui tem. Uma broa.", "Here you go. Cornbread."),
         ["bakery.thought"] = ("Até o pão se está a rir de mim!", "Even the bread is laughing at me!"),
-        ["bakery.hint"] = ("Segura o botão do rato e aponta para regar\nMurcha o pão monstro!", "Hold the mouse button and aim to spray\nWilt the monster bread!"),
+        ["bakery.hint"] = ("Segura o rato e aponta para regar · A/D anda, Espaço salta\nMurcha o pão monstro!", "Hold the mouse and aim to spray · A/D walk, Space jumps\nWilt the monster bread!"),
         ["bakery.tap"] = ("Clica na torneira!", "Click the tap!"),
         ["bakery.fixed"] = ("Ah, era uma bola de Berlim! Leve mais esta, por conta da casa.", "Oh, you meant a croissant! Have this one too, on the house."),
         ["bakery.outside"] = ("Trocou um nome. O padeiro até achou graça.", "Mixed up a name. The baker found it funny."),
@@ -139,7 +139,7 @@ public static class Loc
         // Créditos
         ["credits.title"] = ("Créditos", "Credits"),
         ["credits.body"] = (
-            "Not My Body\nGame jam \"Up Side Down\"\n\nEquipa: Diogo Ferreira, Simão Barreto e Daniel Ribeiro\nIdeia, direção e testes: Diogo\n\nProgramação, arte em pixel e música chiptune:\ngeradas com a ajuda de IA (Claude), a partir de código\n\nFeito com Unity 6\n\nObrigado por jogares!",
-            "Not My Body\nGame jam \"Up Side Down\"\n\nTeam: Diogo Ferreira, Simão Barreto and Daniel Ribeiro\nIdea, direction and testing: Diogo\n\nProgramming, pixel art and chiptune music:\nmade with the help of AI (Claude), from code\n\nMade with Unity 6\n\nThanks for playing!"),
+            "Not My Body · Game jam \"Up Side Down\"\n\nEquipa\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nFeito com Unity 6 · Obrigado por jogares!",
+            "Not My Body · Game jam \"Up Side Down\"\n\nTeam\nDiogo Ferreira\nDaniel Ribeiro\nSimão Barreto\n\nMade with Unity 6 · Thanks for playing!"),
     };
 }

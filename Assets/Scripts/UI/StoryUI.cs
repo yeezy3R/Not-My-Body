@@ -115,11 +115,15 @@ public class StoryUI : MonoBehaviour
     private Coroutine hintRoutine;
 
     // Dica de controlos; some sozinha ao fim de uns segundos para não tapar o jogo.
-    public void Hint(string text, float seconds = 8f)
+    // centerX: onde fica no ecrã (0..1); fica sempre à frente da linha e do medidor de vergonha.
+    public void Hint(string text, float seconds = 8f, float centerX = 0.5f)
     {
         if (hintRoutine != null) StopCoroutine(hintRoutine);
         hint.text = text;
         Fit((RectTransform)hintBox.transform, hint, text, 560f, HintPad);
+        var rt = (RectTransform)hintBox.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(centerX, 0f);
+        rt.SetAsLastSibling();
         hintBox.alpha = 1f;
         hintBox.gameObject.SetActive(text != "");
         if (text != "") hintRoutine = StartCoroutine(FadeHint(seconds));

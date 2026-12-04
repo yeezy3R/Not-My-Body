@@ -2,10 +2,11 @@ using UnityEngine;
 
 // Desenha uma personagem chibi a partir da tira de 10 frames (24x32):
 // 0-1 parado, 2-5 a andar, 6 salto, 7 tropeção, 8 sentado, 9 a corar.
+// Figurantes têm mais 2: 10 sentado a olhar para trás, 11 sentado a olhar para a frente.
 // Também faz o "squash and stretch" para dar vida aos saltos e quedas.
 public class CharacterView : MonoBehaviour
 {
-    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush }
+    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush, SitLookBack, SitLookForward }
 
     [SerializeField] private float idleFps = 3f;
     [SerializeField] private float walkFps = 10f;
@@ -71,6 +72,8 @@ public class CharacterView : MonoBehaviour
             case Pose.Trip: Renderer.sprite = Frame(7); break;
             case Pose.Sit: Renderer.sprite = Frame(8); break;
             case Pose.Blush: Renderer.sprite = Frame(9); break;
+            case Pose.SitLookBack: Renderer.sprite = frames.Length > 10 ? Frame(10) : Frame(8); break;
+            case Pose.SitLookForward: Renderer.sprite = frames.Length > 11 ? Frame(11) : Frame(8); break;
         }
     }
 }
