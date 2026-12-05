@@ -56,7 +56,17 @@ public class SalonPhase : PhaseBase
     private bool grounded = true;
 
     private const float ChairX = 11.25f, BenchX = 4.1f, BarberX = 13.4f;
-    private const float ArenaMin = 0.7f, ArenaMax = 5.8f, BossX = 8.2f;
+    private CharacterView customer;
+    // O pensamento ocupa 65% do ecrã (13 unidades de largura): arena maior para desviar.
+    private const float ThoughtShare = 0.65f, ThoughtWidth = 13f;
+    private const float ArenaMin = 0.7f, ArenaMax = 8f, BossX = 10.6f;
+    // As palavras podem ser longas: só o centro delas magoa, para haver espaço para desviar e saltar.
+    private const float HitW = 1.6f, HitH = 0.6f, WordSize = 0.11f;
+    private const int RainSlots = 4; // a chuva cai em 3 de 4 colunas: uma fica sempre livre
+
+    // Cores: herói em amarelo-creme; boss em vermelho (baixa: salta), laranja (alta: fica no chão), rosa (chuva: foge).
+    private static readonly Color HeroColor = new(1f, 0.93f, 0.45f), LowColor = new(1f, 0.32f, 0.32f),
+        HighColor = new(1f, 0.62f, 0.18f), RainColor = new(1f, 0.45f, 0.9f);
     private string CutSheet => "hero_salon_" + cut;
 
     protected override void Build()
@@ -64,7 +74,16 @@ public class SalonPhase : PhaseBase
         // --- Real: o salão; porta à esquerda, banco, cadeira por baixo do espelho, balcão.
         Fx.Spawn("salon_real", realRoot, Vector3.zero, -100, 320, 180, true);
         Fx.Spawn("barber_chair", realRoot, new Vector3(ChairX, Floor, 0), -5, 24, 24);
+        foreach (float cx in new[] { BenchX - 1.45f, BenchX, BenchX + 1.45f })
+            Fx.Spawn("waiting_chair", realRoot, new Vector3(cx, Floor, 0), -10, 24, 24);
         bool retry = SkipIntro;
+        if (!retry)
+        {
+            // Já há alguém a cortar o cabelo: por isso "ainda não é a tua vez".
+            customer = CharacterView.Create($"extra_{UnityEngine.Random.Range(1, 15):00}", realRoot, new Vector3(ChairX, Floor, 0), 3);
+            customer.FaceRight(true);
+            customer.Set(CharacterView.Pose.Sit);
+        }
         realHero = CharacterView.Create(retry ? CutSheet : "hero_salon", realRoot, new Vector3(1.0f, Floor, 0), 5); // já dentro, à porta
         realBarber = CharacterView.Create("npc_barber", realRoot, new Vector3(BarberX, Floor, 0), 4);
         realBarber.FaceRight(false);
@@ -73,7 +92,8 @@ public class SalonPhase : PhaseBase
 
         // --- Pensamento: arena do boss, sem rodar (o Diogo quis esta fase lado a lado).
         Fx.Spawn("salon_thought", thoughtRoot, Vector3.zero, -100, 320, 180, true);
-        split.Thought.MinX = 0; split.Thought.MaxX = 10; split.Thought.TargetX = 5f;
+        split.ThoughtShare = ThoughtShare;
+        split.Thought.MinX = 0; split.Thought.MaxX = ThoughtWidth; split.Thought.TargetX = ThoughtWidth / 2f;
         split.Thought.FullHeightAlways = true;
         shame.HideBar(); // aqui conta a vida, não a vergonha
 
@@ -88,7 +108,7 @@ public class SalonPhase : PhaseBase
 
         // Barras de vida no topo da arena.
         heroFill = Bar(new Vector3(0.5f, 10.2f, 0), 3.8f, new Color(0.4f, 0.9f, 0.5f), out heroHpText);
-        bossFill = Bar(new Vector3(5.7f, 10.2f, 0), 3.8f, new Color(1f, 0.35f, 0.4f), out bossHpText);
+        bossFill = Bar(new Vector3(ThoughtWidth - 4.3f, 10.2f, 0), 3.8f, new Color(1f, 0.35f, 0.4f), out bossHpText);
         heroHp = heroMaxHp;
         bossHp = bossMaxHp;
         UpdateBars();
@@ -107,11 +127,12 @@ public class SalonPhase : PhaseBase
         yield return story.Say(Loc.T("salon.no"), 0.6f);
         Damage(realHero, split.Real);
         realHero.Set(CharacterView.Pose.Blush);
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.3f);
 
         // Espera no banco.
         realHero.Set(CharacterView.Pose.Sit);
-        yield return story.Caption(Loc.T("salon.wait"), 1.2f);
+        if (customer) StartCoroutine(CustomerLeaves());
+        yield return story.Caption(Loc.T("salon.wait"), 1.0f);
         yield return story.Say(Loc.T("salon.call"));
 
         // Senta-se na cadeira.
@@ -126,7 +147,7 @@ public class SalonPhase : PhaseBase
         realBarber.Set(CharacterView.Pose.Walk);
         yield return WalkTo(realBarber, ChairX + 1.3f, 2.5f);
         var cloud = Fx.Spawn("cloud", realRoot, new Vector3(ChairX, Floor + 0.9f, 0), 20, 48, 40);
-        for (float t = 0, snip = 0; t < 2.4f; t += Time.deltaTime)
+        for (float t = 0, snip = 0; t < 1.6f; t += Time.deltaTime)
         {
             cloud.transform.localScale = Vector3.one * (1f + Mathf.Sin(t * 14f) * 0.06f);
             realBarber.transform.localPosition = new Vector3(ChairX + 1.3f + Mathf.Sin(t * 20f) * 0.15f, Floor, 0);
@@ -148,7 +169,7 @@ public class SalonPhase : PhaseBase
         realHero.SetSheet(CutSheet);
         AudioManager.Sfx("bubble_pop");
         split.Real.Shake(0.2f, 0.1f);
-        yield return new WaitForSeconds(0.9f);
+        yield return new WaitForSeconds(0.6f);
         realHero.Set(CharacterView.Pose.Blush);
         yield return story.Say(Loc.T("salon.refund"));
         yield return story.Say(Loc.T("salon.never"));
@@ -233,7 +254,7 @@ public class SalonPhase : PhaseBase
             var from = thoughtHero.transform.position + new Vector3(0.5f, 1.3f, 0);
             Vector2 dir = ((Vector2)(AimPoint() - from)).normalized;
             if (dir.sqrMagnitude < 0.01f) dir = Vector2.right;
-            heroWords.Add(MakeWord(Loc.T("salon.hw" + Random.Range(1, 7)), from, dir * heroWordSpeed, new Color(1f, 0.95f, 0.6f), false));
+            heroWords.Add(MakeWord(Loc.T("salon.hw" + Random.Range(1, 7)), from, dir * heroWordSpeed, HeroColor, false));
             AudioManager.Sfx("word_throw");
             thoughtHero.Squash(1.15f, 0.9f);
             realHero.Squash(1.05f, 0.95f); // o eu real só levanta um bocadinho a voz
@@ -261,15 +282,27 @@ public class SalonPhase : PhaseBase
         var mouth = bossRoot.position + new Vector3(-1f, 0, 0);
         int pattern = Random.Range(0, angry ? 3 : 2);
         if (pattern == 0) // baixa: salta-lhe por cima
-            bossWords.Add(MakeWord(BossLine(), new Vector3(mouth.x, thoughtRoot.position.y + Floor + 0.45f, 0), Vector2.left * bossWordSpeed, new Color(1f, 0.45f, 0.5f), true));
+            bossWords.Add(MakeWord(BossLine(), new Vector3(mouth.x, thoughtRoot.position.y + Floor + 0.45f, 0), Vector2.left * bossWordSpeed, LowColor, true));
         else if (pattern == 1) // alta: fica no chão
-            bossWords.Add(MakeWord(BossLine(), new Vector3(mouth.x, thoughtRoot.position.y + Floor + 2.45f, 0), Vector2.left * bossWordSpeed, new Color(1f, 0.6f, 0.3f), false));
-        else // chuva de palavras: foge para o lado
-            for (int i = -1; i <= 1; i++)
+            bossWords.Add(MakeWord(BossLine(), new Vector3(mouth.x, thoughtRoot.position.y + Floor + 2.45f, 0), Vector2.left * bossWordSpeed, HighColor, false));
+        else // chuva de palavras curtas em colunas, com uma coluna livre para onde fugir
+        {
+            int safe = Random.Range(0, RainSlots);
+            float step = (ArenaMax - ArenaMin) / (RainSlots - 1);
+            for (int i = 0; i < RainSlots; i++)
             {
-                float wx = Mathf.Clamp(x + i * 1.6f, ArenaMin, ArenaMax);
-                bossWords.Add(MakeWord(BossLine(), new Vector3(thoughtRoot.position.x + wx, thoughtRoot.position.y + 10.5f, 0), Vector2.down * rainSpeed, new Color(1f, 0.4f, 0.8f), false));
+                if (i == safe) continue;
+                float wx = ArenaMin + i * step;
+                bossWords.Add(MakeWord(Loc.T("salon.rain" + Random.Range(1, 4)), new Vector3(thoughtRoot.position.x + wx, thoughtRoot.position.y + 10.5f, 0), Vector2.down * rainSpeed, RainColor, false));
             }
+        }
+    }
+
+    // Caixa que magoa: o centro da palavra, não o texto todo.
+    private static Bounds HitBox(Word w)
+    {
+        var s = w.mr.bounds.size;
+        return new Bounds(w.mr.bounds.center, new Vector3(Mathf.Min(s.x, HitW), Mathf.Min(s.y, HitH), 1f));
     }
 
     private static string BossLine() => Loc.T("salon.bw" + Random.Range(1, 7));
@@ -308,7 +341,7 @@ public class SalonPhase : PhaseBase
             var w = bossWords[i];
             Move(w, dt);
             bool dead = w.life <= 0 || w.t.position.y < thoughtRoot.position.y + Floor - 0.3f;
-            if (!dead && invuln <= 0 && w.mr.bounds.Intersects(heroBox))
+            if (!dead && invuln <= 0 && HitBox(w).Intersects(heroBox))
             {
                 dead = true;
                 HitHero();
@@ -369,13 +402,15 @@ public class SalonPhase : PhaseBase
         list.RemoveAt(i);
     }
 
-    // Palavra no mundo: texto com sombra.
+    // Palavra no mundo: texto maior com contorno escuro à volta (lê-se sobre qualquer fundo).
     private Word MakeWord(string text, Vector3 pos, Vector2 v, Color c, bool low)
     {
         var go = new GameObject("Word");
         go.transform.position = pos;
-        var mr = Label(go.transform, text, c, 40, Vector3.zero);
-        Label(go.transform, text, UIKit.Ink, 39, new Vector3(0.05f, -0.05f, 0));
+        var mr = Label(go.transform, text, c, 40, Vector3.zero, WordSize);
+        const float o = 0.06f;
+        foreach (var d in new[] { new Vector3(o, 0), new Vector3(-o, 0), new Vector3(0, o), new Vector3(0, -o), new Vector3(o, -o) })
+            Label(go.transform, text, UIKit.Ink, 39, d, WordSize);
         return new Word { t = go.transform, mr = mr, v = v, life = 3f, low = low };
     }
 
@@ -428,6 +463,14 @@ public class SalonPhase : PhaseBase
         bossHpText.text = $"{Loc.T("salon.boss")} {Mathf.CeilToInt(bossHp)}";
     }
 
+    // O cliente levanta-se da cadeira e sai pela porta enquanto o herói espera.
+    private IEnumerator CustomerLeaves()
+    {
+        customer.Set(CharacterView.Pose.Walk);
+        yield return WalkTo(customer, 0.5f, 4f);
+        Destroy(customer.gameObject);
+    }
+
     private IEnumerator WalkTo(CharacterView who, float targetX, float speed)
     {
         var p = who.transform.localPosition;
@@ -458,7 +501,7 @@ public class SalonPhase : PhaseBase
             yield return new WaitForSeconds(0.15f);
         }
         Fx.Confetti(thoughtHero.transform.position + Vector3.up * 2f, 30);
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(0.8f);
         Destroy(line.t.gameObject);
     }
 
@@ -468,15 +511,17 @@ public class SalonPhase : PhaseBase
         realHero.Set(CharacterView.Pose.Idle);
         yield return story.Say(Loc.T("salon.paid"));
         AudioManager.Sfx("cash");
-        Fx.Spawn("refund_money", realHero.transform, new Vector3(0.5f, 1.1f, 0), 8, 12, 8);
-        yield return new WaitForSeconds(0.6f);
+        var money = Fx.Spawn("refund_money", realHero.transform, new Vector3(0.5f, 1.1f, 0), 8, 12, 8);
+        yield return new WaitForSeconds(0.4f);
         realHero.Set(CharacterView.Pose.Blush);
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.3f);
         realHero.Set(CharacterView.Pose.Walk);
+        money.transform.localPosition = new Vector3(-0.5f, 1.1f, 0); // leva o dinheiro à frente, a caminho da porta
         StartCoroutine(story.Caption(Loc.T("salon.sad"), 1.6f));
         yield return WalkTo(realHero, 1.0f, 1.4f); // devagar, cabisbaixo, até à porta
         AudioManager.Sfx("click");
         realHero.Renderer.enabled = false; // sai pela porta
+        money.enabled = false; // o dinheiro vai com ele
     }
 
     protected override string[] ReportLines() => new[]

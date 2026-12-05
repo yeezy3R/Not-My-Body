@@ -57,7 +57,7 @@ public class DevAutoPlay : MonoBehaviour
         Click("Button pause.resume"); yield return Wait(1f, "resumed");
         GameFlow.Load(GameFlow.ComingSoon); yield return Wait(3f, "soon");
         Click("Button ui.continue"); yield return Wait(4f, "end_wake");
-        yield return Wait(4f, "end_message");
+        yield return Wait(4f, "end_jump");
         yield return Wait(2f, "end_buttons");
         Click("Button menu.credits"); yield return Wait(1.5f, "credits_end");
         Debug.Log("[Tour] fim");

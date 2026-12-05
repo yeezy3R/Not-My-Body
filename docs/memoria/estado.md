@@ -14,7 +14,7 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - Testado com o bot: Autocarro → Padaria → Em breve correm do início ao fim sem erros.
 - Menus testados com Tools > Not My Body > Menu Tour (bot): opções, PT/EN, créditos, pausa, final.
 - Juice no Autocarro: pausa no choque do rolo, piscar invulnerável, partículas. Rolo menor, começa ao fundo.
-- Fim de cada fase: botões "Jogar de novo" (repete a fase toda) e "Continuar" (o bot escolhe Continuar).
+- Fim de cada fase: relatório e segue sozinho para a próxima (sem "Jogar de novo"; repetir é pela pausa).
 - Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.
 
 ## Em curso
@@ -23,6 +23,7 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - `feat/padaria-boss`: ecrã 30/70 (`SplitScreen.ThoughtShare`), herói anda (A/D) e salta, preso à torneira
   (`hoseLength`); boss novo 48x48 (pão de forma + baguetes + croissant), passeia mais, ataca 1.6 s / 1.05 s,
   rajadas de 2 e 3 migalhas; pão errado normal na mão do padeiro; dicas à frente da linha, no lado do pensamento.
+  2026-12-05: mais difícil (140 vida, 1.25 s / 0.8 s, migalhas 0.95 s) e sem salto ao levar dano; Diogo jogou: está bom.
 - `feat/autocarro-bancos` (sobre `fix/creditos`: créditos "Equipa" com os 3 nomes): no pensamento do
   Autocarro, fila de bancos ocupados ao fundo (`BackRow`, 85%, 75% opaca) cujos passageiros seguem o herói
   com os olhos (frames 10-11 dos `extra_*`) e viram-se quando passa; obstáculos novos banana, mochila, saco

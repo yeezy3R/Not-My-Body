@@ -39,6 +39,14 @@ public static class DevAutoPlayHook
         EditorApplication.isPlaying = true;
     }
 
+    // Testar a fase 3 sem jogar as anteriores (no Stop, o Play volta a começar no Menu).
+    [MenuItem("Tools/Not My Body/Play: Cabeleireiro")]
+    private static void PlaySalon()
+    {
+        StartFrom("Salon");
+        EditorApplication.isPlaying = true;
+    }
+
     [MenuItem("Tools/Not My Body/Menu Tour (bot)")]
     private static void Tour()
     {

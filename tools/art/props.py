@@ -508,6 +508,20 @@ def barber_chair():
     return cv
 
 
+def waiting_chair():
+    """Cadeira de espera do salão 24x24; pivot em baixo (x 12), encosto à esquerda."""
+    cv = Cv(24, 24)
+    back = mpoly(cv.M(), [(3, 3), (8, 3), (9, 15), (4, 15)])
+    seat = mrect(cv.M(), 4, 13, 19, 16)
+    legs = mrect(cv.M(), 5, 17, 6, 23) | mrect(cv.M(), 17, 17, 18, 23)
+    cv.fill(legs, P['gray_d'])
+    body(cv, back, P['orange'])
+    body(cv, seat, P['orange'])
+    cv.fill(mrect(cv.M(), 5, 5, 6, 12) & back, light(P['orange'], .25))
+    cv.outline()
+    return cv
+
+
 def cloud():
     """Nuvem de pó/cabelo cinzenta e fofa, 48x40, para tapar a cabeça."""
     cv = Cv(48, 40)

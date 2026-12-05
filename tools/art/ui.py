@@ -34,20 +34,30 @@ def panel():
     return cv
 
 
-def button(pressed=False):
+def button(pressed=False, hover=False):
+    """Botão com degrau em baixo (lip), brilho em cima e sombra roxa como o logótipo.
+    hover: face amarela (rato por cima ou selecionado). pressed: afundado, sem degrau."""
     cv = Cv(32, 16)
-    base = P['orange'] if not pressed else shade(P['orange'], .3)
+    base = P['yellow'] if hover else P['orange']
+    if pressed:
+        base = shade(P['orange'], .15)
+    lip_c = mix(shade(base, .4), P['purple'], .35)
     if not pressed:
-        m = rrect_mask(cv, 1, 1, 30, 12, 2)
-        lip = rrect_mask(cv, 1, 3, 30, 14, 2)
-        cv.fill(lip, shade(base, .45))
+        m = rrect_mask(cv, 1, 1, 30, 11, 2)
+        lip = rrect_mask(cv, 1, 3, 30, 13, 2)
+        cv.fill(lip, lip_c)
         cv.fill(m, base)
-        cv.fill(m & mrect(cv.M(), 3, 2, 28, 3), light(base, .45))
+        cv.fill(m & mrect(cv.M(), 3, 2, 28, 2), light(base, .6))   # brilho
+        cv.fill(m & mrect(cv.M(), 2, 3, 2, 9), light(base, .3))    # luz na borda esquerda
+        cv.fill(m & mrect(cv.M(), 3, 10, 28, 10), shade(base, .12))  # base da face
     else:
-        m = rrect_mask(cv, 1, 3, 30, 14, 2)
+        m = rrect_mask(cv, 1, 3, 30, 13, 2)
         cv.fill(m, base)
-        cv.fill(m & mrect(cv.M(), 0, 3, 31, 4), shade(base, .35))
+        cv.fill(m & mrect(cv.M(), 2, 4, 29, 4), shade(base, .3))   # sombra interior em cima
     cv.outline()
+    # Sombra roxa por baixo (fora do contorno), como a do logótipo.
+    sh = rrect_mask(cv, 2, 15, 29, 15, 1)
+    cv.fill(sh, P['purple'])
     return cv
 
 
@@ -69,6 +79,26 @@ def shame_icon():
         cv.px(x, y, c)
     return cv
 
+
+def itch_icon():
+    """Botão do itch.io 24x24: a lojinha do logótipo (toldo com bicos + cara de comando), branca em vermelho."""
+    cv = Cv(24, 24)
+    red = (250, 92, 92)
+    badge = rrect_mask(cv, 0, 0, 23, 22, 4)
+    cv.fill(rrect_mask(cv, 0, 1, 23, 23, 4), shade(red, .35))  # degrau em baixo, como os botões
+    cv.fill(badge, red)
+    cv.fill(badge & edge_top(badge), light(red, .35))
+    w = P['white']
+    awning = mpoly(cv.M(), [(6, 3), (17, 3), (20, 7), (3, 7)])
+    for cx in (4.5, 9, 14, 18.5):  # bicos do toldo, com vermelho entre eles
+        awning |= mellipse(cv.M(), cx, 8.2, 1.6, 1.6)
+    shop = mrect(cv.M(), 5, 12, 18, 18)
+    cv.fill(awning | shop, w)
+    for x0 in (8, 14):  # olhos / botões do comando
+        cv.fill(mrect(cv.M(), x0, 14, x0 + 1, 15), red)
+    cv.fill(mrect(cv.M(), 11, 16, 12, 16), red)
+    cv.outline()
+    return cv
 
 GLYPHS = {
     'N': ["11...11", "111..11", "1111.11", "11.1111", "11..111", "11...11", "11...11"],

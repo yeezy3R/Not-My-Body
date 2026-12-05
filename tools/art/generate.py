@@ -66,7 +66,7 @@ def props():
                     ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_wrong', pr.bread_wrong), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
-                    ('barber_chair', pr.barber_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:
+                    ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:
         save(f(), S, name + '.png')
     save(pr.hands('bus'), S, 'hands_bus.png')
     save(pr.hands('bakery'), S, 'hands_bakery.png')
@@ -78,12 +78,14 @@ def uis():
     save(ui.panel(), S, 'panel.png')
     save(ui.button(False), S, 'button.png')
     save(ui.button(True), S, 'button_pressed.png')
+    save(ui.button(hover=True), S, 'button_hover.png')
     save(ui.shame_icon(), S, 'shame_icon.png')
     save(ui.logo(), S, 'logo.png')
     save(ui.soon_salon(), S, 'soon_salon.png')
     save(ui.soon_class(), S, 'soon_class.png')
     save(ui.soon_presentation(), S, 'soon_presentation.png')
     save(ui.report_stamp(), S, 'report_stamp.png')
+    save(ui.itch_icon(), S, 'itch_icon.png')
 
 
 def previews():

@@ -5,7 +5,7 @@ UI) é construído em código no `Start`. Afinações no Inspector desse objeto.
 
 | Pasta ou ficheiro | O que tem |
 | --- | --- |
-| `Assets/Scenes/` | `Menu`, `Intro`, `Bus`, `Bakery`, `ComingSoon`, `Credits` (criadas por Tools > Not My Body > Build Scenes) |
+| `Assets/Scenes/` | `Menu`, `Intro`, `Bus`, `Bakery`, `Salon`, `ComingSoon`, `Credits` (criadas por Tools > Not My Body > Build Scenes) |
 | `Assets/Scripts/Core/` | `Loc` (PT/EN), `GameAssets` (catálogo), `AudioManager`, `Controls`, `CharacterView`, `SplitScreen`, `Fx` |
 | `Assets/Scripts/Phases/` | `PhaseBase` (ciclo comum), `BusPhase`, `BakeryPhase` |
 | `Assets/Scripts/UI/` | `UIKit` (UI em código), `StoryUI`, `ShameMeter`, `PauseMenu`, `OptionsPanel` + `GameFlow`, `MenuScreens` (ScreenBase, Bob), `MainMenu`, `IntroScreen` (chega da escola e adormece → Bus), `ComingSoonScreen`, `CreditsScreen` (um ficheiro por componente de cena) |
@@ -21,5 +21,6 @@ UI) é construído em código no `Start`. Afinações no Inspector desse objeto.
 
 ## Como se faz
 - Arte ou som novo: gerar com o script, depois Tools > Not My Body > Refresh Assets. O código pede por nome.
+- Testar só a fase 3: Tools > Not My Body > Play: Cabeleireiro (`DevAutoPlayHook.cs`).
 - Texto novo: chave em `Loc.cs` com PT e EN.
 - Fase nova: herdar de `PhaseBase`, acrescentar a `GameFlow` e a `BuildScenes`.

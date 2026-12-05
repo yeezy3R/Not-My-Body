@@ -500,7 +500,7 @@ def menu():
 
 # ------------------------------------------------------------ salon (fase 3)
 def salon_real():
-    """Salão real dessaturado. Porta x0-30, banco x40-90, espelho x158-202 (vidro 160-200),
+    """Salão real dessaturado. Porta x0-30, espaço das cadeiras de espera x40-90 (props), espelho x158-202 (vidro 160-200),
     balcão e caixa x236-296. A cadeira NÃO está desenhada (é um prop)."""
     im, d = new(P['cream'])
     vgrad(d, 0, 13, W - 1, FLOOR - 1, light(P['cream'], .15), mix(P['cream'], P['gray_l'], .3), steps=4)
@@ -533,10 +533,6 @@ def salon_real():
     d.line([8, 74, 18, 26], fill=(*P['white'], 255))
     R(d, 4, 88, 26, 146, P['brown_l'], outline=OUT)
     R(d, 22, 110, 24, 116, P['yellow'])
-    # banco de espera (x 40-90)
-    R(d, 40, 108, 90, 120, P['red'], outline=OUT)
-    R(d, 40, 121, 90, 127, P['red_d'], outline=OUT)
-    R(d, 43, 128, 46, FLOOR - 1, P['gray_d']); R(d, 84, 128, 87, FLOOR - 1, P['gray_d'])
     # balcão (x 236-296) e caixa registadora (x 262-288)
     R(d, 236, 118, 296, 122, P['brown_l'], outline=OUT)
     R(d, 238, 123, 294, FLOOR - 1, P['brown'])

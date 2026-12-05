@@ -29,7 +29,7 @@ public class IntroScreen : ScreenBase
     {
         var me = CharacterView.Create("hero_self", world, new Vector3(0.8f, PhaseBase.Floor, 0), 5); // já dentro do quarto
         me.FaceRight(true);
-        StartCoroutine(story.Fade(0f, 0.8f));
+        StartCoroutine(story.Fade(0f, 0.5f));
 
         // Entra pela esquerda, arrastado.
         me.Set(CharacterView.Pose.Walk);
@@ -41,7 +41,7 @@ public class IntroScreen : ScreenBase
         }
         me.Set(CharacterView.Pose.Idle);
         me.Squash(1.2f, 0.8f); // suspiro
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.3f);
         yield return story.Caption(Loc.T("intro.tired"), 1.6f, true);
 
         // Até à cama e cai de cara no colchão.
@@ -56,11 +56,11 @@ public class IntroScreen : ScreenBase
         me.transform.localRotation = Quaternion.Euler(0, 0, -90); // deitado, cabeça na almofada
         me.Squash(1.2f, 0.8f);
         AudioManager.Sfx("land");
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.3f);
         yield return story.Caption(Loc.T("intro.nap"), 1.4f, true);
 
         AudioManager.Music(null);
-        StartCoroutine(story.Fade(1f, 1.4f));
+        StartCoroutine(story.Fade(1f, 0.9f));
         yield return story.Zzz(1.6f);
         yield return story.Caption(Loc.T("intro.next"), 1.4f);
         PhaseBase.SkipIntro = false;

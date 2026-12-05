@@ -36,7 +36,7 @@ public class ArtImporter : AssetPostprocessor
         ti.spriteBorder = name switch
         {
             "panel" => new Vector4(8, 8, 8, 8),
-            "button" or "button_pressed" => new Vector4(6, 6, 6, 6),
+            "button" or "button_pressed" or "button_hover" => new Vector4(6, 6, 6, 6),
             "bubble" => new Vector4(16, 16, 16, 16),
             _ => Vector4.zero,
         };

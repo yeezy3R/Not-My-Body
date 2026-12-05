@@ -121,15 +121,31 @@ public static class UIKit
         img.raycastTarget = true;
         img.rectTransform.sizeDelta = size;
         var b = img.gameObject.AddComponent<Button>();
-        var colors = b.colors;
-        colors.highlightedColor = new Color(1f, 0.85f, 0.7f);
-        colors.selectedColor = new Color(1f, 0.85f, 0.7f);
-        colors.pressedColor = new Color(0.8f, 0.7f, 0.6f);
-        b.colors = colors;
+        if (sprite != null && GameAssets.Has("button_hover") && GameAssets.Has("button_pressed"))
+        {
+            // Troca de imagem: amarelo com o rato por cima / selecionado, afundado ao carregar.
+            b.transition = Selectable.Transition.SpriteSwap;
+            var hover = GameAssets.Sprite("button_hover");
+            b.spriteState = new SpriteState
+            {
+                highlightedSprite = hover,
+                selectedSprite = hover,
+                pressedSprite = GameAssets.Sprite("button_pressed"),
+            };
+        }
+        else
+        {
+            var colors = b.colors;
+            colors.highlightedColor = new Color(1f, 0.85f, 0.7f);
+            colors.selectedColor = new Color(1f, 0.85f, 0.7f);
+            colors.pressedColor = new Color(0.8f, 0.7f, 0.6f);
+            b.colors = colors;
+        }
         b.onClick.AddListener(() => { AudioManager.Sfx("click"); onClick?.Invoke(); });
         var label = LocText(img.transform, locKey, 18, Ink);
         label.rectTransform.Stretch();
         img.gameObject.AddComponent<ButtonHoverSound>();
+        img.gameObject.AddComponent<ButtonJuice>().Init(label.rectTransform);
         return b;
     }
 
@@ -195,8 +211,86 @@ public class LocLabel : MonoBehaviour
     }
 }
 
-public class ButtonHoverSound : MonoBehaviour, IPointerEnterHandler, ISelectHandler
+// O som toca ao selecionar; passar o rato por cima também seleciona (ver ButtonJuice).
+public class ButtonHoverSound : MonoBehaviour, ISelectHandler
 {
-    public void OnPointerEnter(PointerEventData e) => AudioManager.Sfx("hover", 0.5f);
     public void OnSelect(BaseEventData e) => AudioManager.Sfx("hover", 0.5f);
+}
+
+// Vida nos botões: o rato por cima seleciona o botão (rato e teclado partilham o mesmo destaque),
+// o selecionado cresce um pouco e ganha setas ► ◄ a mexer; ao carregar, o texto afunda com a imagem.
+// Usa tempo real para funcionar no menu de pausa (timeScale 0).
+public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerDownHandler, IPointerUpHandler,
+    ISelectHandler, IDeselectHandler
+{
+    private const float FaceLift = 4f; // a face do botão normal fica 2 px da arte (4 de UI) acima do centro
+
+    private RectTransform rt, label;
+    private Text left, right;
+    private Selectable sel;
+    private bool selected, down;
+    private float scale = 1f;
+
+    public void Init(RectTransform labelRect)
+    {
+        rt = (RectTransform)transform;
+        label = labelRect;
+        sel = GetComponent<Selectable>();
+        left = Arrow("►");
+        right = Arrow("◄");
+        Show(false);
+        Place();
+    }
+
+    private Text Arrow(string s)
+    {
+        var t = UIKit.Text(transform, s, 14, UIKit.Cream).Outlined(UIKit.Ink);
+        t.rectTransform.sizeDelta = new Vector2(20, 20);
+        return t;
+    }
+
+    public void OnPointerEnter(PointerEventData e)
+    {
+        if (sel != null && sel.IsInteractable()) UIKit.Select(sel);
+    }
+
+    public void OnPointerDown(PointerEventData e) { down = true; Place(); }
+    public void OnPointerUp(PointerEventData e) { down = false; Place(); }
+    public void OnSelect(BaseEventData e) { selected = true; Show(true); }
+    public void OnDeselect(BaseEventData e) { selected = false; down = false; Show(false); Place(); }
+
+    private void OnDisable()
+    {
+        selected = down = false;
+        scale = 1f;
+        if (rt) rt.localScale = Vector3.one;
+        if (left) Show(false);
+        if (label) Place();
+    }
+
+    private void Show(bool on)
+    {
+        left.enabled = on;
+        right.enabled = on;
+    }
+
+    private void Place()
+    {
+        label.offsetMin = new Vector2(0, down ? 0f : FaceLift);
+        label.offsetMax = new Vector2(0, down ? 0f : FaceLift);
+    }
+
+    private void Update()
+    {
+        float target = selected && !down ? 1.06f : 1f;
+        scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
+        rt.localScale = Vector3.one * scale;
+        if (selected)
+        {
+            float w = rt.rect.width * 0.5f + 12f + Mathf.Sin(Time.unscaledTime * 8f) * 2.5f;
+            float y = down ? 0f : FaceLift;
+            left.rectTransform.anchoredPosition = new Vector2(-w, y);
+            right.rectTransform.anchoredPosition = new Vector2(w, y);
+        }
+    }
 }

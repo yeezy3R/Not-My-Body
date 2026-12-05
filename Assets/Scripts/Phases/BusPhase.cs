@@ -63,7 +63,7 @@ public class BusPhase : PhaseBase
     protected override string MinigameMusic => "music_bus";
     protected override Color ThoughtClear => new(1f, 0.55f, 0.75f);
 
-    private class Obstacle { public float d, halfW; public SpriteRenderer sr; public bool done, tripped; }
+    private class Obstacle { public float d, halfW; public SpriteRenderer sr; public bool done, tripped, everTripped; }
 
     private readonly List<Obstacle> obs = new();
     private CharacterView realHero, thoughtHero;
@@ -179,7 +179,7 @@ public class BusPhase : PhaseBase
         // Os passageiros olham. Que vergonha.
         foreach (var p in realPassengers) p.FaceRight(false);
         realHero.Set(CharacterView.Pose.Blush);
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.4f);
     }
 
     // Os degraus da entrada (na imagem): x 0-19 px a y 162, x 20-49 a y 157, depois o chão a y 152.
@@ -246,19 +246,21 @@ public class BusPhase : PhaseBase
         d = Mathf.Max(0.5f, d + vd * dt);
 
         // Obstáculos: no chão por cima de um = tropeção; passar por cima no ar = salto limpo.
+        // Continuam a fazer tropeçar depois de passados: voltar atrás e pisá-los outra vez também conta.
         foreach (var o in obs)
         {
-            if (o.done) continue;
             bool over = Mathf.Abs(d - o.d) < o.halfW + 0.35f;
             if (over && grounded && !o.tripped && stun <= 0)
             {
                 o.tripped = true;
-                Trip();
+                o.everTripped = true;
+                Trip(o);
             }
-            if (d > o.d + o.halfW + 0.3f)
+            else if (!over) o.tripped = false; // saiu de cima: da próxima vez que o pisar, tropeça de novo
+            if (!o.done && d > o.d + o.halfW + 0.3f)
             {
-                o.done = true;
-                if (!o.tripped)
+                o.done = true; // o alívio do salto limpo só conta uma vez
+                if (!o.everTripped)
                 {
                     shame.Add(-cleanJumpRelief);
                     Fx.Burst("star", o.sr.transform.position + Vector3.up, 5, new Color(1f, 0.95f, 0.4f), 5f, 4f, 0.5f);
@@ -286,7 +288,7 @@ public class BusPhase : PhaseBase
         }
     }
 
-    private void Trip()
+    private void Trip(Obstacle o)
     {
         stun = 0.45f;
         vd = 0;
@@ -297,13 +299,11 @@ public class BusPhase : PhaseBase
         shame.Add(tripShame);
         realTrip = 0.5f;
         // Passa por cima do obstáculo aos tropeções: perde tempo, não fica preso.
-        StartCoroutine(StumbleOver());
+        StartCoroutine(StumbleOver(o));
     }
 
-    private IEnumerator StumbleOver()
+    private IEnumerator StumbleOver(Obstacle o)
     {
-        var o = obs.Find(x => x.tripped && !x.done);
-        if (o == null) yield break;
         float target = o.d + o.halfW + 0.6f;
         while (stun > 0 && d < target)
         {
@@ -436,7 +436,7 @@ public class BusPhase : PhaseBase
     {
         realHero.transform.localPosition = new Vector3(RealSeat + 0.1f, Floor, 0);
         realHero.Set(CharacterView.Pose.Sit);
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(0.5f);
     }
 
     protected override string[] ReportLines() => new[]

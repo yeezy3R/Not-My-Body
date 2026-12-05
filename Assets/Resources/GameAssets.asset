@@ -499,6 +499,9 @@ MonoBehaviour:
   - name: sweat
     frames:
     - {fileID: 21300000, guid: c53feb5b6eb2ff9449ec73482b55c4d2, type: 3}
+  - name: waiting_chair
+    frames:
+    - {fileID: 21300000, guid: ac798eab43288d245b14fba10c44ca03, type: 3}
   - name: water_drop
     frames:
     - {fileID: 21300000, guid: 8a1d4d72abee67a43a0006ffa0aae5d1, type: 3}
@@ -508,9 +511,15 @@ MonoBehaviour:
   - name: button
     frames:
     - {fileID: 21300000, guid: af7a7c4d8dfedaf43819a129851deba9, type: 3}
+  - name: button_hover
+    frames:
+    - {fileID: 21300000, guid: c673eb562da59744b8d5718e204bb672, type: 3}
   - name: button_pressed
     frames:
     - {fileID: 21300000, guid: fec3ef96318010541b38fac2f665a2e8, type: 3}
+  - name: itch_icon
+    frames:
+    - {fileID: 21300000, guid: 285408af3f5235e4b899763d11013101, type: 3}
   - name: logo
     frames:
     - {fileID: 21300000, guid: aab6b459a23457d409c7b5ca3f4b3dbf, type: 3}

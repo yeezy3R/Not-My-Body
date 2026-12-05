@@ -147,6 +147,12 @@ public class StoryUI : MonoBehaviour
         Fit((RectTransform)captionBox.transform, caption, text, 440f, BoxPad);
         StartCoroutine(Pop((RectTransform)captionBox.transform, 0.2f));
         yield return Type(caption, text);
+        if (waitConfirm)
+        {
+            // Linha pequena por baixo: o jogador sabe que tem de carregar.
+            caption.text = text + "\n<size=12><color=#7a6a55>" + Loc.T("ui.pressContinue") + "</color></size>";
+            Fit((RectTransform)captionBox.transform, caption, caption.text, 440f, BoxPad);
+        }
         yield return Hold(hold, waitConfirm);
         caption.text = "";
         captionBox.SetActive(false);
@@ -154,7 +160,7 @@ public class StoryUI : MonoBehaviour
 
     public void SetCaption(string text) { caption.text = text; Fit((RectTransform)captionBox.transform, caption, text, 440f, BoxPad); captionBox.SetActive(text != ""); }
 
-    public IEnumerator Say(string text, float hold = 1.8f)
+    public IEnumerator Say(string text, float hold = 1.4f)
     {
         speech.gameObject.SetActive(true);
         Fit(speech, speechText, text, 440f, BoxPad);
@@ -190,9 +196,9 @@ public class StoryUI : MonoBehaviour
         hands.sprite = GameAssets.Has(sprite) ? GameAssets.Sprite(sprite, 128, 64, false) : null;
         hands.gameObject.SetActive(true);
         var rt = hands.rectTransform;
-        for (float t = 0; t < 0.7f; t += Time.deltaTime)
+        for (float t = 0; t < 0.5f; t += Time.deltaTime)
         {
-            float k = 1f - Mathf.Pow(1f - t / 0.7f, 3);
+            float k = 1f - Mathf.Pow(1f - t / 0.5f, 3);
             rt.anchoredPosition = new Vector2(Mathf.Sin(t * 9f) * 6f, Mathf.Lerp(-260, 110, k));
             yield return null;
         }
@@ -200,9 +206,9 @@ public class StoryUI : MonoBehaviour
         var shaker = StartCoroutine(Wiggle(rt));
         yield return Caption(Loc.T("cycle.hands"), 1.4f, true);
         StopCoroutine(shaker);
-        for (float t = 0; t < 0.4f; t += Time.deltaTime)
+        for (float t = 0; t < 0.3f; t += Time.deltaTime)
         {
-            rt.anchoredPosition = new Vector2(0, Mathf.Lerp(110, -280, t / 0.4f));
+            rt.anchoredPosition = new Vector2(0, Mathf.Lerp(110, -280, t / 0.3f));
             yield return null;
         }
         hands.gameObject.SetActive(false);
@@ -219,7 +225,7 @@ public class StoryUI : MonoBehaviour
         {
             var t = UIKit.Text(reportLines, "", 17, UIKit.Ink, TextAnchor.MiddleLeft);
             yield return Type(t, "• " + line);
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(0.12f);
         }
         stamp.gameObject.SetActive(true);
         AudioManager.Sfx("stamp");
@@ -260,7 +266,7 @@ public class StoryUI : MonoBehaviour
     private IEnumerator Type(Text target, string text)
     {
         target.text = "";
-        float perChar = 0.025f;
+        float perChar = 0.02f;
         int shown = 0;
         float t = 0;
         yield return null;
@@ -283,15 +289,13 @@ public class StoryUI : MonoBehaviour
     private IEnumerator Hold(float seconds, bool waitConfirm)
     {
         yield return null;
-        if (!waitConfirm)
+        // Um clique avança sempre; sem clique, as legendas com tempo seguem sozinhas
+        // e as que pedem confirmação esperam um pouco mais (dá para ler com calma).
+        float limit = waitConfirm ? seconds + 2.5f : seconds;
+        float minShow = waitConfirm ? 0.25f : 0.6f; // quem carrega no salto sem querer ainda vê a legenda
+        for (float t = 0; t < limit; t += Time.deltaTime)
         {
-            yield return new WaitForSeconds(seconds);
-            yield break;
-        }
-        // Avança com um clique, ou sozinho depois de um tempo generoso.
-        for (float t = 0; t < seconds + 4f; t += Time.deltaTime)
-        {
-            if (t > 0.25f && Controls.ConfirmPressed()) yield break;
+            if (t > minShow && Controls.ConfirmPressed()) yield break;
             yield return null;
         }
     }

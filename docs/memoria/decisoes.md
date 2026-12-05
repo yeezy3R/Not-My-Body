@@ -13,3 +13,6 @@
 - 2026-12-04: Python 3.12 instalado no PC do Diogo (winget, + Pillow, numpy) - porquê: gerar arte e som aqui.
 - 2026-12-04: Tema no Cabeleireiro só no fundo (salão do pensamento de pernas para o ar) e nos textos, ecrã sem inverter - porquê: o Diogo quer o tema mas a luta lado a lado.
 - 2026-12-04: Rolo do Autocarro mais pequeno (rollerScale 0,7, choque encolhe junto) e começa ao fundo, a vir de frente - porquê: pedido do Diogo.
+- 2026-12-05: Padaria mais difícil (monstro 140 de vida, cospe mais vezes, migalhas mais rápidas, mais vergonha por migalha) e o monstro já não salta de sítio ao levar dano (fase acumulada) - porquê: pedido do Diogo.
+- 2026-12-05: Final sem texto de cima (só "Obrigado por jogares!"): acorda na cama, salta para o chão, vai ao meio e pula de felicidade; botões em coluna como no menu, por cima do salto - porquê: pedido do Diogo.
+- 2026-12-05: Cabeleireiro: pensamento ocupa 65% do ecrã (arena 13 de largura, boss em x 10,6); palavras maiores com contorno e cor por tipo (vermelho salta, laranja fica no chão, rosa foge); só o centro da palavra magoa (1,6 x 0,6); chuva de palavras curtas em 3 de 4 colunas, uma sempre livre - porquê: pedido do Diogo; com palavras longas não dava para saltar nem fugir.

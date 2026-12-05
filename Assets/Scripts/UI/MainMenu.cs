@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Menu principal: jogar, opções, créditos, sair.
+// Menu principal: jogar, opções, créditos; ícone do itch.io no canto.
 public class MainMenu : ScreenBase
 {
+    private const string ItchUrl = "https://ribeiro-md.itch.io/not-my-body";
+
     private GameObject main, options;
 
     private void Start()
@@ -35,10 +37,23 @@ public class MainMenu : ScreenBase
             ("menu.options", OpenOptions),
             ("menu.credits", () => GameFlow.Load(GameFlow.Credits)),
         };
-#if !UNITY_WEBGL
-        items.Add(("menu.quit", Application.Quit));
-#endif
-        Column(main.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -10), 40, items.ToArray());
+        Column(main.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -22), 36, items.ToArray()); // abaixo da frase do título
+        ItchButton();
+    }
+
+    // Botão pequeno no canto inferior direito com o logótipo do itch.io; abre a página do jogo.
+    private void ItchButton()
+    {
+        var img = UIKit.Image(main.transform, "Itch", GameAssets.Has("itch_icon") ? GameAssets.Sprite("itch_icon", 24, 24, false) : null, Color.white);
+        img.rectTransform.Place(new Vector2(1f, 0f), new Vector2(-34, 34), new Vector2(48, 48));
+        img.raycastTarget = true;
+        var b = img.gameObject.AddComponent<Button>();
+        var c = b.colors;
+        c.highlightedColor = c.selectedColor = new Color(1f, 0.9f, 0.75f);
+        c.pressedColor = new Color(0.8f, 0.7f, 0.65f);
+        b.colors = c;
+        b.onClick.AddListener(() => { AudioManager.Sfx("click"); Application.OpenURL(ItchUrl); });
+        img.gameObject.AddComponent<ButtonHoverSound>();
     }
 
     private void OpenOptions()

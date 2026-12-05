@@ -168,13 +168,13 @@ MonoBehaviour:
   dropSpeed: 15
   dropGravity: 7
   spreadDegrees: 5
-  monsterHp: 100
+  monsterHp: 140
   damagePerDrop: 0.6
-  attackEvery: 1.6
-  attackEveryAngry: 1.05
-  crumbFlightTime: 1.15
-  crumbShame: 0.1
-  reliefPer10: 0.03
+  attackEvery: 1.25
+  attackEveryAngry: 0.8
+  crumbFlightTime: 0.95
+  crumbShame: 0.14
+  reliefPer10: 0.02
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

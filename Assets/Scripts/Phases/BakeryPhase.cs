@@ -24,22 +24,22 @@ public class BakeryPhase : PhaseBase
     [SerializeField] private float minHeroX = 3.8f;
 
     [Header("Monstro")]
-    [SerializeField] private float monsterHp = 100f;
+    [SerializeField] private float monsterHp = 140f;
     [SerializeField] private float damagePerDrop = 0.6f;
-    [SerializeField] private float attackEvery = 1.6f;
-    [SerializeField] private float attackEveryAngry = 1.05f;
-    [SerializeField] private float crumbFlightTime = 1.15f;
+    [SerializeField] private float attackEvery = 1.25f;
+    [SerializeField] private float attackEveryAngry = 0.8f;
+    [SerializeField] private float crumbFlightTime = 0.95f;
     [Tooltip("Raio em que as gotas acertam no monstro.")]
     [SerializeField] private float monsterHitRadius = 1.15f;
     [Tooltip("Quanto o monstro passeia pela arena (x, y).")]
-    [SerializeField] private Vector2 monsterRoam = new(2.2f, 1.4f);
+    [SerializeField] private Vector2 monsterRoam = new(2.6f, 1.7f);
     [Tooltip("Abaixo desta vida cospe 2 migalhas; abaixo de metade disto, 3.")]
-    [SerializeField] private float angryAt = 0.5f;
+    [SerializeField] private float angryAt = 0.6f;
 
     [Header("Vergonha")]
-    [SerializeField] private float crumbShame = 0.1f;
+    [SerializeField] private float crumbShame = 0.14f;
     [Tooltip("Por cada 10 de vida tirada ao monstro, a vergonha desce isto.")]
-    [SerializeField] private float reliefPer10 = 0.03f;
+    [SerializeField] private float reliefPer10 = 0.02f;
 
     protected override string NextScene => GameFlow.Salon;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.LeftRight;
@@ -64,6 +64,7 @@ public class BakeryPhase : PhaseBase
 
     private bool tapOn;
     private float hp, dealt, dropTimer, attackTimer, attackAnim, hurtAnim, heroHit, splatCooldown;
+    private float roamPhase; // acumulada: a velocidade muda com a vida sem o monstro saltar de sítio
     private float heroX = 7.4f, heroVx, heroY, heroVy, realHop, realVy;
     private bool heroGrounded = true;
     private Vector3 monsterHome;
@@ -134,7 +135,7 @@ public class BakeryPhase : PhaseBase
         yield return story.Say(Loc.T("bakery.wrong"));
         realHero.Set(CharacterView.Pose.Blush);
         foreach (var q in queue) q.Set(CharacterView.Pose.Walk); // batem o pé, impacientes
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.3f);
     }
 
     protected override void StartMinigame()
@@ -320,7 +321,8 @@ public class BakeryPhase : PhaseBase
         float life = hp / monsterHp;
         // Passeia pela arena num oito largo, cada vez mais devagar à medida que murcha.
         float speed = Mathf.Lerp(0.5f, 1.3f, life);
-        float t = Time.time * speed;
+        roamPhase += dt * speed;
+        float t = roamPhase;
         monster.transform.position = monsterHome + new Vector3(Mathf.Sin(t * 0.6f) * monsterRoam.x, Mathf.Sin(t * 1.2f) * monsterRoam.y, 0)
             + (hurtAnim > 0 ? (Vector3)(Random.insideUnitCircle * 0.08f) : Vector3.zero);
 
@@ -448,7 +450,7 @@ public class BakeryPhase : PhaseBase
         }
         AudioManager.Sfx("land");
         split.Thought.Shake(0.2f, 0.15f);
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(0.8f);
     }
 
     protected override IEnumerator Ending()
@@ -465,7 +467,7 @@ public class BakeryPhase : PhaseBase
         Fx.Burst("star", bonus.transform.position + Vector3.up * 0.4f, 6, new Color(1f, 0.95f, 0.4f), 3f, 2f, 0.6f);
         realHero.Set(CharacterView.Pose.Idle);
         foreach (var q in queue) q.Set(CharacterView.Pose.Idle);
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(0.6f);
         _ = good;
     }
 
