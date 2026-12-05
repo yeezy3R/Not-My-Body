@@ -10,7 +10,7 @@ public class SalonPhase : PhaseBase
 {
     [Header("Vida")]
     [SerializeField] private float heroMaxHp = 100f;
-    [SerializeField] private float bossMaxHp = 100f;
+    [SerializeField] private float bossMaxHp = 250f; // 25 palavras certeiras (com 100 bastavam 10)
     [Tooltip("Dano de cada palavra do herói no cabeleireiro.")]
     [SerializeField] private float heroDamage = 10f;
     [Tooltip("Dano de cada palavra do cabeleireiro no herói (menos, para o jogo ser justo).")]

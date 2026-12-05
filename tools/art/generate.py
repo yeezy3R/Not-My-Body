@@ -58,6 +58,8 @@ def props():
     S = 'Props'
     save(strip([pr.roller_frame(0), pr.roller_frame(1)]), S, 'roller.png')
     save(strip([pr.bread_frame(i) for i in range(7)]), S, 'bread_monster.png')
+    save(strip([pr.croissant_frame(i) for i in range(7)]), S, 'croissant_monster.png')
+    save(strip([pr.baguette_frame(i) for i in range(7)]), S, 'baguette_monster.png')
     save(strip([pr.faucet(0), pr.faucet(1)]), S, 'faucet.png')
     for name, f in [('obstacle_suitcase', pr.suitcase), ('obstacle_bag', pr.bag), ('obstacle_dog', pr.dog),
                     ('obstacle_umbrella', pr.umbrella), ('obstacle_puddle', pr.puddle), ('bus_seat', pr.bus_seat),
@@ -86,6 +88,8 @@ def uis():
     save(ui.soon_presentation(), S, 'soon_presentation.png')
     save(ui.report_stamp(), S, 'report_stamp.png')
     save(ui.itch_icon(), S, 'itch_icon.png')
+    save(ui.github_icon(), S, 'github_icon.png')
+    save(ui.book_icon(), S, 'book_icon.png')
 
 
 def previews():

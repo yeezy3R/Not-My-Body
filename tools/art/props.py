@@ -241,6 +241,134 @@ def bread_frame(f):
     return cv
 
 
+# ------------------------------------------------------------ croissant e baguete 48x48 x7
+# Os outros dois monstros da Padaria. Mesmos frames que o pão: 0-1 parado, 2 ataque, 3 molhado,
+# 4-5 a murchar, 6 papa.
+def _monster_look(f):
+    sag = [0, 0, 0, .1, .4, .7, 1][f]
+    wet = f >= 3
+
+    def wc(c):
+        return mix(c, P['gray'], .2 + .35 * sag) if wet else c
+    return sag, wet, wc
+
+
+def _monster_face(cv, cx, ey, f, sag, skin):
+    """olhos zangados (ou fechados, ou tristes) e boca; a mesma cara do pão."""
+    for s in (-1, 1):
+        ex = int(cx + .5 + s * 4) - (1 if s < 0 else 0)
+        if f == 3:
+            cv.fill(mline(cv.M(), [(ex, ey - 1), (ex + s * -2, ey), (ex, ey + 1)]), OUT)
+            continue
+        cv.fill(mrect(cv.M(), ex - 1, ey - 1, ex + 1, ey + 1), P['white'])
+        cv.fill(mrect(cv.M(), ex - (1 if s > 0 else 0), ey, ex + (0 if s > 0 else 1), ey + 1), OUT)
+        if sag >= .4:
+            cv.fill(mrect(cv.M(), ex - 1, ey - 1, ex + 1, ey - 1), shade(skin, .4))
+            cv.fill(mline(cv.M(), [(ex - 2 * s, ey - 3), (ex + 2 * s, ey - 2)]), OUT)
+        else:
+            cv.fill(mline(cv.M(), [(ex + 2 * s, ey - 4), (ex - 2 * s, ey - 2)]), OUT)
+    my = ey + 4
+    c = int(cx)
+    if f == 2:
+        mouth = mrect(cv.M(), c - 3, my - 1, c + 4, my + 3)
+    elif f == 3:
+        mouth = mrect(cv.M(), c - 1, my, c + 2, my + 1)
+    elif sag >= .4:
+        mouth = mline(cv.M(), [(cx - 3, my + 2), (cx - 1, my), (cx + 2, my), (cx + 4, my + 2)])
+    else:
+        mouth = mrect(cv.M(), c - 2, my, c + 3, my + 1)
+    cv.fill(mouth, OUT)
+    if f in (0, 1, 2):
+        inn = mouth & ~dil(~mouth)
+        cv.fill(inn, P['red_d'])
+        tt = edge_top(mouth) & mouth
+        tt[:, 1::2] = False
+        cv.fill(tt, P['white'])
+
+
+def _monster_drops(cv, f, x0, x1, y0, y1):
+    rnd = random.Random(f + 11)
+    for _ in range(3 + f):
+        x = rnd.randint(x0, x1); y = rnd.randint(y0, y1)
+        if cv.a[y, x, 3] and tuple(cv.a[y, x, :3]) != OUT:
+            cv.px(x, y, P['cyan']); cv.px(x, y + 1, light(P['cyan'], .4))
+
+
+def _puddle(cv, cx, ground, crust):
+    pud = mellipse(cv.M(), cx, ground - 3, 20, 4) | mellipse(cv.M(), cx, ground - 6, 12, 5)
+    body(cv, pud, crust, hl=.15)
+    return pud
+
+
+def croissant_frame(f):
+    """croissant gigante em meia-lua; as pontas sobem no ataque."""
+    S = BREAD_SIZE
+    cv = Cv(S, S)
+    sag, wet, wc = _monster_look(f)
+    gold = wc(mix(P['orange'], P['yellow'], .25))
+    dark = wc(mix(P['orange'], P['brown'], .35))
+    ground = S - 2
+    cx = 23.5
+    if f == 6:
+        _puddle(cv, cx, ground, dark)
+        _croissant(cv, cx, ground - 7, gold, tilt=2)
+        cv.outline(OUT)
+        cv.fill(mline(cv.M(), [(cx - 2, ground - 3), (cx, ground - 4), (cx + 2, ground - 3)]), OUT)
+        return cv
+    cy = ground - 13 + int(round(sag * 6)) + (1 if f == 1 else 0)
+    lift = -5 if f == 2 else int(round(sag * 5))   # pontas: para cima no ataque, caídas a murchar
+    segs = []
+    for i in range(-2, 3):
+        t = i / 2
+        y = cy - (1 - t * t) * 4 + abs(t) ** 1.5 * (7 + lift)
+        segs.append((i, cx + t * 16, y, 8 - abs(i) * 1.4, (7.5 - abs(i) * 1.2) * (1 - sag * .2)))
+    for k in (0, 4, 1, 3, 2):   # pontas primeiro, meio por cima
+        i, x, y, rx, ry = segs[k]
+        m = mellipse(cv.M(), x, y, rx, ry)
+        col = gold if i % 2 == 0 else dark
+        cv.outline_mask(m, shade(col, .5))
+        cv.fill(m, col)
+        cv.fill(m & edge_bottom(m), shade(col, .3))
+        cv.fill(m & mellipse(cv.M(), x - rx * .2, y - ry * .55, rx * .45, ry * .22), light(col, .5))
+    cv.outline(OUT)
+    _monster_face(cv, cx, int(segs[2][2]) - 1, f, sag, gold)
+    if wet:
+        _monster_drops(cv, f, 8, 39, cy - 8, cy + 5)
+    return cv
+
+
+def baguette_frame(f):
+    """baguete comprida de pé; inclina-se para a frente no ataque e dobra-se ao murchar."""
+    S = BREAD_SIZE
+    cv = Cv(S, S)
+    sag, wet, wc = _monster_look(f)
+    crust = wc(mix(P['brown_l'], P['orange'], .5))
+    ground = S - 2
+    cx = 23.5
+    if f == 6:
+        _puddle(cv, cx, ground, crust)
+        _baguette(cv, (8, ground - 6), (40, ground - 8), crust, w=5)
+        cv.outline(OUT)
+        cv.fill(mline(cv.M(), [(cx - 2, ground - 3), (cx, ground - 4), (cx + 2, ground - 3)]), OUT)
+        return cv
+    top_y = 4 + int(round(sag * 12)) + (1 if f == 1 else 0)
+    lean = -7 if f == 2 else int(round(sag * 8))     # ataque: inclina para o herói (à esquerda)
+    a = (cx + 1, ground - 3)
+    b = (cx + lean, top_y + 4)
+    m = mline(cv.M(), [a, b], 9)
+    body(cv, m, crust, hl=.3)
+    for k in (.2, .4, .6, .8):   # golpes na crosta
+        x = a[0] + (b[0] - a[0]) * k; y = a[1] + (b[1] - a[1]) * k
+        cv.fill(mline(cv.M(), [(x - 3, y + 1), (x + 3, y - 2)]) & m, light(crust, .45))
+    cv.outline(OUT)
+    fx = a[0] + (b[0] - a[0]) * .72
+    fy = a[1] + (b[1] - a[1]) * .72
+    _monster_face(cv, fx, int(fy), f, sag, crust)
+    if wet:
+        _monster_drops(cv, f, int(cx) - 5, int(cx) + 5, top_y + 4, ground - 4)
+    return cv
+
+
 def bread_wrong():
     """o pão errado, no mundo real: um pão de forma pequeno e normal."""
     cv = Cv(14, 10)

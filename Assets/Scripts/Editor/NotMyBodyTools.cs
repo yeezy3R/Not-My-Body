@@ -49,12 +49,14 @@ public static class NotMyBodyTools
     {
         ["roller"] = new Vector2Int(64, 48),
         ["bread_monster"] = new Vector2Int(48, 48),
+        ["croissant_monster"] = new Vector2Int(48, 48),
+        ["baguette_monster"] = new Vector2Int(48, 48),
         ["faucet"] = new Vector2Int(32, 32),
     };
 
     private static readonly HashSet<string> CenterPivot = new()
     {
-        "bread_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
+        "bread_monster", "croissant_monster", "baguette_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
         "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "seat_arrow",
     };
 
@@ -93,6 +95,9 @@ public static class NotMyBodyTools
             bool missing = Directory.GetFiles("Assets/Art", "*.png", SearchOption.AllDirectories)
                 .Concat(Directory.GetFiles("Assets/Audio", "*.wav", SearchOption.AllDirectories))
                 .Any(f => !known.Contains(Path.GetFileNameWithoutExtension(f)));
+            // Fonte nova em Assets/Art (ex.: Fonts/PixelifySans-Regular.ttf) que o catálogo ainda não usa.
+            if (cat != null && cat.font == null && Directory.GetFiles("Assets/Art", "*.ttf", SearchOption.AllDirectories).Length > 0)
+                missing = true;
             if (missing) RefreshAssets();
         };
     }

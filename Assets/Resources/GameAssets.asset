@@ -508,6 +508,9 @@ MonoBehaviour:
   - name: zzz
     frames:
     - {fileID: 21300000, guid: 5290cd040e7b91b43af9087aab8c4125, type: 3}
+  - name: book_icon
+    frames:
+    - {fileID: 21300000, guid: e80ba7eee112ac84ab9a481a6ad2ee82, type: 3}
   - name: button
     frames:
     - {fileID: 21300000, guid: af7a7c4d8dfedaf43819a129851deba9, type: 3}
@@ -517,6 +520,9 @@ MonoBehaviour:
   - name: button_pressed
     frames:
     - {fileID: 21300000, guid: fec3ef96318010541b38fac2f665a2e8, type: 3}
+  - name: github_icon
+    frames:
+    - {fileID: 21300000, guid: b77ba0568db040e4cb99ebcdb4b29571, type: 3}
   - name: itch_icon
     frames:
     - {fileID: 21300000, guid: 285408af3f5235e4b899763d11013101, type: 3}
@@ -622,4 +628,4 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 3b293ade2ebdfdf47bde9fc356c122a2, type: 3}
   - name: zzz
     clip: {fileID: 8300000, guid: 947037841cf2f094a8fc2accb0ea35e4, type: 3}
-  font: {fileID: 0}
+  font: {fileID: 12800000, guid: fa394706ba9878c4bb01ce95d6bda217, type: 3}

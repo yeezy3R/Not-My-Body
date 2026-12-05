@@ -168,7 +168,7 @@ MonoBehaviour:
   dropSpeed: 15
   dropGravity: 7
   spreadDegrees: 5
-  monsterHp: 140
+  monsterHp: 80
   damagePerDrop: 0.6
   attackEvery: 1.25
   attackEveryAngry: 0.8

@@ -441,6 +441,16 @@ public class BusPhase : PhaseBase
 
     protected override string[] ReportLines() => new[]
     {
-        Loc.T("bus.r1", ShamePercent), Loc.T("bus.r2"), Loc.T("bus.r3"), Loc.T("bus.r4"),
+        Loc.T("bus.r1", ShamePercent), NoticedLine(), Loc.T("bus.r3"), Loc.T("bus.r4"),
     };
+
+    // Quantos passageiros repararam: cresce com a vergonha do fim da fase.
+    private string NoticedLine()
+    {
+        int total = Mathf.Max(realPassengers.Count, 3);
+        if (ShamePercent < 10) return Loc.T("bus.r2");
+        if (ShamePercent >= 80) return Loc.T("bus.r2.all", total);
+        int n = Mathf.Clamp(Mathf.RoundToInt(ShamePercent / 100f * total), 2, total - 1);
+        return Loc.T(ShamePercent < 45 ? "bus.r2.few" : "bus.r2.many", n);
+    }
 }

@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Menu principal: jogar, opções, créditos; ícone do itch.io no canto.
+// Menu principal: jogar, opções, créditos, sobre nós; ícone do itch.io no canto.
 public class MainMenu : ScreenBase
 {
     private const string ItchUrl = "https://ribeiro-md.itch.io/not-my-body";
 
-    private GameObject main, options;
+    private GameObject main, options, about;
 
     private void Start()
     {
@@ -36,6 +36,7 @@ public class MainMenu : ScreenBase
             ("menu.play", () => { PhaseBase.SkipIntro = false; GameFlow.Load(GameFlow.Intro); }),
             ("menu.options", OpenOptions),
             ("menu.credits", () => GameFlow.Load(GameFlow.Credits)),
+            ("menu.about", OpenAbout),
         };
         Column(main.transform, new Vector2(0.5f, 0.5f), new Vector2(0, -22), 36, items.ToArray()); // abaixo da frase do título
         ItchButton();
@@ -54,6 +55,17 @@ public class MainMenu : ScreenBase
         b.colors = c;
         b.onClick.AddListener(() => { AudioManager.Sfx("click"); Application.OpenURL(ItchUrl); });
         img.gameObject.AddComponent<ButtonHoverSound>();
+    }
+
+    private void OpenAbout()
+    {
+        main.SetActive(false);
+        about = AboutPanel.Create(canvas.transform, () =>
+        {
+            Destroy(about);
+            main.SetActive(true);
+            UIKit.Select(main.GetComponentInChildren<Button>());
+        });
     }
 
     private void OpenOptions()

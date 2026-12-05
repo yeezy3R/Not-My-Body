@@ -100,6 +100,45 @@ def itch_icon():
     cv.outline()
     return cv
 
+def github_icon():
+    """Ícone 24x24 do GitHub: gato (octocat simplificado) branco num círculo escuro, com degrau."""
+    cv = Cv(24, 24)
+    dark = (40, 44, 52)
+    cv.fill(mellipse(cv.M(), 11.5, 12.5, 11, 11), shade(dark, .4))
+    disc = mellipse(cv.M(), 11.5, 11.5, 11, 11)
+    cv.fill(disc, dark)
+    cv.fill(disc & edge_top(disc), light(dark, .35))
+    w = P['white']
+    cat = mellipse(cv.M(), 11.5, 10.5, 6, 5)
+    cat |= mpoly(cv.M(), [(6, 3), (9, 6), (6, 8)]) | mpoly(cv.M(), [(17, 3), (17, 8), (14, 6)])  # orelhas
+    cat |= mrect(cv.M(), 9, 15, 14, 19)  # pescoço / corpo
+    cat |= mrect(cv.M(), 6, 16, 8, 16) | mrect(cv.M(), 5, 14, 5, 15)  # cauda
+    cv.fill(cat, w)
+    for x in (9, 14):
+        cv.fill(mrect(cv.M(), x, 10, x, 11), dark)  # olhos
+    cv.outline()
+    return cv
+
+
+def book_icon():
+    """Ícone 24x24 de portefólio: livro aberto branco num círculo verde-azulado, com degrau."""
+    cv = Cv(24, 24)
+    c = P['teal']
+    cv.fill(mellipse(cv.M(), 11.5, 12.5, 11, 11), shade(c, .4))
+    disc = mellipse(cv.M(), 11.5, 11.5, 11, 11)
+    cv.fill(disc, c)
+    cv.fill(disc & edge_top(disc), light(c, .35))
+    left = mpoly(cv.M(), [(4, 7), (11, 8), (11, 18), (4, 17)])
+    right = mpoly(cv.M(), [(12, 8), (19, 7), (19, 17), (12, 18)])
+    cv.fill(left | right, P['white'])
+    cv.fill(mrect(cv.M(), 11, 8, 12, 18), P['gray_l'])  # lombada
+    for y in (10, 12, 14):  # linhas de texto
+        cv.fill(mrect(cv.M(), 6, y, 9, y), P['gray'])
+        cv.fill(mrect(cv.M(), 14, y, 17, y), P['gray'])
+    cv.fill(mrect(cv.M(), 16, 5, 17, 9), P['red'])  # marcador
+    cv.outline()
+    return cv
+
 GLYPHS = {
     'N': ["11...11", "111..11", "1111.11", "11.1111", "11..111", "11...11", "11...11"],
     'O': [".1111.", "11..11", "11..11", "11..11", "11..11", "11..11", ".1111."],

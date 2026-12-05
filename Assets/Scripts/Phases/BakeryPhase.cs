@@ -23,8 +23,9 @@ public class BakeryPhase : PhaseBase
     [SerializeField] private float hoseLength = 6.5f;
     [SerializeField] private float minHeroX = 3.8f;
 
-    [Header("Monstro")]
-    [SerializeField] private float monsterHp = 140f;
+    [Header("Monstros (pão, croissant, baguete: um de cada vez)")]
+    [Tooltip("Vida de cada um dos 3 monstros.")]
+    [SerializeField] private float monsterHp = 80f;
     [SerializeField] private float damagePerDrop = 0.6f;
     [SerializeField] private float attackEvery = 1.25f;
     [SerializeField] private float attackEveryAngry = 0.8f;
@@ -53,18 +54,24 @@ public class BakeryPhase : PhaseBase
 
     private class Drop { public Transform t; public Vector2 v; public float life; }
     private class Crumb { public Transform t; public Vector2 v; public float life; }
+    // Os 3 monstros: só o ativo passeia, dispara e leva dano; os outros esperam lá em cima, mais escuros.
+    private class Monster { public SpriteRenderer sr; public string sheet; public Vector3 wait; public float hp, roamPhase, attackAnim, hurtAnim, enter; }
+    private static readonly string[] MonsterSheets = { "bread_monster", "croissant_monster", "baguette_monster" };
+    private static readonly Color Waiting = new(0.6f, 0.6f, 0.75f);
+    private readonly List<Monster> monsters = new();
+    private int active;
 
     private CharacterView realHero, baker, thoughtHero;
     private readonly List<CharacterView> queue = new();
-    private SpriteRenderer faucet, nozzle, monster, smallBread;
+    private SpriteRenderer faucet, nozzle, smallBread;
+    private SpriteRenderer monster; // o monstro ativo (o bot de teste aponta para ele)
     private LineRenderer hose;
     private readonly List<Drop> drops = new();
     private readonly List<Crumb> crumbs = new();
     private Sprite dropSprite, crumbSprite;
 
     private bool tapOn;
-    private float hp, dealt, dropTimer, attackTimer, attackAnim, hurtAnim, heroHit, splatCooldown;
-    private float roamPhase; // acumulada: a velocidade muda com a vida sem o monstro saltar de sítio
+    private float dealt, dropTimer, attackTimer, heroHit, splatCooldown;
     private float heroX = 7.4f, heroVx, heroY, heroVy, realHop, realVy;
     private bool heroGrounded = true;
     private Vector3 monsterHome;
@@ -115,9 +122,17 @@ public class BakeryPhase : PhaseBase
         nozzle.enabled = false;
 
         monsterHome = thoughtRoot.position + new Vector3(14.6f, Floor + 3.2f, 0);
-        monster = Fx.Spawn("bread_monster", thoughtRoot, monsterHome - thoughtRoot.position, 6, 48, 48);
-        monster.flipX = true; // olha para o herói
-        hp = monsterHp;
+        // O pão começa à frente; o croissant e a baguete esperam no alto, à vez deles.
+        var waits = new[] { monsterHome, thoughtRoot.position + new Vector3(11.5f, Floor + 7.6f, 0), thoughtRoot.position + new Vector3(15.5f, Floor + 7.6f, 0) };
+        for (int i = 0; i < MonsterSheets.Length; i++)
+        {
+            string sheet = GameAssets.Has(MonsterSheets[i]) ? MonsterSheets[i] : "bread_monster"; // sem arte nova, repete o pão
+            var sr = Fx.Spawn(sheet, thoughtRoot, waits[i] - thoughtRoot.position, 6 - i, 48, 48);
+            sr.flipX = true; // olha para o herói
+            if (i > 0) { sr.color = Waiting; sr.transform.localScale = Vector3.one * 0.7f; }
+            monsters.Add(new Monster { sr = sr, sheet = sheet, wait = waits[i], hp = monsterHp, enter = i == 0 ? 1f : 0f });
+        }
+        monster = monsters[0].sr;
 
         dropSprite = GameAssets.Sprite("water_drop", 4, 4, false);
         crumbSprite = GameAssets.Sprite("crumb", 8, 8, false);
@@ -223,6 +238,8 @@ public class BakeryPhase : PhaseBase
             }
         }
 
+        // Só o monstro ativo leva dano, e só depois de chegar à frente.
+        bool canHit = active < monsters.Count && monsters[active].enter >= 1f;
         var mPos = monster.transform.position;
         for (int i = drops.Count - 1; i >= 0; i--)
         {
@@ -231,7 +248,7 @@ public class BakeryPhase : PhaseBase
             dr.t.position += (Vector3)(dr.v * dt);
             dr.life -= dt;
             bool dead = dr.life <= 0 || dr.t.position.y < thoughtRoot.position.y + Floor;
-            if (!dead && hp > 0 && Vector2.Distance(dr.t.position, mPos) < monsterHitRadius)
+            if (!dead && canHit && Vector2.Distance(dr.t.position, mPos) < monsterHitRadius)
             {
                 HitMonster(dr.t.position);
                 dead = true;
@@ -298,10 +315,12 @@ public class BakeryPhase : PhaseBase
 
     private void HitMonster(Vector3 at)
     {
+        if (active >= monsters.Count || monsters[active].enter < 1f) return; // acabou de morrer: o próximo ainda vem a caminho
+        var m = monsters[active];
         float before = dealt;
-        hp = Mathf.Max(0, hp - damagePerDrop);
+        m.hp = Mathf.Max(0, m.hp - damagePerDrop);
         dealt += damagePerDrop;
-        hurtAnim = 0.12f;
+        m.hurtAnim = 0.12f;
         if (Mathf.Floor(dealt / 10f) > Mathf.Floor(before / 10f)) shame.Add(-reliefPer10);
         if (splatCooldown <= 0)
         {
@@ -309,46 +328,95 @@ public class BakeryPhase : PhaseBase
             AudioManager.Sfx("splat", 0.5f);
             Fx.Burst("water_drop", at, 2, new Color(0.7f, 0.9f, 1f), 3f, 8f, 0.3f);
         }
-        if (hp <= 0)
+        if (m.hp <= 0)
         {
             AudioManager.Sfx("wilt");
-            Won = true;
+            StartCoroutine(Fall(m));
+            active++;
+            if (active >= monsters.Count) { Won = true; return; }
+            // O próximo desce do alto para a frente e só começa a disparar depois de chegar.
+            monster = monsters[active].sr;
+            attackTimer = attackEvery;
+            AudioManager.Sfx("bubble_pop");
         }
+    }
+
+    // O monstro murcho cai no chão e fica lá em papa.
+    private IEnumerator Fall(Monster m)
+    {
+        m.sr.sprite = GameAssets.Frames(m.sheet, 48, 48, 7)[6];
+        m.sr.transform.localScale = Vector3.one;
+        m.sr.sortingOrder = 4;
+        var start = m.sr.transform.position;
+        var end = new Vector3(start.x, thoughtRoot.position.y + Floor + 1f, 0);
+        for (float t = 0; t < 0.8f; t += Time.deltaTime)
+        {
+            m.sr.transform.position = Vector3.Lerp(start, end, t * t / 0.64f);
+            yield return null;
+        }
+        m.sr.transform.position = end;
+        AudioManager.Sfx("land");
+        split.Thought.Shake(0.2f, 0.15f);
     }
 
     private void UpdateMonster(float dt)
     {
-        float life = hp / monsterHp;
+        for (int i = 0; i < monsters.Count; i++)
+        {
+            var m = monsters[i];
+            if (m.hp <= 0) continue; // já caiu (Fall)
+            var frames = GameAssets.Frames(m.sheet, 48, 48, 7);
+            if (i != active)
+            {
+                // À espera: flutua no alto, mais pequeno e escuro.
+                m.sr.transform.position = m.wait + Vector3.up * Mathf.Sin(Time.time * 2f + i) * 0.15f;
+                m.sr.sprite = frames[(int)(Time.time * 2f + i) % 2];
+                continue;
+            }
+            UpdateActive(m, frames, dt);
+        }
+    }
+
+    private void UpdateActive(Monster m, Sprite[] frames, float dt)
+    {
+        float life = m.hp / monsterHp;
         // Passeia pela arena num oito largo, cada vez mais devagar à medida que murcha.
         float speed = Mathf.Lerp(0.5f, 1.3f, life);
-        roamPhase += dt * speed;
-        float t = roamPhase;
-        monster.transform.position = monsterHome + new Vector3(Mathf.Sin(t * 0.6f) * monsterRoam.x, Mathf.Sin(t * 1.2f) * monsterRoam.y, 0)
-            + (hurtAnim > 0 ? (Vector3)(Random.insideUnitCircle * 0.08f) : Vector3.zero);
+        m.roamPhase += dt * speed; // acumulada: a velocidade muda com a vida sem o monstro saltar de sítio
+        float t = m.roamPhase;
+        var roam = monsterHome + new Vector3(Mathf.Sin(t * 0.6f) * monsterRoam.x, Mathf.Sin(t * 1.2f) * monsterRoam.y, 0);
+        // Ao entrar, desce do sítio de espera até à frente e ganha cor e tamanho.
+        m.enter = Mathf.Min(1f, m.enter + dt * 1.2f);
+        float e = Mathf.SmoothStep(0f, 1f, m.enter);
+        m.sr.color = Color.Lerp(Waiting, Color.white, e);
+        m.sr.transform.position = Vector3.Lerp(m.wait, roam, e)
+            + (m.hurtAnim > 0 ? (Vector3)(Random.insideUnitCircle * 0.08f) : Vector3.zero);
 
-        attackTimer -= dt;
-        attackAnim -= dt;
-        hurtAnim -= dt;
-        if (attackTimer <= 0 && hp > 0)
+        m.attackAnim -= dt;
+        m.hurtAnim -= dt;
+        if (m.enter >= 1f)
         {
-            attackTimer = life < angryAt ? attackEveryAngry : attackEvery;
-            attackAnim = 0.35f;
-            // Zangado cospe em rajada: 2 migalhas, e 3 quando está quase a murchar.
-            int n = life < angryAt * 0.5f ? 3 : life < angryAt ? 2 : 1;
-            for (int i = 0; i < n; i++) SpitCrumb((i - (n - 1) * 0.5f) * 1.2f);
-            AudioManager.Sfx("crumb_spit");
+            attackTimer -= dt;
+            if (attackTimer <= 0)
+            {
+                attackTimer = life < angryAt ? attackEveryAngry : attackEvery;
+                m.attackAnim = 0.35f;
+                // Zangado cospe em rajada: 2 migalhas, e 3 quando está quase a murchar.
+                int n = life < angryAt * 0.5f ? 3 : life < angryAt ? 2 : 1;
+                for (int i = 0; i < n; i++) SpitCrumb((i - (n - 1) * 0.5f) * 1.2f);
+                AudioManager.Sfx("crumb_spit");
+            }
         }
 
-        var frames = GameAssets.Frames("bread_monster", 48, 48, 7);
         int f;
-        if (hp <= 0) f = 6;
-        else if (attackAnim > 0) f = 2;
-        else if (hurtAnim > 0) f = 3;
+        if (m.attackAnim > 0) f = 2;
+        else if (m.hurtAnim > 0) f = 3;
         else if (life > 0.66f) f = (int)(Time.time * 3f) % 2;
         else if (life > 0.33f) f = 4;
         else f = 5;
-        monster.sprite = frames[Mathf.Min(f, frames.Length - 1)];
-        monster.transform.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 4f) * 0.04f + (attackAnim > 0 ? 0.12f : 0f));
+        m.sr.sprite = frames[Mathf.Min(f, frames.Length - 1)];
+        float size = Mathf.Lerp(0.7f, 1f, e);
+        m.sr.transform.localScale = Vector3.one * size * (1f + Mathf.Sin(Time.time * 4f) * 0.04f + (m.attackAnim > 0 ? 0.12f : 0f));
     }
 
     private void SpitCrumb(float spread)
@@ -440,17 +508,7 @@ public class BakeryPhase : PhaseBase
         drops.Clear();
         thoughtHero.Set(CharacterView.Pose.Jump);
         Fx.Confetti(thoughtHero.transform.position + Vector3.up * 2, 30);
-        // O pão murcho cai no chão.
-        var start = monster.transform.position;
-        var end = new Vector3(start.x, thoughtRoot.position.y + Floor + 1f, 0);
-        for (float t = 0; t < 0.8f; t += Time.deltaTime)
-        {
-            monster.transform.position = Vector3.Lerp(start, end, t * t / 0.64f);
-            yield return null;
-        }
-        AudioManager.Sfx("land");
-        split.Thought.Shake(0.2f, 0.15f);
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(1.6f); // o último monstro cai (Fall)
     }
 
     protected override IEnumerator Ending()

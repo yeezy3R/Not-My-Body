@@ -218,7 +218,7 @@ public class ButtonHoverSound : MonoBehaviour, ISelectHandler
 }
 
 // Vida nos botões: o rato por cima seleciona o botão (rato e teclado partilham o mesmo destaque),
-// o selecionado cresce um pouco e ganha setas ► ◄ a mexer; ao carregar, o texto afunda com a imagem.
+// o selecionado cresce um pouco e ganha setas > < a mexer; ao carregar, o texto afunda com a imagem.
 // Usa tempo real para funcionar no menu de pausa (timeScale 0).
 public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerDownHandler, IPointerUpHandler,
     ISelectHandler, IDeselectHandler
@@ -236,8 +236,8 @@ public class ButtonJuice : MonoBehaviour, IPointerEnterHandler, IPointerDownHand
         rt = (RectTransform)transform;
         label = labelRect;
         sel = GetComponent<Selectable>();
-        left = Arrow("►");
-        right = Arrow("◄");
+        left = Arrow(">");
+        right = Arrow("<");
         Show(false);
         Place();
     }
