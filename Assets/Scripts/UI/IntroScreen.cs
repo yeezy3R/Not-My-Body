@@ -27,7 +27,7 @@ public class IntroScreen : ScreenBase
 
     private IEnumerator Run()
     {
-        var me = CharacterView.Create("hero_self", world, new Vector3(-1f, PhaseBase.Floor, 0), 5);
+        var me = CharacterView.Create("hero_self", world, new Vector3(0.8f, PhaseBase.Floor, 0), 5); // já dentro do quarto
         me.FaceRight(true);
         StartCoroutine(story.Fade(0f, 0.8f));
 

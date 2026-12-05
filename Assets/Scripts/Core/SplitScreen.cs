@@ -125,6 +125,8 @@ public class SplitCamera : MonoBehaviour
         float h = FullHeightAlways ? 1f : Cam.rect.height;
         if (Cam.rect.height <= 0.001f) return;
         float size = Mathf.Max(0.5f, SplitScreen.FullHeight * 0.5f * h);
+        // Ecrã cheio: nunca mostrar mais largura do que o cenário tem (senão aparecem barras pretas dos lados).
+        size = Mathf.Min(size, (MaxX - MinX) * 0.5f / Mathf.Max(0.01f, Cam.aspect));
         Cam.orthographicSize = size;
         float half = size * Cam.aspect;
         x = Mathf.Lerp(x, TargetX, 1f - Mathf.Exp(-Follow * Time.deltaTime));
@@ -138,7 +140,8 @@ public class SplitCamera : MonoBehaviour
         else shake = Vector3.zero;
 
         // Arredonda ao píxel da arte para não tremeluzir.
-        float offset = Mathf.Min(ViewOffset, SplitScreen.FullHeight - 2f * size);
+        float crop = SplitScreen.FullHeight - 2f * size;
+        float offset = Mathf.Min(Mathf.Max(ViewOffset, crop * 0.5f), crop); // corte repartido entre cima e baixo
         var p = new Vector3(cx, BottomY + offset + size, -10) + shake;
         p.x = Mathf.Round(p.x * 16f) / 16f;
         p.y = Mathf.Round(p.y * 16f) / 16f;

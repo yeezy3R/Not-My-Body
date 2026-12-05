@@ -65,7 +65,7 @@ public class SalonPhase : PhaseBase
         Fx.Spawn("salon_real", realRoot, Vector3.zero, -100, 320, 180, true);
         Fx.Spawn("barber_chair", realRoot, new Vector3(ChairX, Floor, 0), -5, 24, 24);
         bool retry = SkipIntro;
-        realHero = CharacterView.Create(retry ? CutSheet : "hero_salon", realRoot, new Vector3(-0.8f, Floor, 0), 5);
+        realHero = CharacterView.Create(retry ? CutSheet : "hero_salon", realRoot, new Vector3(1.0f, Floor, 0), 5); // já dentro, à porta
         realBarber = CharacterView.Create("npc_barber", realRoot, new Vector3(BarberX, Floor, 0), 4);
         realBarber.FaceRight(false);
         split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 10f;
@@ -474,7 +474,9 @@ public class SalonPhase : PhaseBase
         yield return new WaitForSeconds(0.6f);
         realHero.Set(CharacterView.Pose.Walk);
         StartCoroutine(story.Caption(Loc.T("salon.sad"), 1.6f));
-        yield return WalkTo(realHero, -1.5f, 1.4f); // devagar, cabisbaixo
+        yield return WalkTo(realHero, 1.0f, 1.4f); // devagar, cabisbaixo, até à porta
+        AudioManager.Sfx("click");
+        realHero.Renderer.enabled = false; // sai pela porta
     }
 
     protected override string[] ReportLines() => new[]

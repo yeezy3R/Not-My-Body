@@ -98,7 +98,7 @@ public class BusPhase : PhaseBase
                 realPassengers.Add(p);
             }
         }
-        realHero = CharacterView.Create("hero_bus", realRoot, new Vector3(-0.8f, Floor, 0), 5);
+        realHero = CharacterView.Create("hero_bus", realRoot, new Vector3(0.5f, Floor, 0), 5); // já dentro, no degrau
         split.Real.MinX = 0; split.Real.MaxX = 20; split.Real.TargetX = 10;
 
         // --- Mundo do pensamento: corredor comprido, saturado; o rolo começa ao fundo e vem de frente.
@@ -160,7 +160,7 @@ public class BusPhase : PhaseBase
         // Entra no autocarro... e tropeça no degrau.
         realHero.Set(CharacterView.Pose.Walk);
         realHero.FaceRight(true);
-        for (float x = -0.8f; x < 2.4f; x += Time.deltaTime * 2.2f)
+        for (float x = 0.5f; x < 2.4f; x += Time.deltaTime * 2.2f)
         {
             realHero.transform.localPosition = new Vector3(x, StepHeight(x), 0);
             yield return null;
