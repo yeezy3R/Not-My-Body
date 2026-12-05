@@ -25,12 +25,6 @@ public abstract class ScreenBase : MonoBehaviour
         canvas = UIKit.Canvas("Canvas", 0);
     }
 
-    // Ecrã cheio: o cenário (20 de largura) cobre sempre o ecrã, mesmo em monitores mais largos que 16:9.
-    protected virtual void LateUpdate()
-    {
-        if (cam) cam.orthographicSize = Mathf.Min(SplitScreen.FullHeight / 2f, 10f / Mathf.Max(0.01f, cam.aspect));
-    }
-
     protected Button[] Column(Transform parent, Vector2 anchor, Vector2 start, float step, params (string key, System.Action action)[] items)
     {
         var list = new Button[items.Length];
