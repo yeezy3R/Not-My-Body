@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/35863671/README.md)
 # Not My Body
 
 > Sempre que adormece, acorda no corpo de outra pessoa… e vive uma vergonha do dia a dia.
