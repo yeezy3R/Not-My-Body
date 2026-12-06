@@ -922,30 +922,70 @@ def park_bench():
 
 
 def fountain():
-    """Bebedouro 16x21 (salta-se): coluna de pedra com taça e repuxo."""
-    cv = Cv(16, 21)
-    col = mrect(cv.M(), 5, 8, 10, 20)
-    bowl = mellipse(cv.M(), 7.5, 7, 7, 3) & ~mrect(cv.M(), 0, 0, 15, 4)
-    body(cv, col, P['gray'], sh=.25, hl=.25)
-    body(cv, bowl, P['gray_l'], sh=.25, hl=.3)
-    jet = mline(cv.M(), [(9, 5), (10, 1), (12, 3)], 1)
-    cv.fill(jet, P['cyan'])
+    """Chafariz 20x21 (salta-se): pé de pedra, taça larga com água e repuxo que cai em arco para os dois lados."""
+    cv = Cv(20, 21)
+    stone, water = P['gray_l'], P['cyan']
+    base = mrect(cv.M(), 5, 19, 14, 20) | mrect(cv.M(), 6, 18, 13, 18)
+    col = mrect(cv.M(), 8, 12, 11, 17)
+    bowl = mellipse(cv.M(), 9.5, 10, 9.4, 3.2) & ~mrect(cv.M(), 0, 0, 19, 8)
+    body(cv, base, stone, sh=.3, hl=.25)
+    body(cv, col, P['gray'], sh=.3, hl=.3)
+    cv.fill(mrect(cv.M(), 9, 13, 9, 16), light(P['gray'], .3))          # risco de luz na coluna
+    body(cv, bowl, stone, sh=.3, hl=.35)
+    pool = mellipse(cv.M(), 9.5, 9.6, 7.6, 1.4) & bowl
+    cv.fill(pool, water)
+    cv.fill(pool & edge_top(pool), light(water, .45))
+    spout = mrect(cv.M(), 9, 6, 10, 8)
+    cv.fill(spout, P['gray'])
     cv.outline()
+    # A água vem depois do contorno (sem linha escura): lê-se como jatos e não como uma gaiola.
+    deep = P['blue']
+    cv.fill(mrect(cv.M(), 9, 1, 10, 5), water)
+    for side in (-1, 1):
+        def X(dx):
+            return 9 - dx if side < 0 else 10 + dx
+        outer = [(X(0), 1), (X(2), 0), (X(4), 1), (X(6), 3), (X(7), 5), (X(8), 8)]
+        inner = [(X(1), 2), (X(3), 2), (X(5), 4), (X(6), 6), (X(6), 8)]
+        cv.fill(mline(cv.M(), outer, 1), water)
+        cv.fill(mline(cv.M(), inner, 1), deep)
+        cv.px(X(2), 0, light(water, .6)); cv.px(X(8), 9, light(water, .5))
+    cv.px(9, 0, light(water, .6)); cv.px(10, 0, light(water, .6))
     return cv
 
 
+def _leaf_ball(cv, bumps, base):
+    """Copa redonda aos tufos (estilo pixel): cada tufo tem baixo escuro, meio, topo claro e um brilho."""
+    dark, lit, hi = shade(base, .42), mix(base, P['lime'], .45), light(mix(base, P['lime'], .5), .4)
+    whole = cv.M()
+    for cx, cy, r in bumps:
+        mellipse(whole, cx, cy, r, r * .9)
+    cv.fill(whole, dark)
+    rnd = random.Random(7)
+    for cx, cy, r in bumps:
+        cv.fill(mellipse(cv.M(), cx - r * .2, cy - r * .3, r * .72, r * .55) & whole, base)
+        cv.fill(mellipse(cv.M(), cx - r * .35, cy - r * .45, r * .45, r * .3) & whole, lit)
+        cv.px(int(cx - r * .45), int(cy - r * .55), hi)
+        for k in range(r):   # folhinhas escuras dentro do tufo (textura)
+            x, y = int(cx + rnd.uniform(-r * .7, r * .6)), int(cy + rnd.uniform(-r * .3, r * .6))
+            if 0 <= y < cv.h and 0 <= x < cv.w and whole[y, x]:
+                cv.px(x, y, shade(base, .18))
+    return whole
+
+
 def tree_branch():
-    """Árvore 48x64 com um ramo baixo atravessado (passa-se a deslizar).
+    """Árvore 48x64 de copa redonda aos tufos com um ramo baixo atravessado (passa-se a deslizar).
     O ramo está centrado no x 24 (pivô) e a parte de baixo fica a ~24 px do chão; o tronco fica à direita, atrás."""
     cv = Cv(48, 64)
-    trunk = mrect(cv.M(), 37, 16, 42, 63)
-    branch = mpoly(cv.M(), [(4, 34), (38, 30), (38, 36), (6, 39)])
-    leaves = cv.M()
-    for cx, cy, r in [(36, 10, 10), (26, 14, 8), (44, 14, 6), (8, 33, 5), (16, 31, 4)]:
-        mellipse(leaves, cx, cy, r, r * .85)
-    body(cv, trunk, P['brown'], sh=.3, hl=.2)
+    trunk = mrect(cv.M(), 36, 22, 42, 63) | mpoly(cv.M(), [(32, 63), (36, 56), (42, 56), (47, 63)])
+    body(cv, trunk, P['brown'], sh=.35, hl=.2)
+    cv.fill(mrect(cv.M(), 41, 22, 42, 60) & trunk, shade(P['brown'], .3))
+    for x, y in [(38, 30), (39, 41), (38, 50), (40, 35)]:
+        cv.fill(mrect(cv.M(), x, y, x, y + 3), P['brown_d'])
+    branch = mpoly(cv.M(), [(4, 34), (38, 30), (38, 36), (6, 39)]) | mline(cv.M(), [(20, 33), (17, 27)], 2)
     body(cv, branch, P['brown'], sh=.3, hl=.25)
-    body(cv, leaves, P['green_d'], sh=.25, hl=.35)
+    leaf = mix(P['green_d'], P['green'], .55)
+    _leaf_ball(cv, [(39, 18, 7), (27, 16, 9), (35, 8, 9), (23, 7, 6), (42, 10, 5), (32, 22, 7)], leaf)
+    _leaf_ball(cv, [(9, 31, 6), (16, 28, 5), (4, 33, 4)], leaf)
     cv.outline()
     return cv
 

@@ -155,7 +155,7 @@ public class ParkPhase : PhaseBase
         {
             case ParkObstacle.Bush: o.sr = Fx.Spawn("park_bush", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 24, 14); break;
             case ParkObstacle.Bench: o.sr = Fx.Spawn("park_bench", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 32, 18); break;
-            case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 16, 21); break;
+            case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 20, 21); break;
             case ParkObstacle.Branch: o.sr = Fx.Spawn("tree_branch", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break;
             case ParkObstacle.Bird:
                 o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight, 0), 15, 16, 12);

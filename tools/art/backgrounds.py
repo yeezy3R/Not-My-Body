@@ -619,62 +619,141 @@ def salon_thought():
 
 
 # ------------------------------------------------------------ fase 4: parque
+def _leaf_clump(d, x, y, r, cols, seed):
+    """Tufo de folhas: corpo escuro, meio-tom em cima à esquerda, folhinhas em bico e pontas a cair por baixo.
+    cols = (escuro, médio, claro, brilho). O mesmo seed desenha o mesmo tufo (para repetir nas bordas)."""
+    rnd = random.Random(seed)
+    dark, mid, lit, hi = cols
+    blobs = [(x + rnd.randint(-r, r), y + rnd.randint(-r // 3, r // 3), rnd.randint(r // 2, r)) for _ in range(5)]
+    for bx, by, br in blobs:
+        d.ellipse([bx - br, by - br * .8, bx + br, by + br * .8], fill=(*dark, 255))
+    for bx, by, br in blobs:   # pontas em bico por baixo
+        for k in range(3):
+            tx = bx + rnd.randint(-br, br); ty = by + int(br * .6)
+            d.polygon([(tx - 2, ty), (tx + 2, ty), (tx, ty + rnd.randint(3, 5))], fill=(*dark, 255))
+    for bx, by, br in blobs:
+        d.ellipse([bx - br * .8 - 1, by - br * .8 - 1, bx + br * .45, by + br * .2], fill=(*mid, 255))
+    for k in range(r * 2):     # folhinhas (bicos para baixo) mais claras em cima
+        bx, by, br = rnd.choice(blobs)
+        lx = bx + rnd.randint(-br, br // 2); ly = by - rnd.randint(0, br)
+        c = lit if rnd.random() < .75 else hi
+        d.polygon([(lx - 2, ly), (lx + 1, ly), (lx - 1, ly + 3)], fill=(*c, 255))
+
+
 def _park(thought):
-    """Parque visto de lado; repete-se na horizontal (o que sai pela direita volta pela esquerda).
-    No pensamento: cores fortes, fitas de maratona, grades, cartazes e papelinhos."""
+    """Bosque visto de lado (troncos altos, copas cerradas em cima, arbustos e relva no chão);
+    repete-se na horizontal (o que sai pela direita volta pela esquerda).
+    No pensamento: as mesmas árvores com cores fortes, mais grades, fitas de maratona e papelinhos."""
     rnd = random.Random(44)
-    sky0, sky1 = (mix(P['blue'], P['white'], .55), mix(P['cyan'], P['white'], .7)) if not thought else (P['pink'], P['yellow'])
-    im, d = new(sky0)
-    vgrad(d, 0, 0, W - 1, 100, sky0, sky1, steps=5)
+    im, d = new(P['navy'])
 
     def wrap(f, x, *a):
         for ox in (-W, 0, W):
             f(x + ox, *a)
 
-    # nuvens
-    def cloud(x, y, r):
-        for k in range(3):
-            d.ellipse([x + k * r - r, y - r + (k == 1) * -3, x + k * r + r, y + r], fill=(*P['white'], 255))
-    for i in range(4):
-        wrap(cloud, 40 + i * 80 + rnd.randint(-10, 10), 22 + rnd.randint(0, 18), 7 + rnd.randint(0, 3))
-    # colinas ao fundo
-    hill = mix(P['green'], sky1, .45) if not thought else P['lime']
-    for x in range(W):
-        top = 96 - int(10 * math.sin(x / W * 2 * math.pi * 2) + 6 * math.sin(x / W * 2 * math.pi * 3 + 1))
-        d.line([x, top, x, 120], fill=(*hill, 255))
-    # árvores ao fundo (copas redondas)
-    tree_c = P['green_d'] if not thought else P['green']
-    def tree(x, h):
-        R(d, x - 2, 120 - h, x + 2, 124, P['brown_d'])
-        d.ellipse([x - 14, 120 - h - 20, x + 14, 120 - h + 6], fill=(*tree_c, 255), outline=(*OUT, 255))
-        d.ellipse([x - 9, 120 - h - 16, x + 1, 120 - h - 8], fill=(*light(tree_c, .25), 255))
-    for i in range(6):
-        wrap(tree, 20 + i * 54 + rnd.randint(-6, 6), 14 + rnd.randint(0, 10))
-    # relva
-    grass = P['green'] if not thought else P['lime']
-    R(d, 0, 120, W, FLOOR - 1, grass)
-    for i in range(140):
-        x, y = rnd.randrange(W), rnd.randrange(122, FLOOR - 1)
-        d.point((x, y), fill=(*shade(grass, .2), 255))
+    def clump(x, *a):
+        _leaf_clump(d, x, *a)
+
+    # céu escuro lá em cima e o interior do bosque (mais escuro em cima, mais claro junto ao chão)
+    vgrad(d, 0, 0, W - 1, 14, mix(P['navy'], P['teal'], .25), mix(P['navy'], P['teal'], .45), steps=3)
+    deep = mix(P['green_d'], P['navy'], .55)
+    vgrad(d, 0, 15, W - 1, FLOOR, mix(deep, P['navy'], .25), mix(P['green_d'], P['teal'], .25), steps=6)
+    # névoa clara em dois sítios (luz a entrar entre as árvores)
+    for gx in (90, 250):
+        def glow(x):
+            for yy in range(60, FLOOR):
+                half = int(40 * math.sqrt(max(0.0, 1 - ((yy - FLOOR) / (FLOOR - 60)) ** 2)))
+                for xx in range(x - half, x + half + 1):
+                    if 0 <= xx < W and (xx + yy) % 2 == 0:   # pontilhado: luz suave, sem bandas
+                        r, g, b_, _ = im.getpixel((xx, yy))
+                        d.point((xx, yy), fill=(*mix((r, g, b_), P['lime'], .12), 255))
+        wrap(glow, gx)
+
+    # troncos lá do fundo: finos e escuros
+    far = mix(P['brown_d'], P['navy'], .4)
+    for i in range(8):
+        x0, w = 14 + i * 40 + rnd.randint(-8, 8), rnd.randint(4, 7)
+        def ftrunk(x, w=w):
+            R(d, x, 30, x + w, FLOOR - 4, far)
+            R(d, x, 30, x, FLOOR - 4, mix(far, P['gray'], .2))
+        wrap(ftrunk, x0)
+
+    # copas do fundo (escuras)
+    back_cols = (mix(P['green_d'], P['navy'], .5), mix(P['green_d'], P['navy'], .3), P['green_d'], mix(P['green_d'], P['green'], .4))
+    for i in range(14):
+        wrap(clump, i * 24 + rnd.randint(-6, 6), 34 + rnd.randint(-6, 10), 12, back_cols, 100 + i)
+    for i in range(10):
+        wrap(clump, 12 + i * 32 + rnd.randint(-6, 6), 54 + rnd.randint(-4, 6), 9, back_cols, 150 + i)
+
+    # arbustos escuros junto ao chão, ao fundo
+    for i in range(9):
+        bx, br = i * 37 + rnd.randint(-8, 8), rnd.randint(12, 18)
+        def dbush(x, br=br):
+            d.ellipse([x - br, FLOOR - br - 2, x + br, FLOOR + br], fill=(*mix(P['green_d'], P['navy'], .35), 255))
+            d.ellipse([x - br + 3, FLOOR - br, x + br - 5, FLOOR - br + 5], fill=(*P['green_d'], 255))
+        wrap(dbush, bx)
+
+    # troncos da frente: grossos, casca com riscos, bifurcam-se para dentro das copas
+    tb, tl, td = P['brown'], mix(P['brown'], P['brown_l'], .55), mix(P['brown_d'], P['navy'], .2)
+    trunks = [(18, 16), (82, 12), (138, 9), (196, 15), (262, 11)]
+    for i, (tx, tw) in enumerate(trunks):
+        seed = 300 + i
+        def trunk(x, tw=tw, seed=seed):
+            r2 = random.Random(seed)
+            top = 26
+            d.polygon([(x - 3, FLOOR - 1), (x + 1, FLOOR - 7), (x + tw - 1, FLOOR - 7), (x + tw + 3, FLOOR - 1)], fill=(*tb, 255))
+            R(d, x, top, x + tw, FLOOR - 4, tb)
+            R(d, x, top, x + 1, FLOOR - 4, tl)                       # luz à esquerda
+            R(d, x + tw - 2, top, x + tw, FLOOR - 4, td)              # sombra à direita
+            for k in range(tw * 2):                                   # riscos da casca
+                bx, by = x + r2.randint(2, tw - 3), r2.randint(top + 4, FLOOR - 10)
+                R(d, bx, by, bx, by + r2.randint(2, 5), r2.choice([td, td, tl]))
+            # ramos que sobem para a copa
+            d.polygon([(x + 2, top + 14), (x - 10, top - 4), (x - 6, top - 6), (x + 6, top + 8)], fill=(*tb, 255))
+            d.polygon([(x + tw - 2, top + 12), (x + tw + 10, top - 6), (x + tw + 14, top - 4), (x + tw + 1, top + 16)], fill=(*td, 255))
+        wrap(trunk, tx)
+
+    # copas da frente (claras), por cima dos troncos
+    front_cols = (P['green_d'], mix(P['green_d'], P['green'], .55), P['green'], mix(P['green'], P['lime'], .6))
+    for i in range(16):
+        wrap(clump, i * 21 + rnd.randint(-5, 5), 14 + rnd.randint(-4, 8), 13, front_cols, 200 + i)
+    for i in range(10):                                               # pontas mais baixas a cair entre os troncos
+        wrap(clump, 10 + i * 33 + rnd.randint(-6, 6), 34 + rnd.randint(0, 8), 7, front_cols, 260 + i)
+
+    # arbustos azulados à frente, junto ao chão
+    bush = mix(P['teal'], P['green_d'], .35)
+    for i, (bx, br) in enumerate([(30, 18), (120, 13), (214, 17), (296, 14)]):
+        def fbush(x, br=br, i=i):
+            d.ellipse([x - br, FLOOR - br - 4, x + br, FLOOR + br - 2], fill=(*shade(bush, .15), 255))
+            d.ellipse([x - br + 2, FLOOR - br - 3, x + br - 3, FLOOR - 3], fill=(*bush, 255))
+            r2 = random.Random(400 + i)
+            for k in range(br * 2):
+                lx, ly = x + r2.randint(-br + 3, br - 4), FLOOR - br - 2 + r2.randint(0, br // 2 + 2)
+                d.polygon([(lx - 2, ly), (lx + 1, ly), (lx - 1, ly + 2)], fill=(*light(bush, .3), 255))
+        wrap(fbush, bx)
+
+    # relva com tufos
+    grass = mix(P['green'], P['lime'], .25)
+    R(d, 0, FLOOR - 5, W, FLOOR - 1, grass)
+    for x in range(0, W, 2):
+        h = rnd.choice((1, 2, 3, 4))
+        c = rnd.choice((grass, light(grass, .25), shade(grass, .15)))
+        R(d, x, FLOOR - 5 - h, x, FLOOR - 5, c)
+
     if thought:
-        # grades de maratona e cartazes
+        # grades de maratona e fita a ondular entre as árvores
         for x in range(0, W, 8):
-            R(d, x, 128, x + 1, 146, P['white'])
+            R(d, x, 128, x + 1, FLOOR - 6, P['white'])
         R(d, 0, 128, W, 129, P['red']); R(d, 0, 140, W, 141, P['red'])
-        for i, c in enumerate((P['purple'], P['blue'], P['orange'])):
-            x = 30 + i * 110
-            R(d, x, 104, x + 34, 122, c, outline=OUT)
-            R(d, x + 4, 109, x + 30, 111, P['white']); R(d, x + 4, 115, x + 22, 117, P['white'])
-            R(d, x + 16, 123, x + 18, 128, P['gray_d'])
-        # fitas e papelinhos
         for x in range(W):
-            y = 46 + int(5 * math.sin(x / 16))
+            y = 64 + int(5 * math.sin(x / W * 2 * math.pi * 3))
             d.point((x, y), fill=(*P['yellow'], 255)); d.point((x, y + 1), fill=(*P['red'], 255))
-        for i in range(60):
-            x, y = rnd.randrange(W), rnd.randrange(4, 100)
-            c = rnd.choice([P['red'], P['yellow'], P['purple'], P['white'], P['blue']])
+        for i in range(50):
+            x, y = rnd.randrange(W), rnd.randrange(50, 120)
+            c = rnd.choice([P['red'], P['yellow'], P['pink'], P['white'], P['cyan']])
             R(d, x, y, x + 1, y + rnd.randint(0, 1), c)
-    # caminho de terra batida
+
+    # caminho de terra batida (no pensamento, a pista)
     path = P['brown_l'] if not thought else P['orange']
     R(d, 0, FLOOR, W, H - 1, path)
     R(d, 0, FLOOR, W, FLOOR, OUT)
@@ -685,7 +764,7 @@ def _park(thought):
     if thought:
         for x in range(0, W, 24):   # marcas da pista
             R(d, x, 166, x + 11, 167, P['white'])
-    return finish(im, 'thought' if thought else 'real', 1.0)
+    return finish(im, 'thought' if thought else 'real', 1.0 if thought else .6)
 
 
 def park_real():
