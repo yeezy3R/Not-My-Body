@@ -39,6 +39,7 @@ public class ParkPhase : PhaseBase
     [SerializeField] private int crowdSize = 9;
     [Tooltip("Quanto a câmara do pensamento olha para a frente do herói.")]
     [SerializeField] private float cameraLead = 4f;
+    [SerializeField] private float crowdEdgeMargin = 3f; // a frente da multidão longe fica a esta distância da borda esquerda (as filas de trás cabem)
 
     [Header("Juice")]
     [SerializeField] private float hitStop = 0.06f;
@@ -100,6 +101,12 @@ public class ParkPhase : PhaseBase
         }
         realHero = CharacterView.Create("hero_park", realRoot, new Vector3(RealStart, Floor, 0), 5);
         realHero.FaceRight(true);
+        // Ao repetir (sem a história), já vem da poça: enlameado e no sítio onde a corrida continua.
+        if (SkipIntro)
+        {
+            realHero.SetSheet("hero_park_muddy");
+            realHero.transform.localPosition = new Vector3(realX, Floor, 0);
+        }
         split.Real.MinX = 0; split.Real.MaxX = RealWidth; split.Real.TargetX = 10;
         split.Real.ViewOffset = 1f;
 
@@ -371,7 +378,10 @@ public class ParkPhase : PhaseBase
         thoughtHero.WalkFps = run.Sprinting ? 18f : 13f;
 
         // A multidão: x = herói - distância; aos saltinhos, metade de braços no ar a cada instante.
-        float front = run.D - run.Gap;
+        // Longe demais, ficaria fora do ecrã (a câmara vai à frente): fica na borda, o medidor diz a distância real.
+        var cam = split.Thought.Cam;
+        float camLeft = cam.transform.position.x - thoughtRoot.position.x - cam.orthographicSize * cam.aspect;
+        float front = ParkRun.CrowdFront(run.D, run.Gap, camLeft, crowdEdgeMargin);
         for (int i = 0; i < crowd.Count; i++)
         {
             var (view, dx, dy) = crowd[i];

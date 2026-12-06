@@ -148,4 +148,8 @@ public class ParkRun
     // O intervalo percorrido neste fotograma toca o obstáculo? (não falha com fotogramas lentos)
     public static bool Crossed(float prevD, float d, float obsD, float halfW) =>
         Mathf.Max(prevD, d) >= obsD - halfW && Mathf.Min(prevD, d) <= obsD + halfW;
+
+    // Onde desenhar a frente da multidão: no sítio real, mas nunca fora da borda esquerda da câmara.
+    public static float CrowdFront(float d, float gap, float camLeft, float margin) =>
+        Mathf.Max(d - gap, camLeft + margin);
 }

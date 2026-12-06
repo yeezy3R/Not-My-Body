@@ -27,6 +27,7 @@ public static class ParkRunChecks
             (nameof(AirSlideFastFalls), AirSlideFastFalls),
             (nameof(HitsRules), HitsRules),
             (nameof(Crossed_BigStep), Crossed_BigStep),
+            (nameof(CrowdFront_StaysOnScreen), CrowdFront_StaysOnScreen),
         };
         int ok = 0;
         foreach (var (name, run) in tests)
@@ -150,5 +151,12 @@ public static class ParkRunChecks
     {
         Check(ParkRun.Crossed(9f, 12f, 10.5f, 0.4f), "salto grande devia contar");
         Check(!ParkRun.Crossed(9f, 9.5f, 10.5f, 0.4f), "ainda não chegou");
+    }
+
+    // Revisão final: com a multidão longe, a câmara deixava-a fora do ecrã; fica sempre na borda esquerda.
+    private static void CrowdFront_StaysOnScreen()
+    {
+        Check(Near(ParkRun.CrowdFront(100f, 8f, 93f, 1.2f), 94.2f, 0.001f), "multidão longe devia ficar na borda");
+        Check(Near(ParkRun.CrowdFront(100f, 3f, 93f, 1.2f), 97f, 0.001f), "multidão perto fica no sítio real");
     }
 }
