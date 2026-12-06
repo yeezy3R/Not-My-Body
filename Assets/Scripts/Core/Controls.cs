@@ -8,7 +8,7 @@ public static class Controls
     // Só para testes automáticos no editor (DevAutoPlay): quando ativo, substitui o input real.
     public static bool BotActive;
     public static float BotX;
-    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause, BotInteract;
+    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause, BotInteract, BotSprint, BotSlide;
     public static Vector2 BotMouse;
 
     // Em pausa, o jogo não recebe input (os botões da pausa usam o EventSystem).
@@ -75,6 +75,28 @@ public static class Controls
         var k = Keyboard.current;
         var g = Gamepad.current;
         return (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame);
+    }
+
+    // Sprint (Parque): Shift, ou RB no comando.
+    public static bool SprintHeld()
+    {
+        if (Blocked) return false;
+        if (BotActive) return BotSprint;
+        var k = Keyboard.current;
+        var g = Gamepad.current;
+        return (k != null && (k.leftShiftKey.isPressed || k.rightShiftKey.isPressed))
+            || (g != null && g.rightShoulder.isPressed);
+    }
+
+    // Deslizar (Parque): S ou seta para baixo, ou B / baixo no comando.
+    public static bool SlidePressed()
+    {
+        if (Blocked) return false;
+        if (BotActive) return BotSlide;
+        var k = Keyboard.current;
+        var g = Gamepad.current;
+        return (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame))
+            || (g != null && (g.buttonEast.wasPressedThisFrame || g.dpad.down.wasPressedThisFrame));
     }
 
     public static bool PausePressed()

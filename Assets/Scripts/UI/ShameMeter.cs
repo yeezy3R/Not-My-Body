@@ -69,6 +69,15 @@ public class ShameMeter : MonoBehaviour
         }
     }
 
+    // Acompanha um valor que muda sempre (ex.: distância à multidão no Parque), sem flash, tremor nem som.
+    public void Set(float v)
+    {
+        if (Locked) return;
+        float before = Value;
+        Value = shown = Mathf.Clamp01(v);
+        if (Value >= 1f && before < 1f) Full?.Invoke();
+    }
+
     public void ResetValue() { Value = shown = 0f; }
 
     // Esconde a barra e deixa só a linha do meio (fases com vida própria).
@@ -84,7 +93,7 @@ public class ShameMeter : MonoBehaviour
 
         var shake = shakeTime > 0 ? UnityEngine.Random.insideUnitCircle * 4f : Vector2.zero;
         var canvasSize = ((RectTransform)transform).rect.size;
-        bool horizontal = split.CurrentMode == SplitScreen.Mode.TopBottom;
+        bool horizontal = split.CurrentMode == SplitScreen.Mode.TopBottom || split.CurrentMode == SplitScreen.Mode.ThoughtBottom;
         float seam = split.Seam;
 
         if (horizontal)

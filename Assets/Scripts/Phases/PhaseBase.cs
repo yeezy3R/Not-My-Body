@@ -114,6 +114,7 @@ public abstract class PhaseBase : MonoBehaviour
             AudioManager.Jingle("jingle_lose");
             split.Real.Shake(0.4f, 0.2f);
             split.Thought.Shake(0.4f, 0.3f);
+            yield return Caught(); // a fase pode mostrar como perdeu (ex.: a multidão do Parque)
             yield return story.Caption(Loc.T("cycle.fail"), 1.3f);
             yield return story.Fade(1f, 0.35f);
             SkipIntro = true;
@@ -139,6 +140,9 @@ public abstract class PhaseBase : MonoBehaviour
         yield return story.Zzz(1.4f);
         GameFlow.Load(NextScene);
     }
+
+    // Animação antes de "A vergonha ganhou" (por defeito, nenhuma).
+    protected virtual IEnumerator Caught() { yield break; }
 
     protected int ShamePercent => Mathf.RoundToInt(shame.Value * 100f);
 

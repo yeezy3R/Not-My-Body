@@ -6,7 +6,7 @@ using UnityEngine;
 // a câmara de uma metade mostra metade da altura, presa ao chão.
 public class SplitScreen : MonoBehaviour
 {
-    public enum Mode { TopBottom, LeftRight, ThoughtLeft } // ThoughtLeft: pensamento à esquerda, real à direita
+    public enum Mode { TopBottom, LeftRight, ThoughtLeft, ThoughtBottom } // ThoughtLeft: pensamento à esquerda; ThoughtBottom: pensamento em baixo (Parque)
 
     public const float FullHeight = 11.25f; // 180 px a 16 PPU
 
@@ -55,6 +55,11 @@ public class SplitScreen : MonoBehaviour
             Real.Cam.rect = new Rect(0, 0, 1, 1 - h);
             Thought.Cam.rect = new Rect(0, 1 - h, 1, h);
         }
+        else if (CurrentMode == Mode.ThoughtBottom)
+        {
+            Real.Cam.rect = new Rect(0, h, 1, 1 - h);
+            Thought.Cam.rect = new Rect(0, 0, 1, h);
+        }
         else if (CurrentMode == Mode.LeftRight)
         {
             Real.Cam.rect = new Rect(0, 0, 1 - h, 1);
@@ -69,7 +74,7 @@ public class SplitScreen : MonoBehaviour
     }
 
     // Posição no ecrã (0..1) da linha que separa as metades.
-    public float Seam => CurrentMode == Mode.ThoughtLeft ? ThoughtShare * T : 1f - ThoughtShare * T;
+    public float Seam => CurrentMode == Mode.ThoughtLeft || CurrentMode == Mode.ThoughtBottom ? ThoughtShare * T : 1f - ThoughtShare * T;
 
     // Centro horizontal (0..1) da metade do pensamento, para pôr lá as dicas.
     public float ThoughtCenterX => CurrentMode switch

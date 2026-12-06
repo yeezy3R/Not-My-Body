@@ -6,7 +6,7 @@ using UnityEngine;
 // Também faz o "squash and stretch" para dar vida aos saltos e quedas.
 public class CharacterView : MonoBehaviour
 {
-    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush, SitLookBack, SitLookForward }
+    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush, SitLookBack, SitLookForward, Slide }
 
     [SerializeField] private float idleFps = 3f;
     [SerializeField] private float walkFps = 10f;
@@ -74,6 +74,7 @@ public class CharacterView : MonoBehaviour
             case Pose.Blush: Renderer.sprite = Frame(9); break;
             case Pose.SitLookBack: Renderer.sprite = frames.Length > 10 ? Frame(10) : Frame(8); break;
             case Pose.SitLookForward: Renderer.sprite = frames.Length > 11 ? Frame(11) : Frame(8); break;
+            case Pose.Slide: Renderer.sprite = frames.Length > 12 ? Frame(12) : Frame(7); break; // heróis do Parque
         }
     }
 }
