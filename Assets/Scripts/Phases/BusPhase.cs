@@ -44,6 +44,8 @@ public class BusPhase : PhaseBase
     [SerializeField] private Color backRowTint = new(0.7f, 0.65f, 0.75f, 0.75f);
     [Tooltip("Os passageiros seguem o herói com os olhos; a esta distância viram-se para ele.")]
     [SerializeField] private float watchTurnRange = 1.5f;
+    [Tooltip("Depois de tropeçar num obstáculo, todos os passageiros olham para ele durante este tempo.")]
+    [SerializeField] private float stareTime = 0.8f;
 
     [Header("Vergonha")]
     [SerializeField] private float tripShame = 0.12f;
@@ -58,7 +60,6 @@ public class BusPhase : PhaseBase
     protected override string NameKey => "bus.name";
     protected override string HandsSprite => "hands_bus";
     protected override string ThoughtKey => "bus.thought";
-    protected override string HintKey => "bus.hint";
     protected override string OutsideKey => "bus.outside";
     protected override string MinigameMusic => "music_bus";
     protected override Color ThoughtClear => new(1f, 0.55f, 0.75f);
@@ -72,7 +73,7 @@ public class BusPhase : PhaseBase
     private readonly List<(CharacterView view, float d)> watchers = new();
 
     // Estado do pensamento
-    private float d, vd, y, vy, bufferTimer, stun, invuln;
+    private float d, vd, y, vy, bufferTimer, stun, invuln, stare;
     private bool grounded = true;
     // Estado do rolo
     private float rd, rollerDir = 1f, rollerSpeed;
@@ -80,6 +81,9 @@ public class BusPhase : PhaseBase
     private float realX = 3.2f, realY, realVy, realTrip;
 
     private const float RealStart = 3.4f, RealSeat = 18f;
+    // Queda na entrada: cai de cara já no chão do autocarro (os degraus acabam em x 3.06).
+    private const float FallX = 3.2f, FaceLift = 7f / 16f;
+    private bool fallen;
     private float ThoughtFloor => ThoughtY + Floor;
 
     protected override void Build()
@@ -153,7 +157,8 @@ public class BusPhase : PhaseBase
         PlaceThought();
     }
 
-    protected override Vector2 BubbleAnchor() => RealViewport(realHero.transform.position + Vector3.up * 2.2f);
+    // Deitado, a cabeça fica à frente dos pés: o balão vai para cima da cabeça.
+    protected override Vector2 BubbleAnchor() => RealViewport(realHero.transform.position + new Vector3(fallen ? 1.6f : 0f, fallen ? 1.6f : 2.2f, 0));
 
     protected override IEnumerator Situation()
     {
@@ -168,18 +173,50 @@ public class BusPhase : PhaseBase
         realHero.Set(CharacterView.Pose.Trip);
         realHero.Squash(1.3f, 0.7f);
         AudioManager.Sfx("trip");
-        split.Real.Shake(0.25f, 0.12f);
-        Fx.Burst("dust", realHero.transform.position, 6, new Color(0.8f, 0.75f, 0.7f), 3f, 0f, 0.4f);
-        for (float x = 2.4f; x < RealStart; x += Time.deltaTime * 3f)
+        // Cambaleia até ao chão do autocarro...
+        for (float x = 2.4f; x < FallX; x += Time.deltaTime * 3f)
         {
             realHero.transform.localPosition = new Vector3(x, Floor, 0);
             yield return null;
         }
+        // ...e cai de cara no chão: roda 90° para a frente à volta dos pés, a acelerar.
+        for (float t = 0; t < 1f; t += Time.deltaTime / 0.22f)
+        {
+            SetFallen(t * t);
+            yield return null;
+        }
+        SetFallen(1f);
+        realHero.Set(CharacterView.Pose.Blush);
+        realHero.Squash(1.15f, 0.8f);
+        AudioManager.Sfx("hit");
+        split.Real.Shake(0.3f, 0.15f);
+        Fx.Burst("dust", realHero.transform.position + Vector3.right * 1.6f, 8, new Color(0.8f, 0.75f, 0.7f), 3f, 0f, 0.4f);
+        StartCoroutine(RedFace()); // fica com a cara vermelha até o minijogo começar
         yield return story.Caption(Loc.T("bus.ouch"), 0.9f);
         // Os passageiros olham. Que vergonha.
         foreach (var p in realPassengers) p.FaceRight(false);
-        realHero.Set(CharacterView.Pose.Blush);
+        Fx.Burst("sweat", realHero.transform.position + new Vector3(1.8f, 0.9f, 0), 3, Color.white, 2.5f, 6f, 0.5f);
         yield return new WaitForSeconds(0.4f);
+    }
+
+    // Caído de cara: k = 0 de pé, 1 deitado. Sobe um pouco para a cara assentar no chão (o pivot é nos pés).
+    private void SetFallen(float k)
+    {
+        fallen = k > 0.5f;
+        realHero.transform.localRotation = Quaternion.Euler(0, 0, -90f * k);
+        realHero.transform.localPosition = new Vector3(FallX, Floor + FaceLift * k, 0);
+    }
+
+    // A cara (o corpo todo, já que está de cara no chão) pulsa entre corado e muito vermelho.
+    private IEnumerator RedFace()
+    {
+        while (fallen)
+        {
+            float k = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
+            realHero.Renderer.color = Color.Lerp(new Color(1f, 0.62f, 0.62f), new Color(1f, 0.4f, 0.4f), k);
+            yield return null;
+        }
+        realHero.Renderer.color = Color.white;
     }
 
     // Os degraus da entrada (na imagem): x 0-19 px a y 162, x 20-49 a y 157, depois o chão a y 152.
@@ -187,6 +224,11 @@ public class BusPhase : PhaseBase
 
     protected override void StartMinigame()
     {
+        // Levanta-se: o minijogo começa.
+        fallen = false;
+        realHero.transform.localRotation = Quaternion.identity;
+        realHero.Renderer.color = Color.white;
+        realHero.Squash(0.8f, 1.25f);
         realHero.transform.localPosition = new Vector3(RealStart, Floor, 0);
         realHero.Set(CharacterView.Pose.Idle);
         foreach (var p in realPassengers) p.FaceRight(true);
@@ -276,13 +318,15 @@ public class BusPhase : PhaseBase
 
     // Os passageiros sentados seguem o herói com os olhos; quando ele passa mesmo ao lado, viram-se.
     // Olham para a frente do autocarro (d a crescer); o herói atrás deles é d menor.
+    // Depois de um tropeção, todos se viram para ele durante stareTime segundos (ver Trip).
     private void UpdateWatchers()
     {
+        stare -= Time.deltaTime;
         foreach (var (view, wd) in watchers)
         {
             float dx = d - wd;
             bool behind = dx < 0;
-            bool turn = behind && -dx < watchTurnRange;
+            bool turn = behind && (stare > 0 || -dx < watchTurnRange);
             view.FaceRight(turn); // FaceRight(false) = olhar para a frente do autocarro
             view.Set(turn || !behind ? CharacterView.Pose.SitLookForward : CharacterView.Pose.SitLookBack);
         }
@@ -298,6 +342,10 @@ public class BusPhase : PhaseBase
         split.Thought.Shake(0.25f, 0.2f);
         shame.Add(tripShame);
         realTrip = 0.5f;
+        // Toda a gente se vira para ver. Um saltinho de surpresa só em quem ainda não estava a olhar.
+        if (stare <= 0)
+            foreach (var (view, _) in watchers) view.Squash(0.85f, 1.2f);
+        stare = stareTime;
         // Passa por cima do obstáculo aos tropeções: perde tempo, não fica preso.
         StartCoroutine(StumbleOver(o));
     }

@@ -8,7 +8,7 @@ public static class Controls
     // Só para testes automáticos no editor (DevAutoPlay): quando ativo, substitui o input real.
     public static bool BotActive;
     public static float BotX;
-    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause;
+    public static bool BotJumpDown, BotJumpHeld, BotConfirm, BotMouseDown, BotSpray, BotPause, BotInteract;
     public static Vector2 BotMouse;
 
     // Em pausa, o jogo não recebe input (os botões da pausa usam o EventSystem).
@@ -65,6 +65,16 @@ public static class Controls
         return (k != null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame))
             || (g != null && g.buttonSouth.wasPressedThisFrame)
             || (m != null && m.leftButton.wasPressedThisFrame);
+    }
+
+    // Interagir com objetos (ex.: pegar no boné): E, ou X / quadrado no comando.
+    public static bool InteractPressed()
+    {
+        if (Blocked) return false;
+        if (BotActive) return BotInteract;
+        var k = Keyboard.current;
+        var g = Gamepad.current;
+        return (k != null && k.eKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame);
     }
 
     public static bool PausePressed()

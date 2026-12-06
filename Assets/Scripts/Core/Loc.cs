@@ -33,6 +33,8 @@ public static class Loc
         ["menu.options"] = ("Opções", "Options"),
         ["menu.credits"] = ("Créditos", "Credits"),
         ["menu.about"] = ("Sobre nós", "About us"),
+        ["menu.chapters"] = ("Capítulos", "Chapters"),
+        ["chapters.title"] = ("Capítulos", "Chapters"),
         ["about.title"] = ("Mais dos criadores", "More from the creators"),
         ["about.github"] = ("GitHub", "GitHub"),
         ["about.portfolio"] = ("Portefólio", "Portfolio"),
@@ -71,7 +73,6 @@ public static class Loc
         ["bus.name"] = ("Fase 1 · O Autocarro", "Phase 1 · The Bus"),
         ["bus.thought"] = ("Quero que o chão me engula!", "I want the floor to swallow me!"),
         ["bus.ouch"] = ("*tropeça no degrau*", "*trips on the step*"),
-        ["bus.hint"] = ("Setas ou A/D para andar · Espaço para saltar\nO rolo vai e vem: salta-lhe por cima! Chega ao lugar livre.", "Arrows or A/D to move · Space to jump\nThe roller goes back and forth: jump over it! Reach the free seat."),
         ["bus.outside"] = ("Tropeçou num degrau e sentou-se. Quase ninguém reparou.", "Tripped on a step and sat down. Hardly anyone noticed."),
         ["bus.r1"] = ("Vergonha: {0}%", "Embarrassment: {0}%"),
         // Quanto mais vergonha, mais gente reparou (BusPhase.NoticedLine).
@@ -87,7 +88,6 @@ public static class Loc
         ["bakery.order"] = ("Queria uma... bola de Berlinda? Berlim! Berlim.", "I'd like a... croissoint? Croissant! Croissant."),
         ["bakery.wrong"] = ("Aqui tem. Uma broa.", "Here you go. Cornbread."),
         ["bakery.thought"] = ("Até o pão se está a rir de mim!", "Even the bread is laughing at me!"),
-        ["bakery.hint"] = ("Segura o rato e aponta para regar · A/D anda, Espaço salta\nMurcha o pão monstro!", "Hold the mouse and aim to spray · A/D walk, Space jumps\nWilt the monster bread!"),
         ["bakery.tap"] = ("Clica na torneira!", "Click the tap!"),
         ["bakery.fixed"] = ("Ah, era uma bola de Berlim! Leve mais esta, por conta da casa.", "Oh, you meant a croissant! Have this one too, on the house."),
         ["bakery.outside"] = ("Trocou um nome. O padeiro até achou graça.", "Mixed up a name. The baker found it funny."),
@@ -109,7 +109,6 @@ public static class Loc
         ["salon.refund"] = ("Não gostei nada disto. Quero o reembolso!", "I don't like this at all. I want a refund!"),
         ["salon.never"] = ("Reembolso? Mas está perfeito!", "A refund? But it's perfect!"),
         ["salon.thought"] = ("O cabelo ficou de pernas para o ar. Isto agora é pessoal.", "My hair is upside down. Now it's personal."),
-        ["salon.hint"] = ("A/D para andar · Espaço para saltar · Clica para atirar palavras\nSalta as palavras baixas, fica no chão nas altas, foge das que caem!", "A/D to move · Space to jump · Click to throw words\nJump the low words, stay down for the high ones, dodge the falling ones!"),
         ["salon.you"] = ("TU", "YOU"),
         ["salon.boss"] = ("CABELEIREIRO", "BARBER"),
         ["salon.hw1"] = ("Está torto!", "It's crooked!"),
@@ -135,6 +134,8 @@ public static class Loc
         ["salon.r1"] = ("Corte: {0} (mal feito)", "Haircut: {0} (botched)"),
         ["salon.r2"] = ("Vida que sobrou: {0}/100", "Health left: {0}/100"),
         ["salon.r3"] = ("Reembolso: 100%", "Refund: 100%"),
+        ["salon.cap"] = ("Pelo menos ninguém vê o cabelo.", "At least nobody can see the hair."),
+        ["salon.r4cap"] = ("Cabelo: escondido debaixo de um boné", "Hair: hidden under a cap"),
         ["salon.r4"] = ("Cabelo: vai crescer... um dia", "Hair: it'll grow... someday"),
 
         // Em breve e fim

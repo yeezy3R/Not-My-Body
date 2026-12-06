@@ -38,7 +38,6 @@ public class SalonPhase : PhaseBase
     protected override string NameKey => "salon.name";
     protected override string HandsSprite => "hands_salon";
     protected override string ThoughtKey => "salon.thought";
-    protected override string HintKey => "salon.hint";
     protected override string OutsideKey => "salon.outside";
     protected override string MinigameMusic => "music_salon";
     protected override Color ThoughtClear => new(0.45f, 0.1f, 0.3f);
@@ -57,6 +56,11 @@ public class SalonPhase : PhaseBase
 
     private const float ChairX = 11.25f, BenchX = 4.1f, BarberX = 13.4f;
     private CharacterView customer;
+    // Cabide com um boné, entre as cadeiras de espera e a cadeira do barbeiro. No fim, E para o pegar.
+    private const float RackX = 7.6f, RackReach = 0.9f, DoorX = 1.0f, ExitSpeed = 2.2f;
+    private const float CapY = 26f / 16f; // a pala assenta 6 px abaixo do topo da cabeça (frame 24x32)
+    private SpriteRenderer rackCap, heroCap;
+    private bool exiting, hasCap; // exiting: o bot (DevAutoPlay) sabe que é para andar até à porta
     // O pensamento ocupa 65% do ecrã (13 unidades de largura): arena maior para desviar.
     private const float ThoughtShare = 0.65f, ThoughtWidth = 13f;
     private const float ArenaMin = 0.7f, ArenaMax = 8f, BossX = 10.6f;
@@ -76,6 +80,9 @@ public class SalonPhase : PhaseBase
         Fx.Spawn("barber_chair", realRoot, new Vector3(ChairX, Floor, 0), -5, 24, 24);
         foreach (float cx in new[] { BenchX - 1.45f, BenchX, BenchX + 1.45f })
             Fx.Spawn("waiting_chair", realRoot, new Vector3(cx, Floor, 0), -10, 24, 24);
+        Fx.Spawn("coat_rack", realRoot, new Vector3(RackX, Floor, 0), -12, 16, 40);
+        // O boné está pendurado no gancho da direita do cabide.
+        rackCap = Fx.Spawn("cap", realRoot, new Vector3(RackX + 5f / 16f, Floor + 33f / 16f, 0), -11, 14, 8);
         bool retry = SkipIntro;
         if (!retry)
         {
@@ -511,21 +518,65 @@ public class SalonPhase : PhaseBase
         realHero.Set(CharacterView.Pose.Idle);
         yield return story.Say(Loc.T("salon.paid"));
         AudioManager.Sfx("cash");
-        var money = Fx.Spawn("refund_money", realHero.transform, new Vector3(0.5f, 1.1f, 0), 8, 12, 8);
+        // Notas debaixo do braço: atrás do corpo (ordem 4 < 5), à altura do sovaco, a sair à frente e atrás do tronco.
+        var money = Fx.Spawn("refund_money", realHero.transform, new Vector3(0f, 0.5f, 0), 4, 12, 8);
+        money.transform.localScale = Vector3.one * 1.3f;
+        money.transform.localEulerAngles = new Vector3(0, 0, -8f);
         yield return new WaitForSeconds(0.4f);
         realHero.Set(CharacterView.Pose.Blush);
         yield return new WaitForSeconds(0.3f);
-        realHero.Set(CharacterView.Pose.Walk);
-        money.transform.localPosition = new Vector3(-0.5f, 1.1f, 0); // leva o dinheiro à frente, a caminho da porta
+        realHero.FaceRight(false);
         StartCoroutine(story.Caption(Loc.T("salon.sad"), 1.6f));
-        yield return WalkTo(realHero, 1.0f, 1.4f); // devagar, cabisbaixo, até à porta
+
+        // O jogador leva-o até à porta. No cabide há um boné: E para o pôr e esconder o cabelo.
+        var prompt = MakeWord("E", Vector3.zero, Vector2.zero, Color.white, false).t;
+        prompt.SetParent(realRoot, false);
+        exiting = true;
+        var p = realHero.transform.localPosition;
+        while (p.x > DoorX)
+        {
+            float input = Controls.Horizontal();
+            p.x = Mathf.Clamp(p.x + input * ExitSpeed * Time.deltaTime, DoorX, ChairX + 1f);
+            realHero.transform.localPosition = p;
+            if (Mathf.Abs(input) > 0.1f) realHero.FaceRight(input > 0);
+            realHero.Set(Mathf.Abs(input) > 0.1f ? CharacterView.Pose.Walk : CharacterView.Pose.Blush);
+            // As notas inclinam para o lado contrário ao que ele olha (debaixo do braço).
+            money.transform.localEulerAngles = new Vector3(0, 0, realHero.Renderer.flipX ? 8f : -8f);
+            if (heroCap) heroCap.flipX = realHero.Renderer.flipX;
+
+            bool near = !hasCap && Mathf.Abs(p.x - RackX) < RackReach;
+            prompt.gameObject.SetActive(near);
+            if (near)
+            {
+                prompt.localPosition = new Vector3(RackX, Floor + 3.1f + Mathf.Sin(Time.time * 6f) * 0.12f, 0);
+                if (Controls.InteractPressed()) TakeCap();
+            }
+            yield return null;
+        }
+        exiting = false;
+        Destroy(prompt.gameObject);
         AudioManager.Sfx("click");
         realHero.Renderer.enabled = false; // sai pela porta
         money.enabled = false; // o dinheiro vai com ele
+        if (heroCap) heroCap.enabled = false;
+    }
+
+    // Tira o boné do cabide e põe-no na cabeça: o corte fica escondido.
+    private void TakeCap()
+    {
+        hasCap = true;
+        Destroy(rackCap.gameObject);
+        heroCap = Fx.Spawn("cap", realHero.transform, new Vector3(0, CapY, 0), 6, 14, 8);
+        heroCap.flipX = realHero.Renderer.flipX;
+        realHero.Squash(1.2f, 0.85f);
+        AudioManager.Sfx("land", 0.8f);
+        Fx.Burst("star", realHero.transform.position + Vector3.up * 2.2f, 5, new Color(1f, 0.95f, 0.4f), 4f, 3f, 0.5f);
+        StartCoroutine(story.Caption(Loc.T("salon.cap"), 1.6f));
     }
 
     protected override string[] ReportLines() => new[]
     {
-        Loc.T("salon.r1", Loc.T("salon." + cut)), Loc.T("salon.r2", Mathf.CeilToInt(heroHp)), Loc.T("salon.r3"), Loc.T("salon.r4"),
+        Loc.T("salon.r1", Loc.T("salon." + cut)), Loc.T("salon.r2", Mathf.CeilToInt(heroHp)), Loc.T("salon.r3"),
+        Loc.T(hasCap ? "salon.r4cap" : "salon.r4"),
     };
 }

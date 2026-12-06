@@ -68,7 +68,8 @@ def props():
                     ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_wrong', pr.bread_wrong), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
-                    ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money)]:
+                    ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money),
+                    ('coat_rack', pr.coat_rack), ('cap', pr.cap)]:
         save(f(), S, name + '.png')
     save(pr.hands('bus'), S, 'hands_bus.png')
     save(pr.hands('bakery'), S, 'hands_bakery.png')

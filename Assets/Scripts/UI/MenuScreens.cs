@@ -26,12 +26,17 @@ public abstract class ScreenBase : MonoBehaviour
     }
 
     protected Button[] Column(Transform parent, Vector2 anchor, Vector2 start, float step, params (string key, System.Action action)[] items)
+        => Column(parent, anchor, start, step, new Vector2(190, 32), 18, items);
+
+    // Igual, com tamanho de botão e de letra à escolha (o menu principal usa botões mais pequenos).
+    protected Button[] Column(Transform parent, Vector2 anchor, Vector2 start, float step, Vector2 size, int fontSize, params (string key, System.Action action)[] items)
     {
         var list = new Button[items.Length];
         for (int i = 0; i < items.Length; i++)
         {
-            list[i] = UIKit.Button(parent, items[i].key, items[i].action, new Vector2(190, 32));
-            list[i].GetComponent<RectTransform>().Place(anchor, start + new Vector2(0, -step * i), new Vector2(190, 32));
+            list[i] = UIKit.Button(parent, items[i].key, items[i].action, size);
+            list[i].GetComponent<RectTransform>().Place(anchor, start + new Vector2(0, -step * i), size);
+            list[i].GetComponentInChildren<Text>().fontSize = fontSize;
         }
         if (list.Length > 0) UIKit.Select(list[0]);
         return list;

@@ -857,3 +857,33 @@ def sweat():
     cv.fill(m & edge_bottom(m), P['blue'])
     cv.outline()
     return cv
+
+
+def coat_rack():
+    """Cabide de pé 16x40 (madeira), pivot em baixo ao centro. Gancho direito em (13, 6) para o boné."""
+    cv = Cv(16, 40)
+    pole = mrect(cv.M(), 7, 4, 8, 37)
+    base = mrect(cv.M(), 3, 37, 12, 39)
+    knob = mrect(cv.M(), 6, 2, 9, 4)
+    hooks = (mline(cv.M(), [(8, 7), (12, 4)]) | mline(cv.M(), [(7, 7), (3, 4)])
+             | mline(cv.M(), [(8, 12), (12, 9)]) | mline(cv.M(), [(7, 12), (3, 9)]))
+    feet = mline(cv.M(), [(7, 33), (3, 37)]) | mline(cv.M(), [(8, 33), (12, 37)])
+    cv.fill(feet | hooks, P['brown_d'])
+    body(cv, pole, P['brown'], sh=.25, hl=.25)
+    body(cv, base, P['brown'])
+    body(cv, knob, P['brown_l'])
+    cv.outline()
+    return cv
+
+
+def cap():
+    """Boné 14x8 com pala virada para a direita (o herói olha para a direita por defeito)."""
+    cv = Cv(14, 8)
+    crown = mellipse(cv.M(), 6, 5.5, 5.2, 4.2) & mrect(cv.M(), 0, 0, 13, 5)
+    brim = mrect(cv.M(), 8, 5, 13, 6)
+    body(cv, crown, P['red'], sh=.3, hl=.35)
+    body(cv, brim, P['red_d'], sh=.2, hl=.2)
+    cv.px(6, 1, P['yellow'])                       # botão no topo
+    cv.fill(crown & mrect(cv.M(), 3, 3, 5, 4), P['white'])  # logótipo
+    cv.outline()
+    return cv

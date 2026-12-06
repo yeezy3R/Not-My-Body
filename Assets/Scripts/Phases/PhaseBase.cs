@@ -31,7 +31,7 @@ public abstract class PhaseBase : MonoBehaviour
     protected abstract string NameKey { get; }
     protected abstract string HandsSprite { get; }
     protected abstract string ThoughtKey { get; }
-    protected abstract string HintKey { get; }
+    protected virtual string HintKey => null; // dica opcional ao começar o minijogo
     protected abstract string OutsideKey { get; }
     protected abstract string MinigameMusic { get; }
     protected virtual Color RealClear => new(0.12f, 0.1f, 0.14f);
@@ -96,7 +96,8 @@ public abstract class PhaseBase : MonoBehaviour
         }
 
         AudioManager.Music(MinigameMusic);
-        story.Hint(Loc.T(HintKey), 20f, split.ThoughtCenterX); // 8 s era pouco para descobrir a torneira
+        // Sem tutorial de controlos: só aparece uma dica se a fase tiver uma (a Padaria: "Clica na torneira!").
+        if (!string.IsNullOrEmpty(HintKey)) story.Hint(Loc.T(HintKey), 20f, split.ThoughtCenterX);
         shame.Locked = false;
         Playing = true;
         StartMinigame();

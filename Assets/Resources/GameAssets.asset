@@ -431,9 +431,15 @@ MonoBehaviour:
   - name: bus_seat
     frames:
     - {fileID: 21300000, guid: 9c94a7800b28e74428f4989d7cfa9b8d, type: 3}
+  - name: cap
+    frames:
+    - {fileID: 21300000, guid: 1e89346e4ffae3b4cbcf9595a249ae5e, type: 3}
   - name: cloud
     frames:
     - {fileID: 21300000, guid: c4a5a7c547b10524c867f6b73093546f, type: 3}
+  - name: coat_rack
+    frames:
+    - {fileID: 21300000, guid: c0457a511e2ed3a4d8807b0ff14d61ee, type: 3}
   - name: confetti
     frames:
     - {fileID: 21300000, guid: a85f4c98bfbc1c14c9983b13909ac1f1, type: 3}

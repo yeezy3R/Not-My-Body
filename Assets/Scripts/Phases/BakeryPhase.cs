@@ -198,7 +198,6 @@ public class BakeryPhase : PhaseBase
         AudioManager.Sfx("faucet");
         hose.enabled = true;
         nozzle.enabled = true;
-        story.Hint(Loc.T("bakery.hint"), 8f, split.ThoughtCenterX);
         Fx.Burst("water_drop", FaucetPos, 8, new Color(0.6f, 0.85f, 1f), 3f, 8f, 0.5f);
     }
 

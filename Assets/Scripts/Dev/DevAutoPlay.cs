@@ -84,6 +84,7 @@ public class DevAutoPlay : MonoBehaviour
         if (!play) return;
         Controls.BotJumpDown = false;
         Controls.BotMouseDown = false;
+        Controls.BotInteract = false;
         confirmTimer -= Time.deltaTime;
         Controls.BotConfirm = confirmTimer <= 0;
         if (confirmTimer <= 0) confirmTimer = 0.6f;
@@ -99,6 +100,13 @@ public class DevAutoPlay : MonoBehaviour
     // Cabeleireiro: aponta ao boss e clica; salta as palavras baixas; foge das que caem.
     private void DriveSalon(SalonPhase s)
     {
+        // Fim: anda até à porta e pega no boné do cabide pelo caminho.
+        if (Get<bool>(s, "exiting"))
+        {
+            Controls.BotX = -1f;
+            Controls.BotInteract = Time.frameCount % 10 == 0;
+            return;
+        }
         var cam = Get<SplitScreen>(s, "split").Thought.Cam;
         var boss = Get<CharacterView>(s, "boss");
         var hero = Get<CharacterView>(s, "thoughtHero");
