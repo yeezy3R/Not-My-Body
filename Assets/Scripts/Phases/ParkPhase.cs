@@ -69,7 +69,7 @@ public class ParkPhase : PhaseBase
     private CharacterView realHero, thoughtHero;
     private readonly List<(CharacterView view, float x, float dir, float speed)> walkers = new();
     private readonly List<(CharacterView view, float dx, float dy)> crowd = new();
-    private SpriteRenderer car, carArrow;
+    private SpriteRenderer car, carArrow, realCar;
     private StaminaBar stamina;
     private bool muddyFace, wasSprinting, wasGrounded = true;
     private float peakShame;
@@ -87,7 +87,7 @@ public class ParkPhase : PhaseBase
         for (int i = 0; i < 2; i++)
             Fx.Spawn("park_real", realRoot, new Vector3(20 * i, 0, 0), -100, 320, 180, true);
         Fx.Spawn("mud_puddle", realRoot, new Vector3(PuddleX, Floor - 0.05f, 0), -20, 32, 6);
-        Fx.Spawn("car", realRoot, new Vector3(CarX, Floor, 0), -10, 64, 32);
+        realCar = Fx.Spawn("car", realRoot, new Vector3(CarX, Floor, 0), -10, 64, 32);
         var rng = new System.Random(4);
         float[] starts = { 13f, 19f, 25f, 30f };
         for (int i = 0; i < starts.Length; i++)
@@ -383,7 +383,100 @@ public class ParkPhase : PhaseBase
         split.Thought.TargetX = run.D + cameraLead;
     }
 
-    protected override IEnumerator Victory() { yield break; }
-    protected override IEnumerator Ending() { yield break; }
-    protected override string[] ReportLines() => new string[0];
+    // Apanhado: um a um, saltam-lhe para cima e fica um monte de gente com ele embrulhado por baixo.
+    protected override IEnumerator Caught()
+    {
+        thoughtHero.Set(CharacterView.Pose.Trip);
+        thoughtHero.Squash(1.3f, 0.7f);
+        var heroPos = thoughtHero.transform.localPosition;
+        for (int i = 0; i < crowd.Count; i++)
+        {
+            float ox = (i % 2 == 0 ? -1f : 1f) * Random.Range(0.1f, 0.4f);
+            var target = new Vector3(heroPos.x + ox, ThoughtFloor + 0.35f * (i / 2 + 1) * 0.8f, 0);
+            StartCoroutine(JumpOnto(crowd[i].view, target, 12 + i));
+            yield return new WaitForSeconds(0.08f);
+        }
+        yield return new WaitForSeconds(0.35f);
+        split.Thought.Shake(0.35f, 0.3f);
+        yield return new WaitForSeconds(0.6f);
+    }
+
+    private IEnumerator JumpOnto(CharacterView v, Vector3 target, int order)
+    {
+        v.Set(CharacterView.Pose.Jump);
+        v.Renderer.sortingOrder = order;
+        var from = v.transform.localPosition;
+        for (float t = 0; t < 1f; t += Time.deltaTime / 0.3f)
+        {
+            v.transform.localPosition = Vector3.Lerp(from, target, t) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 1.6f;
+            yield return null;
+        }
+        v.transform.localPosition = target;
+        v.Set(CharacterView.Pose.Trip);
+        v.Squash(1.3f, 0.75f);
+        AudioManager.Sfx("hit", 0.35f);
+        Fx.Burst("dust", target, 4, Color.white, 3f, 0f, 0.35f);
+    }
+
+    // Vitória: entra no carro, o carro arranca e passa a meta; a multidão pára, desiludida.
+    protected override IEnumerator Victory()
+    {
+        AudioManager.Loop("crowd_loop", false);
+        carArrow.enabled = false;
+        foreach (var (view, _, _) in crowd) view.Set(CharacterView.Pose.Idle);
+        thoughtHero.Set(CharacterView.Pose.Walk);
+        float door = CarD - 0.2f;
+        while (thoughtHero.transform.localPosition.x < door)
+        {
+            var p = thoughtHero.transform.localPosition;
+            thoughtHero.transform.localPosition = new Vector3(Mathf.MoveTowards(p.x, door, Time.deltaTime * 8f), ThoughtFloor, 0);
+            yield return null;
+        }
+        AudioManager.Sfx("car_door");
+        thoughtHero.Renderer.enabled = false;
+        car.transform.localScale = new Vector3(1.05f, 0.95f, 1f);
+        yield return new WaitForSeconds(0.3f);
+        car.transform.localScale = Vector3.one;
+        Fx.Confetti(new Vector3(CarD, ThoughtFloor + 3.5f, 0) + thoughtRoot.position, 40);
+        float x = CarD, v = 0f;
+        for (float t = 0; t < 1.5f; t += Time.deltaTime)
+        {
+            v += 14f * Time.deltaTime;
+            x += v * Time.deltaTime;
+            car.transform.localPosition = new Vector3(x, ThoughtFloor, 0);
+            if (Random.value < Time.deltaTime * 25f)
+                Fx.Burst("dust", car.transform.position + Vector3.left * 1.8f, 1, Color.white, 2f, 0f, 0.4f, Vector2.left, 50f);
+            split.Thought.TargetX = Mathf.Min(x, goalDistance + 20f);
+            yield return null;
+        }
+    }
+
+    // De volta ao real: entra no carro, todo enlameado, e vai-se embora.
+    protected override IEnumerator Ending()
+    {
+        realHero.Set(CharacterView.Pose.Walk);
+        float door = CarX - 0.3f;
+        while (realX < door)
+        {
+            realX = Mathf.MoveTowards(realX, door, Time.deltaTime * 3f);
+            realHero.transform.localPosition = new Vector3(realX, Floor, 0);
+            split.Real.TargetX = realX;
+            yield return null;
+        }
+        AudioManager.Sfx("car_door");
+        realHero.Renderer.enabled = false;
+        yield return new WaitForSeconds(0.3f);
+        float x = CarX;
+        for (float t = 0; t < 1.2f; t += Time.deltaTime)
+        {
+            x += (2f + t * 8f) * Time.deltaTime;
+            realCar.transform.localPosition = new Vector3(x, Floor, 0);
+            yield return null;
+        }
+    }
+
+    protected override string[] ReportLines() => new[]
+    {
+        Loc.T("park.r1", Mathf.RoundToInt(peakShame * 100f)), Loc.T("park.r2"), Loc.T("park.r3"), Loc.T("park.r4"),
+    };
 }
