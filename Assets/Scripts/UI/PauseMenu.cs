@@ -1,13 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Pausa com Esc, P ou Start (baseado no template): continuar, opções, repetir fase, menu.
+// Pausa com Esc, P ou Start (baseado no template): continuar, opções, controlos, repetir fase, menu.
 public class PauseMenu : MonoBehaviour
 {
     public static bool Paused { get; private set; }
 
     private Canvas canvas;
-    private GameObject root, options;
+    private GameObject root, options; // options = submenu aberto (Opções ou Controlos)
 
     public static PauseMenu Create()
     {
@@ -35,13 +35,14 @@ public class PauseMenu : MonoBehaviour
         var dim = UIKit.Image(root.transform, "Dim", null, new Color(0.1f, 0.05f, 0.15f, 0.7f));
         dim.rectTransform.Stretch();
         dim.raycastTarget = true;
-        var panel = UIKit.Panel(root.transform, "Panel").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 250));
+        var panel = UIKit.Panel(root.transform, "Panel").rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 292));
         UIKit.LocText(panel, "pause.title", 26, UIKit.Ink).rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(240, 40));
-        string[] keys = { "pause.resume", "menu.options", "pause.restart", "pause.menu" };
+        string[] keys = { "pause.resume", "menu.options", "pause.controls", "pause.restart", "pause.menu" };
         System.Action[] actions =
         {
             Resume,
             () => { root.SetActive(false); options = OptionsPanel.Create(canvas.transform, CloseOptions); },
+            () => { root.SetActive(false); options = ControlsPanel.Create(canvas.transform, CloseOptions); },
             () => { Resume(); PhaseBase.SkipIntro = true; GameFlow.Load(SceneManager.GetActiveScene().name); },
             () => { Resume(); GameFlow.Load(GameFlow.Menu); },
         };
