@@ -422,6 +422,7 @@ public class ParkPhase : PhaseBase
     protected override IEnumerator Victory()
     {
         AudioManager.Loop("crowd_loop", false);
+        if (stamina) stamina.gameObject.SetActive(false); // a corrida acabou: a barra não fica no carro nem no relatório
         carArrow.enabled = false;
         foreach (var (view, _, _) in crowd) view.Set(CharacterView.Pose.Idle);
         thoughtHero.Set(CharacterView.Pose.Walk);

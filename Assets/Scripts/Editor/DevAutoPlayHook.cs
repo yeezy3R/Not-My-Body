@@ -30,7 +30,7 @@ public static class DevAutoPlayHook
         SessionState.SetBool("nmb.autoplay.play", play);
     }
 
-    // O bot joga Autocarro → Padaria → Cabeleireiro → Em breve.
+    // O bot joga Autocarro → Padaria → Cabeleireiro → Parque → Em breve.
     [MenuItem("Tools/Not My Body/Auto Play (bot)")]
     private static void AutoPlay()
     {

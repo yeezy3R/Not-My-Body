@@ -85,6 +85,8 @@ public class DevAutoPlay : MonoBehaviour
         Controls.BotJumpDown = false;
         Controls.BotMouseDown = false;
         Controls.BotInteract = false;
+        Controls.BotSlide = false;
+        Controls.BotSprint = false;
         confirmTimer -= Time.deltaTime;
         Controls.BotConfirm = confirmTimer <= 0;
         if (confirmTimer <= 0) confirmTimer = 0.6f;
@@ -95,6 +97,31 @@ public class DevAutoPlay : MonoBehaviour
         if (bakery != null) DriveBakery(bakery);
         var salon = FindAnyObjectByType<SalonPhase>();
         if (salon != null) DriveSalon(salon);
+        var park = FindAnyObjectByType<ParkPhase>();
+        if (park != null) DrivePark(park);
+    }
+
+    // Parque: corre sozinho; desliza sob ramos e pássaros, salta o resto; sprint quando a multidão encosta.
+    private void DrivePark(ParkPhase p)
+    {
+        var run = Get<ParkRun>(p, "run");
+        if (run == null) return;
+        bool jump = false, slide = false;
+        foreach (var o in Get<IList>(p, "obs"))
+        {
+            var t = o.GetType();
+            if ((bool)t.GetField("resolved").GetValue(o)) continue;
+            float ahead = (float)t.GetField("d").GetValue(o) - run.D;
+            if (ahead < 0.6f || ahead > 1.8f) continue;
+            var kind = (ParkObstacle)t.GetField("kind").GetValue(o);
+            if (kind == ParkObstacle.Branch || kind == ParkObstacle.Bird) slide = true;
+            else jump = true;
+        }
+        Controls.BotSlide = slide && !run.Sliding;
+        Controls.BotJumpDown = jump && !slide && run.Grounded && !jumpHeldLastFrame;
+        Controls.BotJumpHeld = (jump && !slide) || !run.Grounded;
+        jumpHeldLastFrame = Controls.BotJumpHeld && !run.Grounded;
+        Controls.BotSprint = run.Gap < 3f && !run.SprintLocked;
     }
 
     // Cabeleireiro: aponta ao boss e clica; salta as palavras baixas; foge das que caem.
