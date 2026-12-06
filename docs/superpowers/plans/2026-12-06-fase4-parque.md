@@ -46,7 +46,7 @@ chama o `ParkRun` e desenha. Há peças partilhadas pequenas: um modo novo no `S
 
 ---
 
-### Tarefa 1: Lógica da corrida (`ParkRun`) com testes
+### Task 1: Lógica da corrida (`ParkRun`) com testes
 
 **Ficheiros:**
 - Criar: `Assets/Scripts/Phases/ParkRun.cs` (C# simples, sem MonoBehaviour)
@@ -124,7 +124,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 2: Peças partilhadas (ecrã, medidor, controlos, pose, gancho)
+### Task 2: Peças partilhadas (ecrã, medidor, controlos, pose, gancho)
 
 **Ficheiros:**
 - Modificar: `Assets/Scripts/Core/SplitScreen.cs`. Novo `Mode.ThoughtBottom` no `Apply`: real
@@ -155,7 +155,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 3: Arte do Parque
+### Task 3: Arte do Parque
 
 **Ficheiros:**
 - Modificar: `tools/art/characters.py`. `make_poses(sp, look=False, slide=False)`: com `slide`, junta o frame 12,
@@ -198,7 +198,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 4: Som do Parque
+### Task 4: Som do Parque
 
 **Ficheiros:**
 - Modificar: `tools/audio/sfx.py`, com:
@@ -219,7 +219,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 5: Cena, ligações e situação (a poça)
+### Task 5: Cena, ligações e situação (a poça)
 
 **Ficheiros:**
 - Criar: `Assets/Scripts/Phases/ParkPhase.cs`
@@ -273,7 +273,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 6: Minijogo (corrida, obstáculos, multidão, stamina, real a imitar)
+### Task 6: Minijogo (corrida, obstáculos, multidão, stamina, real a imitar)
 
 **Ficheiros:**
 - Modificar: `Assets/Scripts/Phases/ParkPhase.cs`
@@ -343,7 +343,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 7: Apanhado, vitória, fim e relatório
+### Task 7: Apanhado, vitória, fim e relatório
 
 **Ficheiros:**
 - Modificar: `Assets/Scripts/Phases/ParkPhase.cs`
@@ -372,7 +372,7 @@ testes, com `new ParkRun(new ParkRun.Settings())` e passos de `dt = 0.02` salvo 
 
 ---
 
-### Tarefa 8: Bot e volta completa
+### Task 8: Bot e volta completa
 
 **Ficheiros:**
 - Modificar: `Assets/Scripts/Dev/DevAutoPlay.cs`, com `DrivePark(ParkPhase p)` chamado como o `DriveBus`.
