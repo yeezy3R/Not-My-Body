@@ -63,3 +63,8 @@ BARBER = dict(skin='skin4', hair='buzz', hair_c='gray', top='shirt', top_c='teal
               shoe_c='brown_d', acc=['apron', 'mustache'], apron_c='white', wide=True, seed=50)
 BARBER_T = dict(BARBER, thought=True, top_c='red', hair_c='gray_d', acc=['apron', 'mustache_big', 'brows'],
                 seed=51)
+
+# fase 4: parque (corredor de t-shirt, faixa na cabeça; no pensamento, cabelo espetado e cores fortes)
+HERO_PARK = dict(skin='skin3', hair='short', hair_c='ink', top='shirt', top_c='teal', short_sleeve=True,
+                 legs_c='gray_d', shoe_c='orange', hat='headband', hat_c='red', acc=['watch'], h=0, seed=50)
+HERO_PARK_T = dict(HERO_PARK, thought=True, hair='spiky', top_c='cyan', seed=51)

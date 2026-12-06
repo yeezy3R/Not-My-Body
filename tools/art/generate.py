@@ -47,6 +47,10 @@ def characters():
     save(ch.render(specs.HERO_SALON_T_MIDDLE, 'thought', 1.0), 'Characters', 'hero_salon_thought_middle.png')
     save(ch.render(specs.BARBER, 'real', .4), 'Characters', 'npc_barber.png')
     save(ch.render(specs.BARBER_T, 'thought', 1.0), 'Characters', 'npc_barber_thought.png')
+    # fase 4: parque (13 frames: slide no 12; a versão suja de lama é a do real depois da poça)
+    save(ch.render(specs.HERO_PARK, 'real', .5, slide=True), 'Characters', 'hero_park.png')
+    save(ch.render(specs.HERO_PARK, 'real', .5, slide=True, mud=True), 'Characters', 'hero_park_muddy.png')
+    save(ch.render(specs.HERO_PARK_T, 'thought', 1.0, slide=True), 'Characters', 'hero_park_thought.png')
 
 
 def backgrounds():
@@ -69,11 +73,16 @@ def props():
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
                     ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money),
-                    ('coat_rack', pr.coat_rack), ('cap', pr.cap)]:
+                    ('coat_rack', pr.coat_rack), ('cap', pr.cap),
+                    ('park_bush', pr.park_bush), ('park_bench', pr.park_bench), ('fountain', pr.fountain),
+                    ('tree_branch', pr.tree_branch), ('car', pr.car), ('finish_arch', pr.finish_arch),
+                    ('mud_puddle', pr.mud_puddle), ('stamina_icon', pr.stamina_icon)]:
         save(f(), S, name + '.png')
     save(pr.hands('bus'), S, 'hands_bus.png')
     save(pr.hands('bakery'), S, 'hands_bakery.png')
     save(pr.hands('salon'), S, 'hands_salon.png')
+    save(pr.hands('park'), S, 'hands_park.png')
+    save(strip([pr.bird_frame(0), pr.bird_frame(1)]), S, 'bird.png')
 
 
 def uis():

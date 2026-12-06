@@ -1,6 +1,7 @@
 """Parametric chibi character generator. 24x32 frames, facing right.
 
 Strip of 10 frames: 0-1 idle, 2-5 walk, 6 jump, 7 trip, 8 sit, 9 blush.
+(look: 10-11 sentado a olhar; slide: 13 frames, slide no 12.)
 """
 import random
 from pix import Cv, M, mrect, mpx, mline, mellipse, mrows, dil, edge_left, edge_bottom, strip
@@ -446,9 +447,48 @@ def draw_character(sp, pose):
     return cv
 
 
-def render(sp, mode=None, amt=1.0, look=False):
-    frames = [draw_character(sp, p) for p in make_poses(sp, look)]
+def slide_frame(sit):
+    """Frame 12 (Parque): a pose sentada, deitada para trás ~25 graus e encostada ao chão = slide."""
+    import numpy as np
+    from PIL import Image
+    img = Image.fromarray(sit.a, 'RGBA').rotate(25, resample=Image.NEAREST, center=(12, 26))
+    a = np.array(img)
+    rows = np.where(a[..., 3] > 0)[0]
+    shift = (FH - 2) - rows.max() if len(rows) else 0   # pés/rabo assentes no chão (linha 30)
+    out = Cv(FW, FH)
+    if shift >= 0:
+        out.a[shift:] = a[:FH - shift]
+    else:
+        out.a[:FH + shift] = a[-shift:]
+    return out
+
+
+def muddy(cv, seed=11):
+    """Salpicos de lama nos píxeis opacos: muitos da cintura para baixo, alguns na cara e no tronco."""
+    rnd = random.Random(seed)
+    a = cv.a
+    for y in range(a.shape[0]):
+        for x in range(a.shape[1]):
+            if a[y, x, 3] == 0 or tuple(a[y, x, :3]) == OUT:
+                continue
+            fy = (y % FH) / FH
+            chance = .55 if fy > .55 else .18
+            if rnd.random() < chance:
+                c = P['brown'] if rnd.random() < .6 else P['brown_d']
+                a[y, x, :3] = c
+    return cv
+
+
+def render(sp, mode=None, amt=1.0, look=False, slide=False, mud=False):
+    poses = make_poses(sp, look)
+    frames = [draw_character(sp, p) for p in poses]
+    if slide:
+        while len(frames) < 12:      # 10-11 repetem o sentado, para o slide ficar no índice 12
+            frames.append(frames[8])
+        frames.append(slide_frame(frames[8]))
     s = strip(frames)
+    if mud:
+        muddy(s)
     if mode:
         s.a = map_rgba(s.a, mode, amt)
     return s

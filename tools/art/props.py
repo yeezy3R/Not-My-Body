@@ -683,6 +683,8 @@ def hands(kind):
         skin = P['skin2']; sleeve = P['white']; cuff = P['white']; jacket = None
     elif kind == 'salon':
         skin = P['skin2']; sleeve = P['lilac']; cuff = P['lilac']
+    elif kind == 'park':
+        skin = P['skin3']; sleeve = P['teal']; cuff = P['teal']
     else:
         skin = P['skin1']; sleeve = P['lilac']; cuff = P['cream']
     for side in (-1, 1):
@@ -885,5 +887,135 @@ def cap():
     body(cv, brim, P['red_d'], sh=.2, hl=.2)
     cv.px(6, 1, P['yellow'])                       # botão no topo
     cv.fill(crown & mrect(cv.M(), 3, 3, 5, 4), P['white'])  # logótipo
+    cv.outline()
+    return cv
+
+
+# ------------------------------------------------------------ fase 4: parque
+def park_bush():
+    """Arbusto 24x14 (salta-se)."""
+    cv = Cv(24, 14)
+    m = cv.M()
+    for cx, cy, r in [(6, 9, 5), (12, 6, 6), (18, 9, 5), (12, 10, 5)]:
+        mellipse(m, cx, cy, r, r * .9)
+    m &= ~mrect(cv.M(), 0, 14, 23, 13)
+    body(cv, m, P['green'], sh=.3, hl=.3)
+    for x, y in [(8, 5), (14, 3), (17, 7)]:
+        cv.px(x, y, light(P['green'], .45))
+    cv.outline()
+    return cv
+
+
+def park_bench():
+    """Banco de jardim 32x18 (salta-se), de lado, com encosto."""
+    cv = Cv(32, 18)
+    legs = mrect(cv.M(), 3, 12, 4, 17) | mrect(cv.M(), 27, 12, 28, 17)
+    cv.fill(legs, P['gray_d'])
+    seat = mrect(cv.M(), 1, 9, 30, 11)
+    back = mrect(cv.M(), 1, 1, 30, 3) | mrect(cv.M(), 1, 5, 30, 6)
+    posts = mrect(cv.M(), 3, 1, 4, 9) | mrect(cv.M(), 27, 1, 28, 9)
+    cv.fill(posts, P['gray_d'])
+    body(cv, back, P['brown_l'], sh=.25, hl=.25)
+    body(cv, seat, P['brown_l'], sh=.25, hl=.25)
+    cv.outline()
+    return cv
+
+
+def fountain():
+    """Bebedouro 16x21 (salta-se): coluna de pedra com taça e repuxo."""
+    cv = Cv(16, 21)
+    col = mrect(cv.M(), 5, 8, 10, 20)
+    bowl = mellipse(cv.M(), 7.5, 7, 7, 3) & ~mrect(cv.M(), 0, 0, 15, 4)
+    body(cv, col, P['gray'], sh=.25, hl=.25)
+    body(cv, bowl, P['gray_l'], sh=.25, hl=.3)
+    jet = mline(cv.M(), [(9, 5), (10, 1), (12, 3)], 1)
+    cv.fill(jet, P['cyan'])
+    cv.outline()
+    return cv
+
+
+def tree_branch():
+    """Árvore 48x64 com um ramo baixo atravessado (passa-se a deslizar).
+    O ramo está centrado no x 24 (pivô) e a parte de baixo fica a ~24 px do chão; o tronco fica à direita, atrás."""
+    cv = Cv(48, 64)
+    trunk = mrect(cv.M(), 37, 16, 42, 63)
+    branch = mpoly(cv.M(), [(4, 34), (38, 30), (38, 36), (6, 39)])
+    leaves = cv.M()
+    for cx, cy, r in [(36, 10, 10), (26, 14, 8), (44, 14, 6), (8, 33, 5), (16, 31, 4)]:
+        mellipse(leaves, cx, cy, r, r * .85)
+    body(cv, trunk, P['brown'], sh=.3, hl=.2)
+    body(cv, branch, P['brown'], sh=.3, hl=.25)
+    body(cv, leaves, P['green_d'], sh=.25, hl=.35)
+    cv.outline()
+    return cv
+
+
+def bird_frame(f):
+    """Pássaro 16x12 a voar para a esquerda; f 0 = asa em cima, 1 = asa em baixo."""
+    cv = Cv(16, 12)
+    b = mellipse(cv.M(), 8, 6.5, 5, 3)
+    head = mellipse(cv.M(), 4, 5, 2.5, 2.5)
+    tail = mpoly(cv.M(), [(12, 5), (15, 3), (15, 7)])
+    wing = mpoly(cv.M(), [(6, 5), (11, 5), (10, 0)]) if f == 0 else mpoly(cv.M(), [(6, 7), (11, 7), (10, 11)])
+    body(cv, b | head | tail, P['gray_d'], sh=.25, hl=.3)
+    body(cv, wing, P['gray'], sh=.2, hl=.3)
+    cv.px(3, 4, P['white']); cv.px(3, 5, OUT)
+    cv.fill(mpoly(cv.M(), [(1, 5), (-1, 6), (1, 7)]), P['orange'])
+    cv.outline()
+    return cv
+
+
+def car():
+    """Carro 64x32 de lado, virado para a direita, porta ao meio (x ~26-40)."""
+    cv = Cv(64, 32)
+    shell = mpoly(cv.M(), [(2, 14), (14, 13), (22, 3), (44, 3), (54, 13), (62, 15), (62, 25), (2, 25)])
+    body(cv, shell, P['red'], sh=.3, hl=.3)
+    win = mpoly(cv.M(), [(24, 6), (32, 6), (32, 13), (18, 13)]) | mpoly(cv.M(), [(35, 6), (43, 6), (50, 13), (35, 13)])
+    cv.fill(win, mix(P['cyan'], P['white'], .4))
+    cv.fill(mrect(cv.M(), 33, 6, 34, 24), shade(P['red'], .35))       # pilar / porta
+    cv.fill(mrect(cv.M(), 37, 16, 39, 16), P['gray_l'])              # puxador
+    cv.fill(mrect(cv.M(), 58, 16, 61, 18), P['yellow'])              # farol
+    for cx in (14, 50):
+        w = mellipse(cv.M(), cx, 25, 6, 6)
+        cv.fill(w, P['gray_d'])
+        cv.fill(mellipse(cv.M(), cx, 25, 2.5, 2.5), P['gray_l'])
+    cv.outline()
+    return cv
+
+
+def finish_arch():
+    """Arco da meta 80x64: dois postes e faixa aos quadrados no topo."""
+    cv = Cv(80, 64)
+    posts = mrect(cv.M(), 2, 10, 6, 63) | mrect(cv.M(), 73, 10, 77, 63)
+    body(cv, posts, P['gray_l'], sh=.25, hl=.2)
+    banner = mrect(cv.M(), 0, 2, 79, 13)
+    cv.fill(banner, P['white'])
+    for y in range(3, 13):
+        for x in range(1, 79):
+            if ((x // 4) + (y - 3) // 4) % 2:
+                cv.px(x, y, OUT)
+    cv.outline()
+    return cv
+
+
+def mud_puddle():
+    """Poça de lama 32x6 (situação do Parque)."""
+    cv = Cv(32, 6)
+    m = mellipse(cv.M(), 15.5, 3, 14.5, 2.2) | mellipse(cv.M(), 25, 2.5, 5, 1.6)
+    c = P['brown_d']
+    cv.fill(m, c)
+    cv.fill(mrect(cv.M(), 7, 2, 12, 2) & m, light(c, .3)); cv.px(20, 2, light(c, .5))
+    cv.outline()
+    return cv
+
+
+def stamina_icon():
+    """Sapatilha 12x12 (ícone da barra de stamina)."""
+    cv = Cv(12, 12)
+    shoe = mpoly(cv.M(), [(1, 5), (5, 5), (6, 7), (11, 8), (11, 10), (1, 10)])
+    body(cv, shoe, P['orange'], sh=.3, hl=.3)
+    cv.fill(mrect(cv.M(), 1, 10, 11, 10), P['white'])
+    for x in (2, 5, 8):
+        cv.px(x, 1 + x // 3, P['yellow'])
     cv.outline()
     return cv

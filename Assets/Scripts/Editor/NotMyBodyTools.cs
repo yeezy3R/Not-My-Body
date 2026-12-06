@@ -52,12 +52,13 @@ public static class NotMyBodyTools
         ["croissant_monster"] = new Vector2Int(48, 48),
         ["baguette_monster"] = new Vector2Int(48, 48),
         ["faucet"] = new Vector2Int(32, 32),
+        ["bird"] = new Vector2Int(16, 12),
     };
 
     private static readonly HashSet<string> CenterPivot = new()
     {
         "bread_monster", "croissant_monster", "baguette_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
-        "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "seat_arrow",
+        "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "hands_park", "seat_arrow",
     };
 
     public static Vector2Int? FrameSize(string path)
