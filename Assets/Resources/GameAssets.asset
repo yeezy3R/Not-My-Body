@@ -666,6 +666,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 26eb256e742d1a94b8e8c02db1df8a39, type: 3}
   - name: music_menu
     clip: {fileID: 8300000, guid: 172d3c71ad11be34e88ce934ab69fedd, type: 3}
+  - name: music_park
+    clip: {fileID: 8300000, guid: 3d5fc841ca2c21641a81abe3551557d3, type: 3}
   - name: music_real
     clip: {fileID: 8300000, guid: 589f4b11831d6814792b8fc8ced0c1d3, type: 3}
   - name: music_salon
@@ -674,10 +676,14 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 6b248285b5ad00540b3642320378062d, type: 3}
   - name: bubble_pop
     clip: {fileID: 8300000, guid: 8a124a81f7d02a04786117272f66335c, type: 3}
+  - name: car_door
+    clip: {fileID: 8300000, guid: b09be3c447e0ba44cb611c052faa75d8, type: 3}
   - name: cash
     clip: {fileID: 8300000, guid: a3d24fcd0141cb747bd9f10720ffc622, type: 3}
   - name: click
     clip: {fileID: 8300000, guid: dd55f973912d0e148826897adb626dd6, type: 3}
+  - name: crowd_loop
+    clip: {fileID: 8300000, guid: 0c96bbf7b314a94408b5c6176444518f, type: 3}
   - name: crumb_spit
     clip: {fileID: 8300000, guid: a5a8e9de2707d554baa5a994163834db, type: 3}
   - name: damage
@@ -706,10 +712,16 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 3a3a7fac5cb216a41922ca8550483c51, type: 3}
   - name: shame_up
     clip: {fileID: 8300000, guid: 2dfcecc8de1a02a4686b1b6a0f000c7f, type: 3}
+  - name: slide
+    clip: {fileID: 8300000, guid: 046965754635a89488fbd8beb5e57312, type: 3}
   - name: snip
     clip: {fileID: 8300000, guid: cd1f157a393818a468d14f2b4a308be8, type: 3}
+  - name: splash_mud
+    clip: {fileID: 8300000, guid: 063be66ad2dd87b468d9cea287f3b074, type: 3}
   - name: splat
     clip: {fileID: 8300000, guid: 528a5b208ef08b540830782d64c7535f, type: 3}
+  - name: sprint
+    clip: {fileID: 8300000, guid: 03f378e3fce4a5d48a3bf04cecacb6cb, type: 3}
   - name: stamp
     clip: {fileID: 8300000, guid: 6e082ad7a3c30674484e24a8f65fa470, type: 3}
   - name: tick

@@ -265,5 +265,32 @@ END = dict(
     order=["J"],
 )
 
-LOOPS = [MENU, BUS, BAKERY, REAL, SOON, SALON]
+
+# ---------------------------------------------------------------- fase 4: parque (maratona, mais acelerada)
+_park_a = "A5 . E5 A5 C6 . B5 A5 | G5 . D5 G5 B5 . A5 G5 | F5 . C5 F5 A5 . G5 F5 | E5 . G#5 . B5 . E6 ."
+_park_dr = rep("K h s h K K s h", 3) + " | K h s h K s S S"
+PARK = dict(
+    name="music_park", bpm=168, seed=44, lowpass=9000,
+    echo=dict(beats=0.5, fb=0.2, mix=0.1),
+    channels=dict(pulse1=dict(LEAD, duty=0.25, decay=0.1, sustain=0.5),
+                  pulse2=dict(PAD, duty=0.25, vol=0.17), triangle=dict(BASS, vol=0.55, gate=0.75),
+                  noise=dict(DRUM, vol=0.32)),
+    sections=dict(
+        A1=dict(bars=4, pulse1=_park_a,
+                pulse2=stabs("A4+3+7", "G4+4+7", "F4+4+7", "E4+4+7"),
+                triangle=bounce("A2", "G2", "F2", "E2"), noise="Kc" + _park_dr[1:]),
+        A2=dict(bars=4,
+                pulse1="C6 B5 A5 E5 C6 B5 A5 E5 | B5 A5 G5 D5 B5 A5 G5 D5 | A5 G5 F5 C5 A5 G5 F5 C5 | G#5 . B5 . E6 - - -",
+                pulse2=stabs("A4+3+7", "G4+4+7", "F4+4+7", "E4+4+7"),
+                triangle=bounce("A2", "G2", "F2", "E2"), noise=_park_dr),
+        B=dict(bars=4,
+               pulse1="D5 . F5 . A5 . F5 D5 | E5 . G5 . B5 . G5 E5 | C5 . E5 . A5 . E5 C5 | E5 E5 E5 E5 G#5 G#5 B5 B5",
+               pulse2=stabs("D4+3+7", "E4+3+7", "A3+3+7", "E4+4+7"),
+               triangle=bounce("D2", "E2", "A1", "E2"),
+               noise=rep("K . K s K . K s", 3) + " | K s K s s s S S"),
+    ),
+    order=["A1", "A2", "B", "A2"],
+)
+
+LOOPS = [MENU, BUS, BAKERY, REAL, SOON, SALON, PARK]
 JINGLES = [WIN, LOSE, END]

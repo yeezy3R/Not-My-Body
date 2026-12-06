@@ -340,6 +340,63 @@ def cash():
     return buf
 
 
+
+# ------------------------------------------------------------------ fase 4: parque
+def slide():
+    """Escorregar na terra: ruído filtrado a descer, 0.35 s."""
+    d = 0.35
+    n = secs(d); t = tt(n)
+    y = fft_filter(noise(n, rng(40)), lp=2600, hp=400)
+    y = y / np.std(y) * 0.35
+    y += 0.25 * sine(500 * 0.45 ** (t / d))
+    return y * att(n, 0.01) * (1 - t / d) ** 1.2
+
+
+def splash_mud():
+    """Pé dentro da lama: splat grave e húmido."""
+    buf = np.zeros(secs(0.55))
+    n = secs(0.4); t = tt(n)
+    place(buf, fft_filter(noise(n, rng(41)), lp=900) * np.exp(-t / 0.09) * att(n, 0.002) * 3, 0)
+    place(buf, 0.8 * sine(55 + 120 * np.exp(-t / 0.05)) * np.exp(-t / 0.12), 0)
+    for at, f in ((0.1, 700), (0.17, 950), (0.26, 600)):
+        m = secs(0.05); u = tt(m)
+        place(buf, 0.3 * sine(f * (1 + 0.6 * u / 0.05)) * np.exp(-u / 0.015), at)
+    return buf
+
+
+def crowd_loop():
+    """Multidão a correr: murmúrio + passos (8 por segundo), 1 s em loop."""
+    n = SR; t = tt(n)
+    r = rng(42)
+    murmur = fft_filter(noise(n, r), lp=1400, hp=250, circular=True)
+    murmur /= np.std(murmur)
+    am = 1 + 0.3 * np.sin(2 * np.pi * 3 * t) + 0.2 * np.sin(2 * np.pi * 5 * t + 1)
+    ph = (t * 8) % 1
+    steps = np.exp(-ph / 0.05) * np.minimum(ph / 0.004, 1)
+    thud = fft_filter(noise(n, r), lp=350, circular=True)
+    thud /= np.std(thud)
+    return 0.45 * murmur * am + 0.8 * thud * steps
+
+
+def car_door():
+    """Porta do carro: thump e clique."""
+    buf = np.zeros(secs(0.4))
+    place(buf, thump(0.25, 120, 40, 0.07, 700, 0.6, seed=43), 0)
+    n = secs(0.03)
+    place(buf, 0.4 * sine(1800, n) * expd(n, 0.006), 0.05)
+    return buf
+
+
+def sprint():
+    """Arranque do sprint: whoosh curto a subir."""
+    d = 0.25
+    n = secs(d); t = tt(n)
+    y = fft_filter(noise(n, rng(44)), lp=5000, hp=900)
+    y = y / np.std(y) * 0.3 + 0.3 * pulse(300 * 2 ** (t / d), 0.25)
+    return y * att(n, 0.02) * (1 - t / d)
+
+
 ALL = [jump, land, trip, hit, shame_up, shame_down, click, hover, bubble_pop, whoosh_split,
        whoosh_merge, water_loop, splat, wilt, crumb_spit, roller_loop, roller_flip, seat, stamp,
-       zzz, wake, faucet, tick, gong, pause, damage, snip, word_throw, word_hit, word_block, cash]
+       zzz, wake, faucet, tick, gong, pause, damage, snip, word_throw, word_hit, word_block, cash,
+       slide, splash_mud, crowd_loop, car_door, sprint]
