@@ -33,7 +33,7 @@ public class SalonPhase : PhaseBase
     // O corte escolhido fica guardado para quando a luta se repete (salta a história).
     private static string cut = "mullet";
 
-    protected override string NextScene => GameFlow.ComingSoon;
+    protected override string NextScene => GameFlow.Park;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.ThoughtLeft;
     protected override string NameKey => "salon.name";
     protected override string HandsSprite => "hands_salon";

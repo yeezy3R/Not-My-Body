@@ -8,7 +8,7 @@ vergonha do dia a dia e o jogador controla o pensamento intrusivo num ecrã divi
 Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-my-body]]
 
 ## Em que ponto está
-- Código escrito: introdução (quarto, adormece → Autocarro), ciclo das fases, ecrã dividido, medidor de vergonha, Autocarro, Padaria, Cabeleireiro, menu,
+- Código escrito: introdução (quarto, adormece → Autocarro), ciclo das fases, ecrã dividido, medidor de vergonha, Autocarro, Padaria, Cabeleireiro, Parque (fase 4, em construção no branch `feat/fase4-parque`), menu,
   opções, pausa, Em breve, final, créditos, PT/EN.
 - Arte (59 PNG) e som (33 WAV) gerados por `tools/art/` e `tools/audio/`.
 - Testado com o bot: Autocarro → Padaria → Em breve correm do início ao fim sem erros.

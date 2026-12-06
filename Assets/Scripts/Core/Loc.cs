@@ -138,6 +138,17 @@ public static class Loc
         ["salon.r4cap"] = ("Cabelo: escondido debaixo de um boné", "Hair: hidden under a cap"),
         ["salon.r4"] = ("Cabelo: vai crescer... um dia", "Hair: it'll grow... someday"),
 
+        // Fase 4: parque
+        ["park.name"] = ("Fase 4 · O Parque", "Phase 4 · The Park"),
+        ["park.splash"] = ("*SPLASH*", "*SPLASH*"),
+        ["park.thought"] = ("Toda a gente viu. Vêm atrás de mim!", "Everyone saw. They're coming for me!"),
+        ["park.hint"] = ("Shift: correr · S: deslizar", "Shift: sprint · S: slide"),
+        ["park.outside"] = ("Pisou uma poça e foi para o carro. Ninguém correu atrás dele.", "Stepped in a puddle and went to the car. Nobody chased him."),
+        ["park.r1"] = ("Vergonha (pior momento): {0}%", "Embarrassment (worst moment): {0}%"),
+        ["park.r2"] = ("Lama: até às orelhas", "Mud: up to the ears"),
+        ["park.r3"] = ("Perseguidores reais: 0 (um cão, talvez)", "Actual chasers: 0 (a dog, maybe)"),
+        ["park.r4"] = ("Carro: precisa de ser lavado", "Car: needs a wash"),
+
         // Em breve e fim
         ["soon.title"] = ("Em breve", "Coming soon"),
         ["soon.salon"] = ("Cabeleireiro: pediste \"só as pontinhas\".", "Hair salon: you asked for \"just a trim\"."),

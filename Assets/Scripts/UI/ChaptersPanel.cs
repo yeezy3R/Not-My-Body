@@ -9,13 +9,14 @@ public static class ChaptersPanel
         ("bus.name", GameFlow.Bus),
         ("bakery.name", GameFlow.Bakery),
         ("salon.name", GameFlow.Salon),
+        ("park.name", GameFlow.Park),
     };
 
     public static GameObject Create(Transform parent, Action onBack)
     {
         var panel = UIKit.Panel(parent, "Chapters");
         panel.raycastTarget = true;
-        var rt = panel.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(340, 250));
+        var rt = panel.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(340, 288));
 
         UIKit.LocText(rt, "chapters.title", 26, UIKit.Ink).rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(0, -30), new Vector2(300, 40));
 

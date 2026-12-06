@@ -47,6 +47,14 @@ public static class DevAutoPlayHook
         EditorApplication.isPlaying = true;
     }
 
+    // Testar a fase 4 sem jogar as anteriores.
+    [MenuItem("Tools/Not My Body/Play: Parque")]
+    private static void PlayPark()
+    {
+        StartFrom("Park");
+        EditorApplication.isPlaying = true;
+    }
+
     [MenuItem("Tools/Not My Body/Menu Tour (bot)")]
     private static void Tour()
     {

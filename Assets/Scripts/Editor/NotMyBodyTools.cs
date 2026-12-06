@@ -202,6 +202,7 @@ public static class NotMyBodyTools
             (GameFlow.Bus, typeof(BusPhase)),
             (GameFlow.Bakery, typeof(BakeryPhase)),
             (GameFlow.Salon, typeof(SalonPhase)),
+            (GameFlow.Park, typeof(ParkPhase)),
             (GameFlow.ComingSoon, typeof(ComingSoonScreen)),
             (GameFlow.Credits, typeof(CreditsScreen)),
         };
