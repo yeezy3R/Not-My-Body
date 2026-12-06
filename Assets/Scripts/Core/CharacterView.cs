@@ -49,6 +49,9 @@ public class CharacterView : MonoBehaviour
 
     public void FaceRight(bool right) => Renderer.flipX = !right;
 
+    // Velocidade da animação de andar (o Parque acelera-a ao correr e em sprint).
+    public float WalkFps { get => walkFps; set => walkFps = value; }
+
     // Achata ou estica por um instante; volta sozinho ao normal.
     public void Squash(float x, float y) => squash = new Vector2(x, y);
 

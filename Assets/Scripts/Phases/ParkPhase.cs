@@ -6,8 +6,43 @@ using UnityEngine;
 // No pensamento (metade de BAIXO do ecrã), toda a gente o persegue e o parque vira maratona:
 // corre sozinho, salta (Espaço), desliza (S) e faz sprint (Shift) até chegar ao carro.
 // A lógica da corrida está no ParkRun; aqui monta-se o mundo, lêem-se os controlos e desenha-se.
+// O pensamento avança em +X: o herói está em x = run.D.
 public class ParkPhase : PhaseBase
 {
+    [Header("Corrida (ver ParkRun)")]
+    [SerializeField] private ParkRun.Settings runSettings = new();
+    [Tooltip("Distância até ao carro.")]
+    [SerializeField] private float goalDistance = 300f;
+
+    [Header("Pista")]
+    [Tooltip("Distância de cada obstáculo. Sem obstáculos seguidos: cada salto tem espaço para aterrar.")]
+    [SerializeField] private float[] obstacleD =
+        { 18, 32, 46, 58, 70, 80, 92, 104, 116, 128, 142, 154, 166, 178, 190, 202, 214, 222, 230, 244, 256, 266, 276, 286 };
+    [Tooltip("Tipo de cada obstáculo (mesma ordem). Os primeiros Branch (32) e Bird (58) estão sozinhos, para treinar o S.")]
+    [SerializeField] private ParkObstacle[] obstacleKind =
+    {
+        ParkObstacle.Bush, ParkObstacle.Branch, ParkObstacle.Bench, ParkObstacle.Bird, ParkObstacle.Bush, ParkObstacle.Fountain,
+        ParkObstacle.Branch, ParkObstacle.Bench, ParkObstacle.Fountain, ParkObstacle.Bird, ParkObstacle.Branch, ParkObstacle.Bush,
+        ParkObstacle.Bird, ParkObstacle.Bench, ParkObstacle.Branch, ParkObstacle.Fountain, ParkObstacle.Bush, ParkObstacle.Bench,
+        ParkObstacle.Bird, ParkObstacle.Branch, ParkObstacle.Fountain, ParkObstacle.Bird, ParkObstacle.Bush, ParkObstacle.Branch,
+    };
+
+    [Header("Pássaros")]
+    [Tooltip("Velocidade dos pássaros contra o herói.")]
+    [SerializeField] private float birdSpeed = 1.5f;
+    [Tooltip("A esta distância do herói, o pássaro começa a voar.")]
+    [SerializeField] private float birdWake = 14f;
+    [Tooltip("Altura do pássaro acima do chão.")]
+    [SerializeField] private float birdHeight = 1.3f;
+
+    [Header("Multidão")]
+    [SerializeField] private int crowdSize = 9;
+    [Tooltip("Quanto a câmara do pensamento olha para a frente do herói.")]
+    [SerializeField] private float cameraLead = 4f;
+
+    [Header("Juice")]
+    [SerializeField] private float hitStop = 0.06f;
+
     protected override string NextScene => GameFlow.ComingSoon;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.ThoughtBottom;
     protected override string NameKey => "park.name";
@@ -21,12 +56,33 @@ public class ParkPhase : PhaseBase
     // Mundo real: o parque tem 40 de largura; poça em x 8, carro em x 36 (a meta só existe no pensamento).
     private const float RealWidth = 40f, PuddleX = 8f, CarX = 36f, RealStart = 2f;
 
-    private CharacterView realHero;
+    private class Obstacle
+    {
+        public ParkObstacle kind;
+        public float d, halfW;
+        public SpriteRenderer sr;
+        public bool resolved, awake;
+    }
+
+    private ParkRun run;
+    private readonly List<Obstacle> obs = new();
+    private CharacterView realHero, thoughtHero;
     private readonly List<(CharacterView view, float x, float dir, float speed)> walkers = new();
-    private bool muddyFace;
+    private readonly List<(CharacterView view, float dx, float dy)> crowd = new();
+    private SpriteRenderer car, carArrow;
+    private StaminaBar stamina;
+    private bool muddyFace, wasSprinting, wasGrounded = true;
+    private float peakShame;
+    // O eu real a imitar o pensamento, em pequeno.
+    private float realX = PuddleX, realY, realVy, realTrip, realSlide;
+
+    private float ThoughtFloor => Floor;
+    private float CarD => goalDistance + 1.2f;
 
     protected override void Build()
     {
+        run = new ParkRun(runSettings);
+
         // --- Real: parque calmo, uma poça, pessoas a passear, o carro ao fundo.
         for (int i = 0; i < 2; i++)
             Fx.Spawn("park_real", realRoot, new Vector3(20 * i, 0, 0), -100, 320, 180, true);
@@ -47,16 +103,65 @@ public class ParkPhase : PhaseBase
         split.Real.MinX = 0; split.Real.MaxX = RealWidth; split.Real.TargetX = 10;
         split.Real.ViewOffset = 1f;
 
-        BuildThought();
+        BuildThought(rng);
     }
 
-    // Pensamento: o parque-maratona (a corrida vem na tarefa seguinte).
-    private void BuildThought()
+    // Pensamento: o parque-maratona, obstáculos, pássaros, a multidão e o carro com a meta.
+    private void BuildThought(System.Random rng)
     {
-        for (int i = -1; i < 3; i++)
+        int tiles = Mathf.CeilToInt((goalDistance + 60f) / 20f);
+        for (int i = -1; i < tiles; i++)
             Fx.Spawn("park_thought", thoughtRoot, new Vector3(20 * i, 0, 0), -100, 320, 180, true);
-        split.Thought.MinX = -20; split.Thought.MaxX = 60; split.Thought.TargetX = 10;
+        split.Thought.MinX = -20; split.Thought.MaxX = goalDistance + 30f; split.Thought.TargetX = cameraLead;
         split.Thought.ViewOffset = 0f; // mostra o chão da pista (a dica fica por baixo, na terra)
+
+        int n = Mathf.Min(obstacleD.Length, obstacleKind.Length);
+        for (int i = 0; i < n; i++)
+            obs.Add(SpawnObstacle(obstacleKind[i], obstacleD[i]));
+
+        // Meta atrás do carro; seta a piscar por cima do carro.
+        Fx.Spawn("finish_arch", thoughtRoot, new Vector3(CarD, ThoughtFloor, 0), -20, 80, 64);
+        car = Fx.Spawn("car", thoughtRoot, new Vector3(CarD, ThoughtFloor, 0), 5, 64, 32);
+        carArrow = Fx.Spawn("seat_arrow", thoughtRoot, new Vector3(CarD, ThoughtFloor + 3f, 0), 30, 16, 16);
+
+        thoughtHero = CharacterView.Create("hero_park_thought", thoughtRoot, new Vector3(0, ThoughtFloor, 0), 10);
+        thoughtHero.FaceRight(true);
+
+        // A multidão: três filas (as de trás um pouco acima e mais escuras), de braços no ar.
+        for (int i = 0; i < crowdSize; i++)
+        {
+            int row = i % 3;
+            var c = CharacterView.Create($"extra_{rng.Next(1, 15):00}", thoughtRoot, Vector3.zero, 8 - row);
+            c.FaceRight(true);
+            c.WalkFps = 16f;
+            c.Set(CharacterView.Pose.Walk);
+            if (row > 0) c.Renderer.color = Color.Lerp(Color.white, new Color(0.75f, 0.6f, 0.8f), row * 0.35f);
+            crowd.Add((c, -(i / 3) * 0.9f - row * 0.35f, row * 0.3f));
+        }
+        PlaceThought();
+    }
+
+    private Obstacle SpawnObstacle(ParkObstacle kind, float d)
+    {
+        var o = new Obstacle { kind = kind, d = d };
+        switch (kind)
+        {
+            case ParkObstacle.Bush: o.sr = Fx.Spawn("park_bush", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 24, 14); break;
+            case ParkObstacle.Bench: o.sr = Fx.Spawn("park_bench", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 32, 18); break;
+            case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 16, 21); break;
+            case ParkObstacle.Branch: o.sr = Fx.Spawn("tree_branch", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break;
+            case ParkObstacle.Bird:
+                o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight, 0), 15, 16, 12);
+                break;
+        }
+        // Zona de choque: um pouco mais estreita que o desenho (perdoa os raspões).
+        o.halfW = kind switch
+        {
+            ParkObstacle.Branch => 0.9f,
+            ParkObstacle.Bird => 0.4f,
+            _ => o.sr.sprite.bounds.extents.x * 0.8f,
+        };
+        return o;
     }
 
     protected override Vector2 BubbleAnchor() => RealViewport(realHero.transform.position + Vector3.up * 2.2f);
@@ -88,8 +193,7 @@ public class ParkPhase : PhaseBase
         realHero.Set(CharacterView.Pose.Blush);
         realHero.Squash(1.35f, 0.7f);
         split.Real.Shake(0.3f, 0.15f);
-        var mud = new Color(0.45f, 0.3f, 0.18f);
-        Fx.Burst("dust", realHero.transform.position + Vector3.up * 0.3f, 16, mud, 5f, 14f, 0.6f, Vector2.up, 140f);
+        Fx.Burst("dust", realHero.transform.position + Vector3.up * 0.3f, 16, Mud, 5f, 14f, 0.6f, Vector2.up, 140f);
         muddyFace = true;
         StartCoroutine(RedFace());
         yield return story.Caption(Loc.T("park.splash"), 0.7f);
@@ -99,6 +203,8 @@ public class ParkPhase : PhaseBase
         yield return new WaitForSeconds(0.8f);
         foreach (var w in walkers) w.view.FaceRight(w.dir > 0);
     }
+
+    private static readonly Color Mud = new(0.45f, 0.3f, 0.18f);
 
     // Cara (e corpo) a pulsar de vergonha até o minijogo começar.
     private IEnumerator RedFace()
@@ -112,8 +218,120 @@ public class ParkPhase : PhaseBase
         realHero.Renderer.color = Color.white;
     }
 
-    // Pessoas a passear no real (sempre calmas: ninguém persegue ninguém).
+    protected override void StartMinigame()
+    {
+        muddyFace = false;
+        realHero.Set(CharacterView.Pose.Walk);
+        stamina = StaminaBar.Create(story.Canvas);
+        AudioManager.Loop("crowd_loop", true);
+    }
+
     private void Update()
+    {
+        UpdateWalkers();
+        if (carArrow) carArrow.transform.localPosition = new Vector3(CarD, ThoughtFloor + 3.1f + Mathf.Sin(Time.time * 6f) * 0.25f, 0);
+        // Só corre durante o minijogo: o Shift premido na história não gasta stamina (risco 3 do plano).
+        if (!Playing) return;
+        float dt = Time.deltaTime;
+
+        float prevD = run.D;
+        bool slid = false, jumped = false;
+        if (Controls.SlidePressed()) slid = run.Slide();
+        else if (Controls.JumpPressed()) jumped = run.Jump();
+        run.Step(dt, Controls.SprintHeld());
+
+        if (jumped)
+        {
+            AudioManager.Sfx("jump");
+            thoughtHero.Squash(0.7f, 1.35f);
+            realVy = 4.5f;
+        }
+        if (slid)
+        {
+            AudioManager.Sfx("slide");
+            thoughtHero.Squash(1.3f, 0.8f);
+            realSlide = 0.35f;
+            Fx.Burst("dust", thoughtHero.transform.position, 5, Color.white, 3f, 0f, 0.35f, Vector2.left, 60f);
+        }
+        if (run.Grounded && !wasGrounded)
+        {
+            AudioManager.Sfx("land", 0.6f);
+            thoughtHero.Squash(1.3f, 0.75f);
+            Fx.Burst("dust", thoughtHero.transform.position, 4, Color.white, 2.5f, 0f, 0.35f);
+        }
+        wasGrounded = run.Grounded;
+        if (run.Sprinting && !wasSprinting) AudioManager.Sfx("sprint", 0.8f);
+        wasSprinting = run.Sprinting;
+        if (run.Sprinting && Random.value < dt * 20f)
+            Fx.Burst("dust", thoughtHero.transform.position, 1, new Color(1, 1, 1, 0.8f), 2f, 0f, 0.3f, Vector2.left, 40f);
+
+        UpdateObstacles(prevD, dt);
+
+        shame.Set(run.Shame);
+        peakShame = Mathf.Max(peakShame, run.Shame);
+        AudioManager.Loop("crowd_loop", true, 0.85f + run.Shame * 0.45f);
+        stamina.Value = run.Stamina;
+        stamina.Locked = run.SprintLocked;
+
+        UpdateReal(dt);
+        PlaceThought();
+
+        if (run.Caught) Fail();
+        else if (run.D >= goalDistance) Won = true;
+    }
+
+    private void UpdateObstacles(float prevD, float dt)
+    {
+        foreach (var o in obs)
+        {
+            // Os pássaros acordam ao aproximar-se e voam contra o herói, a bater as asas.
+            if (o.kind == ParkObstacle.Bird)
+            {
+                if (!o.awake && o.d - run.D < birdWake) o.awake = true;
+                if (o.awake && !o.resolved) o.d -= birdSpeed * dt;
+                o.sr.transform.localPosition = new Vector3(o.d, ThoughtFloor + birdHeight + Mathf.Sin(Time.time * 8f + o.d) * 0.08f, 0);
+                var frames = GameAssets.Frames("bird", 16, 12, 2);
+                o.sr.sprite = frames[(int)(Time.time * 10f + o.d) % frames.Length];
+            }
+            if (o.resolved) continue;
+            // Colisão por intervalo: um fotograma lento não deixa atravessar o obstáculo (risco 1 do plano).
+            if (ParkRun.Crossed(prevD, run.D, o.d, o.halfW) && ParkRun.Hits(o.kind, run.Y, run.Sliding))
+            {
+                o.resolved = true;
+                if (run.Trip()) Tripped(o);
+            }
+            else if (run.D > o.d + o.halfW)
+            {
+                o.resolved = true;
+                run.CleanDodge();
+                Fx.Burst("star", o.sr.transform.position + Vector3.up, 5, new Color(1f, 0.95f, 0.4f), 5f, 4f, 0.5f);
+            }
+        }
+    }
+
+    // Tropeção: lento um instante, a multidão aproxima-se, a câmara treme; no real, uma escorregadela.
+    private void Tripped(Obstacle o)
+    {
+        AudioManager.Sfx("trip");
+        thoughtHero.Set(CharacterView.Pose.Trip);
+        thoughtHero.Squash(1.3f, 0.7f);
+        split.Thought.Shake(0.25f, 0.2f);
+        realTrip = 0.5f;
+        if (o.kind == ParkObstacle.Bird) Fx.Burst("dust", o.sr.transform.position, 8, new Color(0.6f, 0.6f, 0.65f), 4f, 6f, 0.5f);
+        Fx.Burst("star", thoughtHero.transform.position + Vector3.up * 1.8f, 5, new Color(1f, 0.6f, 0.5f), 4f, 0f, 0.45f);
+        o.sr.enabled = o.kind != ParkObstacle.Bird; // o pássaro foge
+        StartCoroutine(HitStop());
+    }
+
+    private IEnumerator HitStop()
+    {
+        Time.timeScale = 0.05f;
+        yield return new WaitForSecondsRealtime(hitStop);
+        if (!PauseMenu.Paused) Time.timeScale = 1f;
+    }
+
+    // Pessoas a passear no real (sempre calmas: ninguém persegue ninguém).
+    private void UpdateWalkers()
     {
         for (int i = 0; i < walkers.Count; i++)
         {
@@ -126,10 +344,43 @@ public class ParkPhase : PhaseBase
         }
     }
 
-    protected override void StartMinigame()
+    // O eu real faz jogging pelo parque ao ritmo do pensamento e imita em pequeno.
+    private void UpdateReal(float dt)
     {
-        muddyFace = false;
-        realHero.Set(CharacterView.Pose.Walk);
+        float target = Mathf.Lerp(PuddleX + 0.5f, CarX - 2.2f, Mathf.Clamp01(run.D / goalDistance));
+        realX = Mathf.MoveTowards(realX, target, dt * 3f);
+        realVy -= 40f * dt;
+        realY = Mathf.Max(0f, realY + realVy * dt);
+        realTrip -= dt;
+        realSlide -= dt;
+        realHero.transform.localPosition = new Vector3(realX, Floor + realY, 0);
+        if (realTrip > 0) realHero.Set(CharacterView.Pose.Trip);
+        else if (realSlide > 0) realHero.Set(CharacterView.Pose.Slide);
+        else if (realY > 0.01f) realHero.Set(CharacterView.Pose.Jump);
+        else realHero.Set(CharacterView.Pose.Walk);
+        split.Real.TargetX = realX;
+    }
+
+    private void PlaceThought()
+    {
+        thoughtHero.transform.localPosition = new Vector3(run.D, ThoughtFloor + run.Y, 0);
+        if (run.Stunned) thoughtHero.Set(CharacterView.Pose.Trip);
+        else if (run.Sliding) thoughtHero.Set(CharacterView.Pose.Slide);
+        else if (!run.Grounded) thoughtHero.Set(CharacterView.Pose.Jump);
+        else thoughtHero.Set(CharacterView.Pose.Walk);
+        thoughtHero.WalkFps = run.Sprinting ? 18f : 13f;
+
+        // A multidão: x = herói - distância; aos saltinhos, metade de braços no ar a cada instante.
+        float front = run.D - run.Gap;
+        for (int i = 0; i < crowd.Count; i++)
+        {
+            var (view, dx, dy) = crowd[i];
+            float bob = Mathf.Abs(Mathf.Sin(Time.time * 11f + i * 1.7f)) * 0.25f;
+            view.transform.localPosition = new Vector3(front + dx, ThoughtFloor + dy + bob, 0);
+            bool armsUp = ((int)(Time.time * 4f) + i) % 2 == 0;
+            view.Set(armsUp ? CharacterView.Pose.Jump : CharacterView.Pose.Walk);
+        }
+        split.Thought.TargetX = run.D + cameraLead;
     }
 
     protected override IEnumerator Victory() { yield break; }
