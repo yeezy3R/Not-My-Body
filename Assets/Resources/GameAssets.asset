@@ -605,6 +605,9 @@ MonoBehaviour:
   - name: tree_branch
     frames:
     - {fileID: 21300000, guid: 616c371475dc9444a915c1748b3595ac, type: 3}
+  - name: tree_branch_b
+    frames:
+    - {fileID: 21300000, guid: c55ae4860bd140418d5bd27e6b073454, type: 3}
   - name: waiting_chair
     frames:
     - {fileID: 21300000, guid: ac798eab43288d245b14fba10c44ca03, type: 3}
