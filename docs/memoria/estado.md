@@ -16,6 +16,7 @@ Design: `docs/design.md` · Horário: `docs/jam.md` · Plano: [[2026-12-04-not-m
 - Parque, arte (2026-12-07, por testar no jogo): fonte em pedra com musgo (`Props/fountain.png`, de imagem do Simão, PPU 26 no `ArtImporter`, não gerada; confirmar licença antes de publicar); pedras no lugar dos arbustos (`park_rock`, `_b`, `_c`; enum continua `Bush`); herói cansado e ansioso (`tired` em `specs.HERO_PARK`).
 - Parque, juice (2026-12-07, por testar): no pensamento, lama em baixo e pegadas (`ParkPhase.Footprint`; o real sem pegadas); apanhado → nuvem de pancadaria 1.8 s (`ParkPhase.FightCloud`, `fight_cloud.png`).
 - Menus testados com Tools > Not My Body > Menu Tour (bot): opções, PT/EN, créditos, pausa, final.
+- Opções (2026-12-07, por testar): sem "Ecrã inteiro"; botão "Controlos" abre `ControlsPanel` só com as teclas da fase atual (pela cena ativa; no menu só as gerais), colunas teclado / comando / ação. Veio do `feat/controlos` (cherry-pick), mas saiu da pausa: está dentro das Opções.
 - Juice no Autocarro: pausa no choque do rolo, piscar invulnerável, partículas. Rolo menor, começa ao fundo.
 - Fim de cada fase: relatório e segue sozinho para a próxima (sem "Jogar de novo"; repetir é pela pausa).
 - Falta: alguém jogar à mão (sensação dos saltos, dificuldade), fonte em pixel (opcional), builds.

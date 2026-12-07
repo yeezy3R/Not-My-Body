@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Painel de opções, usado no menu e na pausa: música, efeitos, língua e ecrã inteiro.
+// Painel de opções, usado no menu e na pausa: música, efeitos, língua e controlos.
 public static class OptionsPanel
 {
     public static GameObject Create(Transform parent, Action onBack)
@@ -20,28 +20,31 @@ public static class OptionsPanel
         UIKit.LocText(rt, "opt.sfx", 16, UIKit.Ink, TextAnchor.MiddleLeft).rectTransform.Place(new Vector2(0.5f, 1f), new Vector2(-90, -114), new Vector2(120, 24));
         UIKit.Slider(rt, AudioManager.SfxVolume, v => { AudioManager.SfxVolume = v; }, new Vector2(150, 24)).GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(70, -114), new Vector2(150, 24));
 
-        Action refresh = null; // etiqueta do ecrã inteiro (não é LocLabel), atualizada à mão
         var lang = UIKit.Button(rt, "opt.lang", () =>
         {
             Loc.Current = Loc.Current == Loc.Lang.PT ? Loc.Lang.EN : Loc.Lang.PT;
-            refresh?.Invoke();
         }, new Vector2(260, 32));
         lang.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0, -156), new Vector2(260, 32));
 
-#if !UNITY_WEBGL
-        Text fsLabel = null;
-        var fs = UIKit.Button(rt, "opt.fullscreen", () =>
+        // Controlos: abre por cima das opções (como filho, para a pausa o fechar junto com elas)
+        // e mostra só as teclas da fase que se está a jogar.
+        Button controls = null;
+        controls = UIKit.Button(rt, "opt.controls", () =>
         {
-            Screen.fullScreen = !Screen.fullScreen;
-            // O valor só muda no frame seguinte: mostra já o novo estado.
-            fsLabel.text = $"{Loc.T("opt.fullscreen")}: {Loc.T(!Screen.fullScreen ? "opt.on" : "opt.off")}";
+            var hidden = new System.Collections.Generic.List<GameObject>();
+            foreach (Transform c in rt)
+                if (c.gameObject.activeSelf) { hidden.Add(c.gameObject); c.gameObject.SetActive(false); }
+            panel.enabled = false;
+            GameObject sub = null;
+            sub = ControlsPanel.Create(rt, () =>
+            {
+                UnityEngine.Object.Destroy(sub);
+                foreach (var g in hidden) g.SetActive(true);
+                panel.enabled = true;
+                UIKit.Select(controls);
+            });
         }, new Vector2(260, 32));
-        fs.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0, -194), new Vector2(260, 32));
-        fsLabel = fs.GetComponentInChildren<Text>();
-        UnityEngine.Object.Destroy(fsLabel.GetComponent<LocLabel>());
-        refresh = () => fsLabel.text = $"{Loc.T("opt.fullscreen")}: {Loc.T(Screen.fullScreen ? "opt.on" : "opt.off")}";
-        refresh();
-#endif
+        controls.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0, -194), new Vector2(260, 32));
 
         var back = UIKit.Button(rt, "ui.back", onBack, new Vector2(160, 32));
         back.GetComponent<RectTransform>().Place(new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(160, 32));

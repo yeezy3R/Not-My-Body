@@ -36,7 +36,7 @@ minijogo no pensamento (o "eu real" imita em pequeno: salto = pulinho, dano = tr
    A multidão corre à mesma velocidade e só se aproxima quando ele tropeça; o medidor mostra a distância (cheio = apanhado:
    saltam-lhe todos para cima). Ganha ao entrar no carro (arco da meta atrás do carro).
 5. Sala de aula e Apresentação: ecrã **"Em breve"** (imagem + frase cada).
-5. Menu, opções (música, efeitos, língua PT/EN, ecrã inteiro), pausa (Esc) e créditos.
+5. Menu, opções (música, efeitos, língua PT/EN, controlos da fase atual), pausa (Esc) e créditos.
 5. Fim da demo: mensagem final "Nem tudo corre como queremos…".
 
 ## Controlos
