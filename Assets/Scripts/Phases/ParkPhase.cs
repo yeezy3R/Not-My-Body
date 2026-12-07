@@ -34,6 +34,12 @@ public class ParkPhase : PhaseBase
     [SerializeField] private float birdWake = 14f;
     [Tooltip("Altura do pássaro acima do chão.")]
     [SerializeField] private float birdHeight = 1.3f;
+    [Tooltip("Quanto acima da cabeça o pássaro anda no céu antes de descer e depois de voltar a subir.")]
+    [SerializeField] private float birdSky = 5f;
+    [Tooltip("A esta distância à frente do herói o pássaro já está em baixo, à altura da cabeça.")]
+    [SerializeField] private float birdLowAhead = 2f;
+    [Tooltip("Distância que o pássaro leva a voltar ao céu depois de passar pelo herói.")]
+    [SerializeField] private float birdClimb = 5f;
 
     [Header("Multidão")]
     [SerializeField] private int crowdSize = 9;
@@ -62,7 +68,8 @@ public class ParkPhase : PhaseBase
         public ParkObstacle kind;
         public float d, halfW;
         public SpriteRenderer sr;
-        public bool resolved, awake;
+        public bool resolved, awake, dead;
+        public float y, vy;  // pássaro morto: altura acima do chão e velocidade a cair
     }
 
     private ParkRun run;
@@ -159,7 +166,7 @@ public class ParkPhase : PhaseBase
             case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 20, 21); break;
             case ParkObstacle.Branch: o.sr = Fx.Spawn(branchCount++ % 2 == 0 ? "tree_branch" : "tree_branch_b", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break; // pinheiro e árvore torcida, alternados
             case ParkObstacle.Bird:
-                o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight, 0), 15, 16, 12);
+                o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight + birdSky, 0), 15, 16, 12); // começa no céu
                 break;
         }
         // Zona de choque: um pouco mais estreita que o desenho (perdoa os raspões).
@@ -292,21 +299,14 @@ public class ParkPhase : PhaseBase
     {
         foreach (var o in obs)
         {
-            // Os pássaros acordam ao aproximar-se e voam contra o herói, a bater as asas.
-            if (o.kind == ParkObstacle.Bird)
-            {
-                if (!o.awake && o.d - run.D < birdWake) o.awake = true;
-                if (o.awake && !o.resolved) o.d -= birdSpeed * dt;
-                o.sr.transform.localPosition = new Vector3(o.d, ThoughtFloor + birdHeight + Mathf.Sin(Time.time * 8f + o.d) * 0.08f, 0);
-                var frames = GameAssets.Frames("bird", 16, 12, 2);
-                o.sr.sprite = frames[(int)(Time.time * 10f + o.d) % frames.Length];
-            }
+            if (o.kind == ParkObstacle.Bird) UpdateBird(o, dt);
             if (o.resolved) continue;
             // Colisão por intervalo: um fotograma lento não deixa atravessar o obstáculo (risco 1 do plano).
             if (ParkRun.Crossed(prevD, run.D, o.d, o.halfW) && ParkRun.Hits(o.kind, run.Y, run.Sliding))
             {
                 o.resolved = true;
                 if (run.Trip()) Tripped(o);
+                if (o.kind == ParkObstacle.Bird) KillBird(o); // mesmo já atordoado: o pássaro não fica no ar
             }
             else if (run.D > o.d + o.halfW)
             {
@@ -325,10 +325,52 @@ public class ParkPhase : PhaseBase
         thoughtHero.Squash(1.3f, 0.7f);
         split.Thought.Shake(0.25f, 0.2f);
         realTrip = 0.5f;
-        if (o.kind == ParkObstacle.Bird) Fx.Burst("dust", o.sr.transform.position, 8, new Color(0.6f, 0.6f, 0.65f), 4f, 6f, 0.5f);
         Fx.Burst("star", thoughtHero.transform.position + Vector3.up * 1.8f, 5, new Color(1f, 0.6f, 0.5f), 4f, 0f, 0.45f);
-        o.sr.enabled = o.kind != ParkObstacle.Bird; // o pássaro foge
         StartCoroutine(HitStop());
+    }
+
+    // Pássaro: dorme no céu (fora do ecrã); quando o herói se aproxima voa contra ele, desce em mergulho até à
+    // altura da cabeça, passa e volta a subir. A altura vem só da distância ao herói (ParkRun.BirdLift),
+    // por isso está sempre em baixo quando se cruzam. Morto: cai a rodar e fica de barriga para o ar no chão.
+    private void UpdateBird(Obstacle o, float dt)
+    {
+        var t = o.sr.transform;
+        if (o.dead)
+        {
+            if (o.y > 0f)
+            {
+                o.vy -= 30f * dt;
+                o.y = Mathf.Max(0f, o.y + o.vy * dt);
+                t.Rotate(0f, 0f, 720f * dt);
+                if (o.y <= 0f)
+                {
+                    t.localRotation = Quaternion.Euler(0f, 0f, 180f); // de barriga para o ar
+                    Fx.Burst("dust", thoughtRoot.position + new Vector3(o.d, ThoughtFloor, 0), 6, new Color(0.75f, 0.72f, 0.7f), 3f, 3f, 0.4f, Vector2.up, 120f);
+                }
+            }
+            // Virado ao contrário, o pivô (em baixo) fica em cima: sobe meio desenho para assentar no chão.
+            float rest = o.y <= 0f ? 12f / 16f : 0f;
+            t.localPosition = new Vector3(o.d, ThoughtFloor + o.y + rest, 0);
+            return;
+        }
+        if (!o.awake && o.d - run.D < birdWake) o.awake = true;
+        if (o.awake) o.d -= birdSpeed * dt;
+        float rel = o.d - run.D;
+        float lift = ParkRun.BirdLift(rel, birdLowAhead, birdWake - 2f, birdClimb);
+        t.localPosition = new Vector3(o.d, ThoughtFloor + birdHeight + lift * birdSky + Mathf.Sin(Time.time * 8f + o.d) * 0.08f, 0);
+        // Bico para baixo a mergulhar, para cima a subir (o pássaro voa para a esquerda: ângulo positivo = bico em baixo).
+        t.localRotation = Quaternion.Euler(0f, 0f, (rel > 0f ? 1f : -1f) * 35f * Mathf.Sin(lift * Mathf.PI));
+        var frames = GameAssets.Frames("bird", 16, 12, 2);
+        o.sr.sprite = frames[(int)(Time.time * 10f + o.d) % frames.Length];
+    }
+
+    private void KillBird(Obstacle o)
+    {
+        o.dead = true;
+        o.y = Mathf.Max(0.01f, o.sr.transform.localPosition.y - ThoughtFloor);
+        o.vy = 4f; // um saltinho antes de cair
+        o.sr.sprite = GameAssets.Frames("bird", 16, 12, 2)[1];
+        Fx.Burst("dust", o.sr.transform.position, 10, new Color(0.85f, 0.85f, 0.9f), 4f, 5f, 0.5f); // penas
     }
 
     private IEnumerator HitStop()

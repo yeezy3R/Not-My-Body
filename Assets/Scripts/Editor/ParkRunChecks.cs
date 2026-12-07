@@ -28,6 +28,7 @@ public static class ParkRunChecks
             (nameof(HitsRules), HitsRules),
             (nameof(Crossed_BigStep), Crossed_BigStep),
             (nameof(CrowdFront_StaysOnScreen), CrowdFront_StaysOnScreen),
+            (nameof(BirdSwoop_LowAtHero), BirdSwoop_LowAtHero),
         };
         int ok = 0;
         foreach (var (name, run) in tests)
@@ -158,5 +159,19 @@ public static class ParkRunChecks
     {
         Check(Near(ParkRun.CrowdFront(100f, 8f, 93f, 1.2f), 94.2f, 0.001f), "multidão longe devia ficar na borda");
         Check(Near(ParkRun.CrowdFront(100f, 3f, 93f, 1.2f), 97f, 0.001f), "multidão perto fica no sítio real");
+    }
+
+    // O pássaro desce do céu, passa à altura da cabeça junto ao herói e volta a subir depois de passar.
+    private static void BirdSwoop_LowAtHero()
+    {
+        Check(ParkRun.BirdLift(20f, 2f, 12f, 5f) == 1f, "longe devia estar no céu");
+        Check(ParkRun.BirdLift(12f, 2f, 12f, 5f) == 1f, "no início da descida ainda está no céu");
+        float mid = ParkRun.BirdLift(7f, 2f, 12f, 5f);
+        Check(mid > 0f && mid < 1f, $"a meio da descida devia estar entre o céu e o chão ({mid})");
+        Check(ParkRun.BirdLift(2f, 2f, 12f, 5f) == 0f, "junto ao herói devia estar em baixo");
+        Check(ParkRun.BirdLift(0f, 2f, 12f, 5f) == 0f, "ao passar devia estar em baixo");
+        float up = ParkRun.BirdLift(-2.5f, 2f, 12f, 5f);
+        Check(up > 0f && up < 1f, $"depois de passar devia estar a subir ({up})");
+        Check(ParkRun.BirdLift(-5f, 2f, 12f, 5f) == 1f, "depois de subir volta ao céu");
     }
 }

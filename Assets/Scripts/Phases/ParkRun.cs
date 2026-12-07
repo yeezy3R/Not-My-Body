@@ -152,4 +152,12 @@ public class ParkRun
     // Onde desenhar a frente da multidão: no sítio real, mas nunca fora da borda esquerda da câmara.
     public static float CrowdFront(float d, float gap, float camLeft, float margin) =>
         Mathf.Max(d - gap, camLeft + margin);
+
+    // Quanto o pássaro está acima da altura da cabeça (0 = em baixo, 1 = no céu), pela distância à frente do herói:
+    // desce entre swoopFrom e lowAhead, fica em baixo até passar por ele e sobe de novo ao longo de climbOver.
+    public static float BirdLift(float rel, float lowAhead, float swoopFrom, float climbOver)
+    {
+        if (rel >= 0f) return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lowAhead, swoopFrom, rel));
+        return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(-rel / climbOver));
+    }
 }
