@@ -15,7 +15,7 @@ public class ArtImporter : AssetPostprocessor
         if (!assetPath.StartsWith("Assets/Art/")) return;
         var ti = (TextureImporter)assetImporter;
         ti.textureType = TextureImporterType.Sprite;
-        ti.spritePixelsPerUnit = 16;
+        ti.spritePixelsPerUnit = assetPath.EndsWith("/fountain.png") ? 26 : 16; // chafariz: mais detalhe, 39 px = 1.5 de altura
         ti.filterMode = FilterMode.Point;
         ti.textureCompression = TextureImporterCompression.Uncompressed;
         ti.mipmapEnabled = false;
@@ -53,12 +53,13 @@ public static class NotMyBodyTools
         ["baguette_monster"] = new Vector2Int(48, 48),
         ["faucet"] = new Vector2Int(32, 32),
         ["bird"] = new Vector2Int(16, 12),
+        ["fight_cloud"] = new Vector2Int(72, 60),
     };
 
     private static readonly HashSet<string> CenterPivot = new()
     {
         "bread_monster", "croissant_monster", "baguette_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
-        "zzz", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "hands_park", "seat_arrow",
+        "zzz", "fight_cloud", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "hands_park", "seat_arrow",
     };
 
     public static Vector2Int? FrameSize(string path)

@@ -308,10 +308,25 @@ def draw_character(sp, pose):
 
     # --- face
     face = pose['face']
+    if sp.get('tired') and face in ('normal', 'happy'):
+        face = 'tired'
     eye = OUT
     big = thought_style or sp.get('big_eyes', False)
     exs = [5, 9]
-    if face in ('surprised',):
+    if face == 'tired':   # cansado de correr e ansioso: sobrancelhas aflitas, pupilas pequenas, boca a ofegar
+        for ex in exs:
+            if big:
+                cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 6, X + ex + 1, Y + 8), P['white'])
+                cv.fill(mrect(M(FW, FH), X + ex, Y + 7, X + ex, Y + 8), eye)
+            else:
+                cv.fill(mrect(M(FW, FH), X + ex, Y + 7, X + ex + 1, Y + 8), eye)
+            cv.px(X + ex, Y + 9, skin_s); cv.px(X + ex + 1, Y + 9, skin_s)   # olheiras
+        cv.fill(mline(M(FW, FH), [(X + 4, Y + 5), (X + 6, Y + 4)]), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 8, Y + 4), (X + 10, Y + 5)]), OUT)
+        # boca aberta a ofegar, estreita em cima e com os cantos para baixo
+        cv.px(X + 8, Y + 10, OUT); cv.px(X + 9, Y + 10, OUT)
+        cv.px(X + 7, Y + 11, OUT); cv.px(X + 8, Y + 11, P['red']); cv.px(X + 9, Y + 11, P['red']); cv.px(X + 10, Y + 11, OUT)
+    elif face in ('surprised',):
         for ex in exs:
             mm = mrect(M(FW, FH), X + ex, Y + 5, X + ex + 1, Y + 8)
             cv.fill(mm, P['white']); cv.px(X + ex + 1, Y + 6, eye); cv.px(X + ex + 1, Y + 7, eye)
@@ -352,7 +367,7 @@ def draw_character(sp, pose):
             cv.px(X + bx, Y + 9, P['blush'])
         cv.px(X + 4, Y + 10, P['blush']); cv.px(X + 11, Y + 10, P['blush']) if False else None
         cv.px(X + 10, Y + 10, light(P['blush'], .3))
-    elif sp.get('rosy') or big:
+    elif sp.get('rosy') or big or face == 'tired':
         cv.px(X + 4, Y + 9, mix(skin, P['blush'], .5)); cv.px(X + 11, Y + 9, mix(skin, P['blush'], .5))
 
     if 'beard' in acc:
@@ -438,7 +453,7 @@ def draw_character(sp, pose):
     cv.outline(OUT)
 
     # sweat drop (after outline so it sits on top)
-    if face == 'blush':
+    if face == 'blush' or sp.get('tired'):
         sx, sy = X + 12, Y + 1
         for (a, b, c) in [(0, 0, OUT), (0, 1, P['cyan']), (-1, 2, P['cyan']), (0, 2, P['white']),
                           (1, 2, P['cyan']), (0, 3, P['cyan']), (-1, 1, OUT), (1, 1, OUT),
@@ -463,16 +478,20 @@ def slide_frame(sit):
     return out
 
 
-def muddy(cv, seed=11):
-    """Salpicos de lama nos píxeis opacos: muitos da cintura para baixo, alguns na cara e no tronco."""
+def muddy(cv, seed=11, low=False):
+    """Salpicos de lama nos píxeis opacos: muitos da cintura para baixo, alguns na cara e no tronco.
+    low=True (pensamento): só em baixo, pernas e sapatos quase tapados."""
     rnd = random.Random(seed)
     a = cv.a
     for y in range(a.shape[0]):
         for x in range(a.shape[1]):
             if a[y, x, 3] == 0 or tuple(a[y, x, :3]) == OUT:
                 continue
-            fy = (y % FH) / FH
-            chance = .55 if fy > .55 else .18
+            fy = y % FH
+            if low:
+                chance = .9 if fy >= 23 else .3 if fy >= 20 else 0
+            else:
+                chance = .55 if fy / FH > .55 else .18
             if rnd.random() < chance:
                 c = P['brown'] if rnd.random() < .6 else P['brown_d']
                 a[y, x, :3] = c
@@ -488,7 +507,7 @@ def render(sp, mode=None, amt=1.0, look=False, slide=False, mud=False):
         frames.append(slide_frame(frames[8]))
     s = strip(frames)
     if mud:
-        muddy(s)
+        muddy(s, low=mud == 'low')
     if mode:
         s.a = map_rgba(s.a, mode, amt)
     return s

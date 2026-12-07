@@ -529,9 +529,17 @@ MonoBehaviour:
     frames:
     - {fileID: -8674170376558216945, guid: 65829b195e0056c43a8ffb2cc6592d01, type: 3}
     - {fileID: 6550435508710598499, guid: 65829b195e0056c43a8ffb2cc6592d01, type: 3}
+  - name: fight_cloud
+    frames:
+    - {fileID: 5697202666457133448, guid: e2e1cf0cc3e9b0e4e99d6b9d48bdca7c, type: 3}
+    - {fileID: -1473414758, guid: e2e1cf0cc3e9b0e4e99d6b9d48bdca7c, type: 3}
+    - {fileID: 320483787, guid: e2e1cf0cc3e9b0e4e99d6b9d48bdca7c, type: 3}
   - name: finish_arch
     frames:
     - {fileID: 21300000, guid: 28d46d27f26b83c46bc6cc0fdb696711, type: 3}
+  - name: footprint
+    frames:
+    - {fileID: 21300000, guid: 7ce01609c3d092c40b7f9ea8e6c834bf, type: 3}
   - name: fountain
     frames:
     - {fileID: 21300000, guid: 88bda13b809af5045b90aa91da6b9f65, type: 3}
@@ -580,9 +588,15 @@ MonoBehaviour:
   - name: park_bench
     frames:
     - {fileID: 21300000, guid: 39f6fa4b786bcb143b5de9eba3303fea, type: 3}
-  - name: park_bush
+  - name: park_rock
     frames:
     - {fileID: 21300000, guid: 10c70f4fff8c29e489086e1ba437333c, type: 3}
+  - name: park_rock_b
+    frames:
+    - {fileID: 21300000, guid: 3c5697a543b541c42bf0f6424889fd61, type: 3}
+  - name: park_rock_c
+    frames:
+    - {fileID: 21300000, guid: 449d98c5fd2917a48bbcb413ad3a238e, type: 3}
   - name: refund_money
     frames:
     - {fileID: 21300000, guid: be8ca7c08eb1644448a3c6fcdf1fc599, type: 3}

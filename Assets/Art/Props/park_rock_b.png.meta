@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 10c70f4fff8c29e489086e1ba437333c
+guid: 3c5697a543b541c42bf0f6424889fd61
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2284180002767867159
-    second: park_bush_0
+      213: -9077272971521007317
+    second: park_rock_b_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: park_bush_0
+      name: park_rock_b_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 24
-        height: 14
+        height: 15
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9e278fbb366fc40e0800000000000000
-      internalID: -2284180002767867159
+      spriteID: b216c3b635c070280800000000000000
+      internalID: -9077272971521007317
       vertices: []
       indices: 
       edges: []

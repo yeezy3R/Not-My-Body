@@ -892,18 +892,47 @@ def cap():
 
 
 # ------------------------------------------------------------ fase 4: parque
-def park_bush():
-    """Arbusto 24x14 (salta-se)."""
-    cv = Cv(24, 14)
-    m = cv.M()
-    for cx, cy, r in [(6, 9, 5), (12, 6, 6), (18, 9, 5), (12, 10, 5)]:
-        mellipse(m, cx, cy, r, r * .9)
-    m &= ~mrect(cv.M(), 0, 14, 23, 13)
-    body(cv, m, P['green'], sh=.3, hl=.3)
-    for x, y in [(8, 5), (14, 3), (17, 7)]:
-        cv.px(x, y, light(P['green'], .45))
+def _rock(shape, light_f, dark_f, cracks):
+    """Pedra 24x15 (salta-se) em facetas: corpo médio, faces de cima claras, faces na sombra e fendas."""
+    cv = Cv(24, 15)
+    mid = mix(P['gray'], P['gray_d'], .5)
+    m = mpoly(cv.M(), shape)
+    cv.fill(m, mid)
+    for f in light_f:
+        cv.fill(mpoly(cv.M(), f) & m, P['gray'])
+    for f in dark_f:
+        cv.fill(mpoly(cv.M(), f) & m, P['gray_d'])
+    top = edge_top(m)
+    cv.fill(top & mrect(cv.M(), 0, 0, 13, 14), P['gray_l'])           # brilho na aresta de cima, à esquerda
+    cv.fill(edge_bottom(m), mix(P['gray_d'], OUT, .35))
+    for c in cracks:
+        cv.fill(mline(cv.M(), c) & m, mix(P['gray_d'], OUT, .5))
     cv.outline()
     return cv
+
+
+def park_rock():
+    """Pedra bicuda."""
+    return _rock([(1, 13), (2, 8), (6, 6), (9, 1), (15, 2), (18, 6), (22, 9), (22, 13)],
+                 [[(2, 8), (6, 6), (9, 1), (12, 7), (7, 10)], [(9, 1), (15, 2), (12, 7)]],
+                 [[(12, 7), (15, 2), (18, 6), (22, 9), (22, 13), (14, 13)]],
+                 [[(12, 7), (14, 13)], [(7, 10), (8, 13)], [(18, 9), (20, 10)]])
+
+
+def park_rock_b():
+    """Dois blocos encostados."""
+    return _rock([(1, 13), (1, 6), (4, 3), (10, 2), (13, 5), (17, 4), (21, 6), (22, 13)],
+                 [[(1, 6), (4, 3), (10, 2), (11, 6), (4, 7)], [(13, 5), (17, 4), (21, 6), (16, 8)]],
+                 [[(11, 6), (13, 5), (16, 8), (15, 13), (11, 13)], [(16, 8), (21, 6), (22, 13), (18, 13)]],
+                 [[(11, 6), (12, 13)], [(1, 6), (4, 7), (11, 6)], [(5, 10), (7, 11)]])
+
+
+def park_rock_c():
+    """Pedregulho redondo e rachado."""
+    return _rock([(2, 13), (1, 9), (4, 4), (9, 2), (16, 3), (20, 7), (22, 11), (21, 13)],
+                 [[(1, 9), (4, 4), (9, 2), (16, 3), (11, 7), (5, 8)]],
+                 [[(11, 7), (16, 3), (20, 7), (22, 11), (21, 13), (13, 13)]],
+                 [[(11, 7), (9, 10), (11, 13)], [(11, 7), (14, 8), (17, 7)], [(5, 8), (4, 11)]])
 
 
 def park_bench():
@@ -918,38 +947,6 @@ def park_bench():
     body(cv, back, P['brown_l'], sh=.25, hl=.25)
     body(cv, seat, P['brown_l'], sh=.25, hl=.25)
     cv.outline()
-    return cv
-
-
-def fountain():
-    """Chafariz 20x21 (salta-se): pé de pedra, taça larga com água e repuxo que cai em arco para os dois lados."""
-    cv = Cv(20, 21)
-    stone, water = P['gray_l'], P['cyan']
-    base = mrect(cv.M(), 5, 19, 14, 20) | mrect(cv.M(), 6, 18, 13, 18)
-    col = mrect(cv.M(), 8, 12, 11, 17)
-    bowl = mellipse(cv.M(), 9.5, 10, 9.4, 3.2) & ~mrect(cv.M(), 0, 0, 19, 8)
-    body(cv, base, stone, sh=.3, hl=.25)
-    body(cv, col, P['gray'], sh=.3, hl=.3)
-    cv.fill(mrect(cv.M(), 9, 13, 9, 16), light(P['gray'], .3))          # risco de luz na coluna
-    body(cv, bowl, stone, sh=.3, hl=.35)
-    pool = mellipse(cv.M(), 9.5, 9.6, 7.6, 1.4) & bowl
-    cv.fill(pool, water)
-    cv.fill(pool & edge_top(pool), light(water, .45))
-    spout = mrect(cv.M(), 9, 6, 10, 8)
-    cv.fill(spout, P['gray'])
-    cv.outline()
-    # A água vem depois do contorno (sem linha escura): lê-se como jatos e não como uma gaiola.
-    deep = P['blue']
-    cv.fill(mrect(cv.M(), 9, 1, 10, 5), water)
-    for side in (-1, 1):
-        def X(dx):
-            return 9 - dx if side < 0 else 10 + dx
-        outer = [(X(0), 1), (X(2), 0), (X(4), 1), (X(6), 3), (X(7), 5), (X(8), 8)]
-        inner = [(X(1), 2), (X(3), 2), (X(5), 4), (X(6), 6), (X(6), 8)]
-        cv.fill(mline(cv.M(), outer, 1), water)
-        cv.fill(mline(cv.M(), inner, 1), deep)
-        cv.px(X(2), 0, light(water, .6)); cv.px(X(8), 9, light(water, .5))
-    cv.px(9, 0, light(water, .6)); cv.px(10, 0, light(water, .6))
     return cv
 
 
@@ -1089,6 +1086,71 @@ def mud_puddle():
     cv.fill(m, c)
     cv.fill(mrect(cv.M(), 7, 2, 12, 2) & m, light(c, .3)); cv.px(20, 2, light(c, .5))
     cv.outline()
+    return cv
+
+
+def footprint():
+    """Pegada de lama 6x3 (calcanhar atrás, sola à frente)."""
+    cv = Cv(6, 3)
+    cv.fill(mrect(cv.M(), 0, 1, 1, 2), P['brown_d'])
+    cv.fill(mrect(cv.M(), 3, 0, 4, 0) | mrect(cv.M(), 3, 1, 5, 2), P['brown_d'])
+    return cv
+
+
+def fight_cloud_frame(f):
+    """Nuvem de pancadaria 72x60 (Parque, apanhado): raios atrás, punhos e pernas de fora, nuvem aos tufos.
+    3 frames: os membros e os tufos mexem."""
+    cv = Cv(72, 60)
+    j = [0, 2, -2][f]
+    # raios amarelos de contorno vermelho nas diagonais
+    bolt = [(0, 0), (9, 4), (7, 7), (17, 13), (5, 10), (7, 7)]
+    for ox, oy, sx, sy in [(4, 8, 1, 1), (68, 8, -1, 1), (4, 52, 1, -1), (68, 52, -1, -1)]:
+        m = mpoly(cv.M(), [(ox + sx * x, oy + sy * y) for x, y in bolt])
+        cv.fill(dil(m, True), P['red_d'])
+        cv.fill(m, P['yellow'])
+
+    def part(m, c):
+        cv.fill(dil(m), OUT)
+        cv.fill(m, c)
+
+    def fist(a, hand, skin):
+        """Braço até um punho fechado: bloco com os 3 sulcos dos dedos em cima e o polegar de lado."""
+        part(mline(cv.M(), [a, (hand[0] + 2, hand[1] + 3)], 4), skin)
+        x, y = hand
+        part(mrect(cv.M(), x + 1, y, x + 7, y + 7) | mrect(cv.M(), x, y + 1, x + 8, y + 6), skin)
+        for fx in (x + 2, x + 4, x + 6):
+            cv.fill(mrect(cv.M(), fx, y, fx, y + 2), shade(skin, .35))
+        cv.fill(mrect(cv.M(), x + 2, y + 5, x + 6, y + 5), shade(skin, .35))      # polegar
+
+    def leg(a, b, trouser, shoe):
+        """Perna e bota em L: `shoe` é um polígono, com a sola mais escura na última aresta."""
+        part(mline(cv.M(), [a, b], 5), trouser)
+        part(mpoly(cv.M(), shoe), P['brown'])
+        cv.fill(mline(cv.M(), shoe[-2:], 2), P['brown_d'])
+
+    # punhos (em cima e em baixo à esquerda), pernas com botas (esquerda, direita, baixo)
+    fist((40, 20), (45 + j, 1), P['skin2'])
+    fist((22, 38), (3, 40 - j), P['skin3'])
+    leg((20, 28), (8, 24 + j), P['blue'], [(5, 20 + j), (11, 22 + j), (9, 31 + j), (2, 32 + j), (1, 28 + j), (4, 27 + j)])
+    leg((50, 28), (60, 25 - j), P['red_d'], [(66, 21 - j), (60, 23 - j), (62, 31 - j), (70, 33 - j), (70, 29 - j), (67, 28 - j)])
+    leg((37, 38), (39 - j, 50), P['green'], [(36 - j, 50), (42 - j, 49), (44 - j, 52), (49 - j, 53), (49 - j, 57), (37 - j, 57)])
+
+    k = [0, 1, -1][f]
+    bumps = [(36, 23, 12 + k), (26, 27, 9 - k), (47, 26, 9 - k), (21, 34, 7 + k), (30, 36, 9 - k),
+             (43, 36, 9 + k), (52, 33, 6 - k), (36, 30, 13)]
+    cloud = cv.M()
+    for cx, cy, r in bumps:
+        mellipse(cloud, cx, cy, r, r * .85)
+    cv.fill(dil(cloud, True), OUT)
+    cv.fill(cloud, P['gray_l'])
+    for cx, cy, r in bumps:                                                # topo claro de cada tufo
+        cv.fill(mellipse(cv.M(), cx - 1, cy - 2, r - 1.5, r * .85 - 2) & cloud, P['white'])
+    for pts in [[(29, 27), (27, 23), (31, 21), (35, 23)], [(40, 20), (45, 21), (46, 25), (43, 26)],
+                [(33, 36), (36, 39), (41, 38), (42, 34)], [(18, 30), (21, 28), (23, 31)], [(50, 31), (53, 29), (56, 32)]]:
+        cv.fill(mline(cv.M(), [(x + k, y) for x, y in pts]), P['gray_d'])   # redemoinhos
+    # riscos de impacto
+    for pts in [[(24, 3), (27, 9)], [(29, 2), (30, 8)], [(1, 15), (7, 18)], [(65, 44), (70, 47)], [(22, 52), (19, 57)]]:
+        cv.fill(mline(cv.M(), [(x, y + (j if f else 0) // 2) for x, y in pts]), OUT)
     return cv
 
 
