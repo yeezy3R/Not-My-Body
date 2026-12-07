@@ -60,8 +60,16 @@ public class ParkPhase : PhaseBase
     protected override string MinigameMusic => "music_park";
     protected override Color ThoughtClear => new(1f, 0.6f, 0.7f);
 
-    // Mundo real: o parque tem 40 de largura; poça em x 8, carro em x 36 (a meta só existe no pensamento).
-    private const float RealWidth = 40f, PuddleX = 8f, CarX = 36f, RealStart = 2f;
+    [Header("Real")]
+    [Tooltip("Quanto o eu real anda por cada unidade do pensamento (0.6 = 60%). Mais alto = corre mais depressa.")]
+    [SerializeField] private float realScale = 0.6f;
+
+    // Mundo real: poça em x 8; daí para a frente o eu real corre em sincronia com o pensamento
+    // (x real = poça + distância do pensamento x realScale), por isso chegam à porta do carro no mesmo instante.
+    private const float PuddleX = 8f, RealStart = 2f, ThoughtDoorOffset = 0.2f, RealDoorOffset = 0.3f;
+    private float RealX(float thoughtX) => PuddleX + thoughtX * realScale;
+    private float CarX => RealX(CarD - ThoughtDoorOffset) + RealDoorOffset;
+    private float RealWidth => CarX + 8f;
 
     private class Obstacle
     {
@@ -74,9 +82,10 @@ public class ParkPhase : PhaseBase
 
     private ParkRun run;
     private readonly List<Obstacle> obs = new();
-    private int branchCount;
+    private int branchCount, rockCount;
+    private static readonly string[] Rocks = { "park_rock", "park_rock_b", "park_rock_c" };
     private CharacterView realHero, thoughtHero;
-    private readonly List<(CharacterView view, float x, float dir, float speed)> walkers = new();
+    private readonly List<(CharacterView view, float x, float dir, float speed, float home)> walkers = new();
     private readonly List<(CharacterView view, float dx, float dy)> crowd = new();
     private SpriteRenderer car, carArrow, realCar;
     private StaminaBar stamina;
@@ -84,6 +93,8 @@ public class ParkPhase : PhaseBase
     private float peakShame;
     // O eu real a imitar o pensamento, em pequeno.
     private float realX = PuddleX, realY, realVy, realTrip, realSlide;
+    // Onde ficou a última pegada de lama (só no pensamento).
+    private float lastPrint;
 
     private float ThoughtFloor => Floor;
     private float CarD => goalDistance + 1.2f;
@@ -92,20 +103,21 @@ public class ParkPhase : PhaseBase
     {
         run = new ParkRun(runSettings);
 
-        // --- Real: parque calmo, uma poça, pessoas a passear, o carro ao fundo.
-        for (int i = 0; i < 2; i++)
+        // --- Real: parque calmo e comprido, uma poça, pessoas a passear ao longo do caminho, o carro ao fundo.
+        int realTiles = Mathf.CeilToInt(RealWidth / 20f) + 1;
+        for (int i = 0; i < realTiles; i++)
             Fx.Spawn("park_real", realRoot, new Vector3(20 * i, 0, 0), -100, 320, 180, true);
         Fx.Spawn("mud_puddle", realRoot, new Vector3(PuddleX, Floor - 0.05f, 0), -20, 32, 6);
         realCar = Fx.Spawn("car", realRoot, new Vector3(CarX, Floor, 0), -10, 64, 32);
         var rng = new System.Random(4);
-        float[] starts = { 13f, 19f, 25f, 30f };
-        for (int i = 0; i < starts.Length; i++)
+        int i2 = 0;
+        for (float home = 13f; home < CarX - 5f; home += 9f + (float)rng.NextDouble() * 6f, i2++)
         {
-            var w = CharacterView.Create($"extra_{rng.Next(1, 15):00}", realRoot, new Vector3(starts[i], Floor, 0), -5);
+            var w = CharacterView.Create($"extra_{rng.Next(1, 15):00}", realRoot, new Vector3(home, Floor, 0), -5);
             w.Set(CharacterView.Pose.Walk);
-            float dir = i % 2 == 0 ? -1f : 1f;
+            float dir = i2 % 2 == 0 ? -1f : 1f;
             w.FaceRight(dir > 0);
-            walkers.Add((w, starts[i], dir, 0.8f + 0.2f * i));
+            walkers.Add((w, home, dir, 0.8f + 0.2f * (i2 % 4), home));
         }
         realHero = CharacterView.Create("hero_park", realRoot, new Vector3(RealStart, Floor, 0), 5);
         realHero.FaceRight(true);
@@ -161,9 +173,9 @@ public class ParkPhase : PhaseBase
         var o = new Obstacle { kind = kind, d = d };
         switch (kind)
         {
-            case ParkObstacle.Bush: o.sr = Fx.Spawn("park_bush", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 24, 14); break;
+            case ParkObstacle.Bush: o.sr = Fx.Spawn(Rocks[rockCount++ % Rocks.Length], thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 24, 15); break; // "Bush" são pedras agora (o nome fica: a cena guarda o enum)
             case ParkObstacle.Bench: o.sr = Fx.Spawn("park_bench", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 32, 18); break;
-            case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 20, 21); break;
+            case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 25, 39); break;
             case ParkObstacle.Branch: o.sr = Fx.Spawn(branchCount++ % 2 == 0 ? "tree_branch" : "tree_branch_b", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break; // pinheiro e árvore torcida, alternados
             case ParkObstacle.Bird:
                 o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight + birdSky, 0), 15, 16, 12); // começa no céu
@@ -290,6 +302,7 @@ public class ParkPhase : PhaseBase
 
         UpdateReal(dt);
         PlaceThought();
+        if (run.Grounded && !run.Sliding) Footprint(run.D);
 
         if (run.Caught) Fail();
         else if (run.D >= goalDistance) Won = true;
@@ -380,25 +393,33 @@ public class ParkPhase : PhaseBase
         if (!PauseMenu.Paused) Time.timeScale = 1f;
     }
 
-    // Pessoas a passear no real (sempre calmas: ninguém persegue ninguém).
+    // Pessoas a passear no real (sempre calmas: ninguém persegue ninguém). Quando o enlameado passa
+    // a correr, param e ficam a olhar para ele.
     private void UpdateWalkers()
     {
+        bool running = Playing || Won;
         for (int i = 0; i < walkers.Count; i++)
         {
-            var (view, wx, dir, speed) = walkers[i];
-            if (view.Current != CharacterView.Pose.Walk) continue;
+            var (view, wx, dir, speed, home) = walkers[i];
+            if (running && realHero.Renderer.enabled && Mathf.Abs(realX - wx) < 3f)
+            {
+                view.Set(CharacterView.Pose.Idle);
+                view.FaceRight(realX > wx);
+                continue;
+            }
+            if (view.Current != CharacterView.Pose.Walk) { view.Set(CharacterView.Pose.Walk); view.FaceRight(dir > 0); }
             wx += dir * speed * Time.deltaTime;
-            if (wx < 11f || wx > 33f) { dir = -dir; view.FaceRight(dir > 0); }
+            if ((wx < home - 5f && dir < 0) || (wx > home + 5f && dir > 0)) { dir = -dir; view.FaceRight(dir > 0); }
             view.transform.localPosition = new Vector3(wx, Floor, 0);
-            walkers[i] = (view, wx, dir, speed);
+            walkers[i] = (view, wx, dir, speed, home);
         }
     }
 
-    // O eu real faz jogging pelo parque ao ritmo do pensamento e imita em pequeno.
+    // O eu real corre pelo parque em sincronia com o pensamento (mesmo sítio relativo do caminho)
+    // e imita em pequeno os saltos, deslizes e tropeções.
     private void UpdateReal(float dt)
     {
-        float target = Mathf.Lerp(PuddleX + 0.5f, CarX - 2.2f, Mathf.Clamp01(run.D / goalDistance));
-        realX = Mathf.MoveTowards(realX, target, dt * 3f);
+        realX = RealX(run.D);
         realVy -= 40f * dt;
         realY = Mathf.Max(0f, realY + realVy * dt);
         realTrip -= dt;
@@ -408,7 +429,21 @@ public class ParkPhase : PhaseBase
         else if (realSlide > 0) realHero.Set(CharacterView.Pose.Slide);
         else if (realY > 0.01f) realHero.Set(CharacterView.Pose.Jump);
         else realHero.Set(CharacterView.Pose.Walk);
+        realHero.WalkFps = run.Sprinting ? 18f : 14f;
+        // Pó nos pés e lama a saltar: a corrida também se nota cá fora.
+        if (realY < 0.01f && Random.value < dt * (run.Sprinting ? 14f : 5f))
+            Fx.Burst("dust", realHero.transform.position, 1, run.Sprinting ? new Color(1, 1, 1, 0.8f) : Mud, 2f, 1f, 0.3f, Vector2.left, 50f);
         split.Real.TargetX = realX;
+    }
+
+    // Pegadas de lama no chão, alternadas (pé de perto e pé de longe). Ficam lá até a fase acabar.
+    private void Footprint(float x)
+    {
+        const float every = 0.8f;
+        if (x - lastPrint < every) return;
+        lastPrint = x;
+        float foot = (int)(x / every) % 2 == 0 ? 0f : 0.12f;
+        Fx.Spawn("footprint", thoughtRoot, new Vector3(x - 0.2f, ThoughtFloor - 0.2f + foot, 0), -25, 6, 3);
     }
 
     private void PlaceThought()
@@ -436,7 +471,7 @@ public class ParkPhase : PhaseBase
         split.Thought.TargetX = run.D + cameraLead;
     }
 
-    // Apanhado: um a um, saltam-lhe para cima e fica um monte de gente com ele embrulhado por baixo.
+    // Apanhado: um a um, saltam-lhe para cima e o monte vira uma nuvem de pancadaria.
     protected override IEnumerator Caught()
     {
         thoughtHero.Set(CharacterView.Pose.Trip);
@@ -450,8 +485,35 @@ public class ParkPhase : PhaseBase
             yield return new WaitForSeconds(0.08f);
         }
         yield return new WaitForSeconds(0.35f);
+        yield return FightCloud(heroPos.x);
+    }
+
+    // A nuvem: tapa toda a gente, mexe (3 frames), abana o ecrã e solta pancadas, estrelas e pó.
+    private IEnumerator FightCloud(float x)
+    {
+        thoughtHero.Renderer.enabled = false;
+        foreach (var (view, _, _) in crowd) view.Renderer.enabled = false;
+        var frames = GameAssets.Frames("fight_cloud", 72, 60, 3, false);
+        var cloud = Fx.Spawn("fight_cloud", thoughtRoot, new Vector3(x, ThoughtFloor + 1.7f, 0), 40, 72, 60);
         split.Thought.Shake(0.35f, 0.3f);
-        yield return new WaitForSeconds(0.6f);
+        Fx.Burst("dust", cloud.transform.position, 20, Color.white, 6f, 2f, 0.5f);
+        float nextHit = 0f;
+        for (float t = 0; t < 1.8f; t += Time.deltaTime)
+        {
+            cloud.sprite = frames[(int)(t * 12f) % frames.Length];
+            float pop = Mathf.Min(1f, 0.4f + t * 5f) + Mathf.Sin(t * 30f) * 0.04f;
+            cloud.transform.localScale = new Vector3(pop, pop, 1f);
+            if (t >= nextHit)
+            {
+                nextHit += 0.22f;
+                AudioManager.Sfx("hit", 0.5f);
+                split.Thought.Shake(0.12f, 0.1f);
+                var at = cloud.transform.position + (Vector3)(Random.insideUnitCircle * 1.8f);
+                Fx.Burst("star", at, 3, new Color(1f, 0.9f, 0.4f), 5f, 4f, 0.4f);
+                Fx.Burst("dust", at, 3, Color.white, 3f, 0f, 0.4f);
+            }
+            yield return null;
+        }
     }
 
     private IEnumerator JumpOnto(CharacterView v, Vector3 target, int order)
@@ -478,20 +540,34 @@ public class ParkPhase : PhaseBase
         if (stamina) stamina.gameObject.SetActive(false); // a corrida acabou: a barra não fica no carro nem no relatório
         carArrow.enabled = false;
         foreach (var (view, _, _) in crowd) view.Set(CharacterView.Pose.Idle);
+        // Os dois (pensamento e real) andam juntos até à porta: o real segue o pensamento à escala,
+        // por isso chegam no mesmo fotograma.
         thoughtHero.Set(CharacterView.Pose.Walk);
-        float door = CarD - 0.2f;
-        while (thoughtHero.transform.localPosition.x < door)
+        realHero.Set(CharacterView.Pose.Walk);
+        realY = 0f; realVy = 0f; realTrip = 0f; realSlide = 0f;
+        float door = CarD - ThoughtDoorOffset;
+        float tx = thoughtHero.transform.localPosition.x;
+        while (tx < door)
         {
-            var p = thoughtHero.transform.localPosition;
-            thoughtHero.transform.localPosition = new Vector3(Mathf.MoveTowards(p.x, door, Time.deltaTime * 8f), ThoughtFloor, 0);
+            tx = Mathf.MoveTowards(tx, door, Time.deltaTime * 8f);
+            thoughtHero.transform.localPosition = new Vector3(tx, ThoughtFloor, 0);
+            realX = RealX(tx);
+            realHero.transform.localPosition = new Vector3(realX, Floor, 0);
+            Footprint(tx);
+            split.Real.TargetX = realX;
             yield return null;
         }
+        // Entram ao mesmo tempo: uma porta, dois carros a abanar.
         AudioManager.Sfx("car_door");
         thoughtHero.Renderer.enabled = false;
+        realHero.Renderer.enabled = false;
         car.transform.localScale = new Vector3(1.05f, 0.95f, 1f);
+        realCar.transform.localScale = new Vector3(1.05f, 0.95f, 1f);
         yield return new WaitForSeconds(0.3f);
         car.transform.localScale = Vector3.one;
+        realCar.transform.localScale = Vector3.one;
         Fx.Confetti(new Vector3(CarD, ThoughtFloor + 3.5f, 0) + thoughtRoot.position, 40);
+        // O do pensamento arranca a fundo; o real liga o motor (treme e deita fumo) e arranca no fim.
         float x = CarD, v = 0f;
         for (float t = 0; t < 1.5f; t += Time.deltaTime)
         {
@@ -501,30 +577,30 @@ public class ParkPhase : PhaseBase
             if (Random.value < Time.deltaTime * 25f)
                 Fx.Burst("dust", car.transform.position + Vector3.left * 1.8f, 1, Color.white, 2f, 0f, 0.4f, Vector2.left, 50f);
             split.Thought.TargetX = Mathf.Min(x, goalDistance + 20f);
+            RealEngine(t);
             yield return null;
         }
     }
 
-    // De volta ao real: entra no carro, todo enlameado, e vai-se embora.
+    // Motor ligado no carro real: abana um píxel e sai fumo do escape.
+    private void RealEngine(float t)
+    {
+        float shake = ((int)(t * 30f) % 2 == 0 ? 1f : 0f) / 16f;
+        realCar.transform.localPosition = new Vector3(CarX, Floor + shake, 0);
+        if (Random.value < Time.deltaTime * 10f)
+            Fx.Burst("dust", realCar.transform.position + new Vector3(-1.9f, 0.3f, 0), 1, new Color(0.8f, 0.8f, 0.85f, 0.8f), 1.5f, 1f, 0.5f, Vector2.left, 40f);
+    }
+
+    // De volta ao real: já está no carro, todo enlameado, e vai-se embora.
     protected override IEnumerator Ending()
     {
-        realHero.Set(CharacterView.Pose.Walk);
-        float door = CarX - 0.3f;
-        while (realX < door)
-        {
-            realX = Mathf.MoveTowards(realX, door, Time.deltaTime * 3f);
-            realHero.transform.localPosition = new Vector3(realX, Floor, 0);
-            split.Real.TargetX = realX;
-            yield return null;
-        }
-        AudioManager.Sfx("car_door");
-        realHero.Renderer.enabled = false;
-        yield return new WaitForSeconds(0.3f);
         float x = CarX;
         for (float t = 0; t < 1.2f; t += Time.deltaTime)
         {
             x += (2f + t * 8f) * Time.deltaTime;
             realCar.transform.localPosition = new Vector3(x, Floor, 0);
+            if (Random.value < Time.deltaTime * 20f)
+                Fx.Burst("dust", realCar.transform.position + Vector3.left * 1.9f, 1, Color.white, 2f, 0f, 0.4f, Vector2.left, 50f);
             yield return null;
         }
     }
