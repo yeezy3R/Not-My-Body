@@ -693,6 +693,43 @@ def _park(thought):
             d.ellipse([x - br + 3, FLOOR - br, x + br - 5, FLOOR - br + 5], fill=(*P['green_d'], 255))
         wrap(dbush, bx)
 
+    # árvores mais pequenas e de vários tipos no meio (entre os troncos grandes): redondas, pinheiros e abetos.
+    # Um pouco escurecidas para ficarem atrás, como se estivessem mais longe.
+    def depth(c, t=.3):
+        return mix(c, deep, t)
+
+    def round_tree(x, h, leaf, seed):
+        top = FLOOR - h
+        R(d, x - 2, top + h // 2, x + 2, FLOOR - 2, depth(P['brown']))
+        d.polygon([(x - 5, FLOOR - 1), (x - 2, FLOOR - 6), (x + 2, FLOOR - 6), (x + 5, FLOOR - 1)], fill=(*depth(P['brown']), 255))
+        r = max(8, h // 3)
+        cols = (depth(shade(leaf, .35)), depth(leaf), depth(light(leaf, .2)), depth(light(leaf, .45)))
+        clump(x, top + r, r, cols, seed)
+        clump(x - r // 2, top + r + r // 2, r * 2 // 3, cols, seed + 1)
+        clump(x + r // 2, top + r + r // 3, r * 2 // 3, cols, seed + 2)
+
+    def pine_tree(x, h, leaf, seed):
+        top = FLOOR - h
+        R(d, x - 1, top + h // 3, x + 1, FLOOR - 2, depth(P['brown_d'], .2))
+        dark, lit = depth(shade(leaf, .35)), depth(light(leaf, .2))
+        tiers = 4
+        for k in range(tiers):
+            t0 = top + k * (h * 2 // 3) // tiers
+            t1 = t0 + h // 4 + 2
+            half = 4 + k * 3
+            d.polygon([(x, t0), (x - half, t1), (x + half, t1)], fill=(*depth(leaf), 255))
+            d.polygon([(x + 1, t0 + 2), (x + half, t1), (x + 1, t1)], fill=(*dark, 255))
+            for sx in range(x - half, x + half, 3):   # serra por baixo
+                d.polygon([(sx, t1), (sx + 2, t1), (sx + 1, t1 + 2)], fill=(*(dark if sx > x else depth(leaf)), 255))
+            d.line([(x - 1, t0 + 3), (x - half + 2, t1 - 1)], fill=(*lit, 255))
+
+    mids = [(50, 'round', 56, P['green']), (110, 'pine', 70, mix(P['teal'], P['green_d'], .5)),
+            (166, 'round', 46, mix(P['lime'], P['green'], .5)), (232, 'pine', 62, mix(P['green'], P['green_d'], .4)),
+            (296, 'round', 52, mix(P['green_d'], P['teal'], .3))]
+    for i, (mx, kind, mh, leaf) in enumerate(mids):
+        f = round_tree if kind == 'round' else pine_tree
+        wrap(lambda x, f=f, mh=mh, leaf=leaf, i=i: f(x, mh, leaf, 500 + i * 10), mx)
+
     # troncos da frente: grossos, casca com riscos, bifurcam-se para dentro das copas
     tb, tl, td = P['brown'], mix(P['brown'], P['brown_l'], .55), mix(P['brown_d'], P['navy'], .2)
     trunks = [(18, 16), (82, 12), (138, 9), (196, 15), (262, 11)]

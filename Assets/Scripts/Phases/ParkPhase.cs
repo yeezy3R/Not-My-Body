@@ -67,6 +67,7 @@ public class ParkPhase : PhaseBase
 
     private ParkRun run;
     private readonly List<Obstacle> obs = new();
+    private int branchCount;
     private CharacterView realHero, thoughtHero;
     private readonly List<(CharacterView view, float x, float dir, float speed)> walkers = new();
     private readonly List<(CharacterView view, float dx, float dy)> crowd = new();
@@ -156,7 +157,7 @@ public class ParkPhase : PhaseBase
             case ParkObstacle.Bush: o.sr = Fx.Spawn("park_bush", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 24, 14); break;
             case ParkObstacle.Bench: o.sr = Fx.Spawn("park_bench", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 32, 18); break;
             case ParkObstacle.Fountain: o.sr = Fx.Spawn("fountain", thoughtRoot, new Vector3(d, ThoughtFloor, 0), 0, 20, 21); break;
-            case ParkObstacle.Branch: o.sr = Fx.Spawn("tree_branch", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break;
+            case ParkObstacle.Branch: o.sr = Fx.Spawn(branchCount++ % 2 == 0 ? "tree_branch" : "tree_branch_b", thoughtRoot, new Vector3(d, ThoughtFloor, 0), -5, 48, 64); break; // pinheiro e árvore torcida, alternados
             case ParkObstacle.Bird:
                 o.sr = Fx.Spawn("bird", thoughtRoot, new Vector3(d, ThoughtFloor + birdHeight, 0), 15, 16, 12);
                 break;

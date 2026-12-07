@@ -75,7 +75,7 @@ def props():
                     ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money),
                     ('coat_rack', pr.coat_rack), ('cap', pr.cap),
                     ('park_bush', pr.park_bush), ('park_bench', pr.park_bench), ('fountain', pr.fountain),
-                    ('tree_branch', pr.tree_branch), ('car', pr.car), ('finish_arch', pr.finish_arch),
+                    ('tree_branch', pr.tree_branch), ('tree_branch_b', pr.tree_branch_b), ('car', pr.car), ('finish_arch', pr.finish_arch),
                     ('mud_puddle', pr.mud_puddle), ('stamina_icon', pr.stamina_icon)]:
         save(f(), S, name + '.png')
     save(pr.hands('bus'), S, 'hands_bus.png')

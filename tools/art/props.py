@@ -972,19 +972,62 @@ def _leaf_ball(cv, bumps, base):
     return whole
 
 
+def _pine_tiers(cv, cx, tiers, base):
+    """Copa de pinheiro aos andares: cada andar é um triângulo com a borda de baixo em serra,
+    o lado esquerdo mais claro e o direito na sombra. tiers = [(topo, baixo, meia-largura), ...] de cima para baixo."""
+    dark, lit = shade(base, .35), light(base, .25)
+    whole = cv.M()
+    for top, bot, half in tiers:
+        tri = mpoly(cv.M(), [(cx, top), (cx - half, bot), (cx + half, bot)])
+        for x in range(int(cx - half), int(cx + half) + 1, 3):          # serra por baixo
+            mpoly(tri, [(x, bot), (x + 2, bot), (x + 1, bot + 2)])
+        whole |= tri
+    cv.fill(whole, base)
+    yy, xx = np.mgrid[0:cv.h, 0:cv.w]
+    cv.fill(whole & (xx > cx + 1), dark)
+    cv.fill(whole & (xx < cx - 2) & ((xx + yy) % 3 == 0), lit)          # agulhas claras à esquerda
+    for top, bot, half in tiers:                                          # sombra por baixo de cada andar
+        cv.fill(whole & (yy == bot) & (xx > cx + 1), shade(base, .5))
+    return whole
+
+
+def _low_branch(cv, c):
+    """O ramo baixo atravessado (passa-se a deslizar): do tronco (x ~36) até à ponta à esquerda (x 4),
+    com a parte de baixo a ~25 px do chão. Igual em todas as árvores do Parque."""
+    branch = mpoly(cv.M(), [(4, 34), (37, 30), (37, 36), (6, 39)]) | mline(cv.M(), [(20, 33), (16, 27)], 2)
+    body(cv, branch, c, sh=.3, hl=.25)
+
+
 def tree_branch():
-    """Árvore 48x64 de copa redonda aos tufos com um ramo baixo atravessado (passa-se a deslizar).
-    O ramo está centrado no x 24 (pivô) e a parte de baixo fica a ~24 px do chão; o tronco fica à direita, atrás."""
+    """Pinheiro 48x64 de tronco alto com um ramo baixo atravessado (passa-se a deslizar).
+    O ramo está centrado no x 24 (pivô); o tronco fica à direita, atrás."""
     cv = Cv(48, 64)
-    trunk = mrect(cv.M(), 36, 22, 42, 63) | mpoly(cv.M(), [(32, 63), (36, 56), (42, 56), (47, 63)])
+    trunk = mrect(cv.M(), 35, 14, 39, 63) | mpoly(cv.M(), [(31, 63), (35, 57), (39, 57), (43, 63)])
     body(cv, trunk, P['brown'], sh=.35, hl=.2)
-    cv.fill(mrect(cv.M(), 41, 22, 42, 60) & trunk, shade(P['brown'], .3))
-    for x, y in [(38, 30), (39, 41), (38, 50), (40, 35)]:
+    cv.fill(mrect(cv.M(), 39, 14, 39, 60) & trunk, shade(P['brown'], .3))
+    for x, y in [(36, 24), (37, 42), (36, 50)]:
         cv.fill(mrect(cv.M(), x, y, x, y + 3), P['brown_d'])
-    branch = mpoly(cv.M(), [(4, 34), (38, 30), (38, 36), (6, 39)]) | mline(cv.M(), [(20, 33), (17, 27)], 2)
-    body(cv, branch, P['brown'], sh=.3, hl=.25)
-    leaf = mix(P['green_d'], P['green'], .55)
-    _leaf_ball(cv, [(39, 18, 7), (27, 16, 9), (35, 8, 9), (23, 7, 6), (42, 10, 5), (32, 22, 7)], leaf)
+    _low_branch(cv, P['brown'])
+    pine = mix(P['teal'], P['green_d'], .55)
+    _pine_tiers(cv, 37, [(0, 8, 5), (3, 13, 7), (7, 18, 9), (11, 23, 10), (15, 28, 10)], pine)
+    _leaf_ball(cv, [(9, 32, 5), (15, 30, 4), (4, 34, 3)], pine)   # agulhas na ponta do ramo
+    cv.outline()
+    return cv
+
+
+def tree_branch_b():
+    """Árvore 48x64 de tronco alto, claro e torcido, com copa amarelada aos tufos e o mesmo ramo baixo."""
+    cv = Cv(48, 64)
+    bark = mix(P['gray_l'], P['brown_l'], .35)
+    trunk = (mline(cv.M(), [(37, 62), (39, 52), (35, 43), (38, 33), (35, 24), (37, 16)], 5)
+             | mpoly(cv.M(), [(31, 63), (36, 56), (41, 56), (45, 63)])
+             | mline(cv.M(), [(36, 20), (29, 13)], 3) | mline(cv.M(), [(38, 19), (44, 12)], 2))
+    body(cv, trunk, bark, sh=.35, hl=.25)
+    for x, y in [(37, 47), (38, 37), (36, 28), (39, 57)]:
+        cv.px(x, y, shade(bark, .35)); cv.px(x, y + 1, shade(bark, .35))
+    _low_branch(cv, bark)
+    leaf = mix(mix(P['lime'], P['yellow'], .3), P['green_d'], .3)
+    _leaf_ball(cv, [(30, 13, 9), (40, 12, 7), (35, 7, 6), (22, 16, 5), (45, 16, 3)], leaf)
     _leaf_ball(cv, [(9, 31, 6), (16, 28, 5), (4, 33, 4)], leaf)
     cv.outline()
     return cv
