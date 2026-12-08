@@ -1,7 +1,8 @@
 """Parametric chibi character generator. 24x32 frames, facing right.
 
 Strip of 10 frames: 0-1 idle, 2-5 walk, 6 jump, 7 trip, 8 sit, 9 blush.
-(look: 10-11 sentado a olhar; slide: 13 frames, slide no 12.)
+(look: 10-11 sentado a olhar; slide: 13 frames, slide no 12;
+ react: 15 frames, 12 repete o sentado, 13 sentado zangado, 14 sentado a julgar, todos a olhar para a frente.)
 """
 import random
 from pix import Cv, M, mrect, mpx, mline, mellipse, mrows, dil, edge_left, edge_bottom, strip
@@ -310,6 +311,8 @@ def draw_character(sp, pose):
     face = pose['face']
     if sp.get('tired') and face in ('normal', 'happy'):
         face = 'tired'
+    if sp.get('ashamed') and face == 'normal':
+        face = 'ashamed'
     eye = OUT
     big = thought_style or sp.get('big_eyes', False)
     exs = [5, 9]
@@ -337,6 +340,33 @@ def draw_character(sp, pose):
             px0 = X + ex - 1 if face == 'look_back' else X + ex
             cv.fill(mrect(M(FW, FH), px0, Y + 7, px0 + 1, Y + 8), eye)
         cv.px(X + 8, Y + 10, shade(skin, .6)); cv.px(X + 9, Y + 10, shade(skin, .6))
+    elif face == 'ashamed':   # com vergonha: olhos em baixo a fugir para trás, sobrancelhas aflitas, boca aos ziguezagues
+        for ex in exs:
+            if big:
+                cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 6, X + ex + 1, Y + 8), P['white'])
+                cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 7, X + ex, Y + 8), eye)
+            else:
+                cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 7, X + ex + 1, Y + 8), P['white'])
+                cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 8, X + ex, Y + 8), eye)
+        cv.fill(mline(M(FW, FH), [(X + 4, Y + 5), (X + 6, Y + 4)]), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 8, Y + 4), (X + 10, Y + 5)]), OUT)
+        cv.px(X + 7, Y + 11, OUT); cv.px(X + 8, Y + 10, OUT); cv.px(X + 9, Y + 11, OUT); cv.px(X + 10, Y + 10, OUT)
+    elif face == 'angry':   # zangado: sobrancelhas em V, olhos apertados a olhar em frente, boca para baixo
+        for ex in exs:
+            cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 7, X + ex + 1, Y + 8), P['white'])
+            cv.fill(mrect(M(FW, FH), X + ex, Y + 7, X + ex + 1, Y + 8), eye)
+        cv.fill(mline(M(FW, FH), [(X + 4, Y + 4), (X + 6, Y + 6)]), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 8, Y + 6), (X + 10, Y + 4)]), OUT)
+        cv.px(X + 7, Y + 11, OUT); cv.px(X + 8, Y + 10, OUT); cv.px(X + 9, Y + 10, OUT); cv.px(X + 10, Y + 11, OUT)
+        cv.px(X + 4, Y + 9, mix(skin, P['red'], .45)); cv.px(X + 11, Y + 9, mix(skin, P['red'], .45))
+    elif face == 'judge':   # a julgar: pálpebras pesadas, pupilas em baixo (de cima a baixo), uma sobrancelha no ar, meio sorriso
+        for ex in exs:
+            cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 7, X + ex + 1, Y + 8), P['white'])
+            cv.fill(mrect(M(FW, FH), X + ex, Y + 8, X + ex + 1, Y + 8), eye)
+            cv.fill(mrect(M(FW, FH), X + ex - 1, Y + 6, X + ex + 1, Y + 6), OUT)
+        cv.fill(mrect(M(FW, FH), X + 4, Y + 5, X + 6, Y + 5), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 8, Y + 4), (X + 9, Y + 3), (X + 10, Y + 3), (X + 11, Y + 4)]), OUT)
+        cv.px(X + 7, Y + 10, OUT); cv.px(X + 8, Y + 10, OUT); cv.px(X + 9, Y + 10, OUT); cv.px(X + 10, Y + 9, OUT)
     elif face == 'happy':
         for ex in exs:
             cv.px(X + ex, Y + 7, eye); cv.px(X + ex + 1, Y + 6, eye); cv.px(X + ex + 2 if ex == 5 else X + ex + 1, Y + 7, eye) if False else cv.px(X + ex + 1, Y + 7, eye)
@@ -362,7 +392,11 @@ def draw_character(sp, pose):
             cv.px(X + 8, Y + 10, shade(skin, .6)); cv.px(X + 9, Y + 10, shade(skin, .6))
         if sp.get('age') == 'old':
             cv.px(X + 4, Y + 9, skin_s); cv.px(X + 10, Y + 9 + 0, skin_s) if False else None
-    if face == 'blush':
+    if face == 'ashamed':   # bochechas bem vermelhas
+        for bx, by in [(3, 9), (4, 9), (3, 10), (4, 10), (10, 9), (11, 9), (11, 10)]:
+            cv.px(X + bx, Y + by, P['blush'])
+        cv.px(X + 10, Y + 10, light(P['blush'], .3))
+    elif face == 'blush':
         for bx in (3, 4, 10, 11):
             cv.px(X + bx, Y + 9, P['blush'])
         cv.px(X + 4, Y + 10, P['blush']); cv.px(X + 11, Y + 10, P['blush']) if False else None
@@ -394,6 +428,25 @@ def draw_character(sp, pose):
         cv.px(X + 3, Y + 6, gc)
     if 'freckles' in acc:
         cv.px(X + 4, Y + 9, shade(skin, .3)); cv.px(X + 11, Y + 9, shade(skin, .3))
+    # --- acessórios de doente (sala de espera)
+    if 'mask' in acc:           # máscara cirúrgica azul-clara com elástico até à orelha
+        mc = mix(P['cyan'], P['white'], .45)
+        mm = mrect(M(FW, FH), X + 5, Y + 9, X + 11, Y + 11)
+        cv.fill(mm, mc); cv.fill(mm & edge_bottom(mm), shade(mc, .2))
+        cv.fill(mrect(M(FW, FH), X + 6, Y + 10, X + 10, Y + 10), shade(mc, .12))
+        cv.px(X + 4, Y + 9, P['white']); cv.px(X + 3, Y + 8, P['white'])
+    if 'eyepatch' in acc:       # pala no olho da frente
+        cv.fill(mrect(M(FW, FH), X + 8, Y + 6, X + 10, Y + 8), OUT)
+        cv.fill(mline(M(FW, FH), [(X + 3, Y + 4), (X + 8, Y + 6)]), OUT)
+    if 'plaster' in acc:        # penso na cara
+        cv.fill(mrect(M(FW, FH), X + 9, Y + 9, X + 11, Y + 9), P['cream']); cv.px(X + 10, Y + 9, light(P['pink'], .3))
+    if 'thermometer' in acc:    # termómetro na boca
+        cv.fill(mline(M(FW, FH), [(X + 9, Y + 10), (X + 13, Y + 11)]), P['white'])
+        cv.px(X + 14, Y + 11, P['red'])
+    if 'bandage' in acc:        # ligadura à volta da cabeça
+        bm = mrect(M(FW, FH), X, Y + 1, X + 11, Y + 2) & (hairm | hm)
+        cv.fill(bm, P['white']); cv.fill(bm & edge_bottom(bm), P['gray_l'])
+        cv.px(X + 8, Y + 1, P['red']); cv.px(X + 9, Y + 1, mix(P['red'], P['white'], .4))
 
     # --- hats
     hat = sp.get('hat')
@@ -448,12 +501,16 @@ def draw_character(sp, pose):
     cv.fill(nh, skin)
     if 'watch' in acc:
         cv.fill(edge_bottom(ns) & ns & ~edge_left(ns), P['yellow'])
+    if 'sling' in acc:          # braço ao peito: faixa branca do ombro à cintura
+        sl = mline(M(FW, FH), [(tx0 + loff(ty0), ty0), (tx1 + loff(ty1 - 2), ty1 - 2)], 2)
+        sl &= cv.opaque()
+        cv.fill(sl, P['white']); cv.fill(sl & edge_bottom(sl), P['gray_l'])
 
     # silhouette outline
     cv.outline(OUT)
 
     # sweat drop (after outline so it sits on top)
-    if face == 'blush' or sp.get('tired'):
+    if face in ('blush', 'ashamed') or sp.get('tired'):
         sx, sy = X + 12, Y + 1
         for (a, b, c) in [(0, 0, OUT), (0, 1, P['cyan']), (-1, 2, P['cyan']), (0, 2, P['white']),
                           (1, 2, P['cyan']), (0, 3, P['cyan']), (-1, 1, OUT), (1, 1, OUT),
@@ -498,9 +555,15 @@ def muddy(cv, seed=11, low=False):
     return cv
 
 
-def render(sp, mode=None, amt=1.0, look=False, slide=False, mud=False):
+def render(sp, mode=None, amt=1.0, look=False, slide=False, mud=False, react=False):
     poses = make_poses(sp, look)
     frames = [draw_character(sp, p) for p in poses]
+    if react:   # sala de espera, no pensamento: 13 zangado, 14 a julgar (o 12 fica para o slide dos heróis)
+        while len(frames) < 13:
+            frames.append(frames[8])
+        sit = poses[8]
+        frames.append(draw_character(sp, dict(sit, face='angry')))
+        frames.append(draw_character(sp, dict(sit, face='judge')))
     if slide:
         while len(frames) < 12:      # 10-11 repetem o sentado, para o slide ficar no índice 12
             frames.append(frames[8])

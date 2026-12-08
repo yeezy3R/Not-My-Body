@@ -47,10 +47,14 @@ public class ParkPhase : PhaseBase
     [SerializeField] private float cameraLead = 4f;
     [SerializeField] private float crowdEdgeMargin = 3f; // a frente da multidão longe fica a esta distância da borda esquerda (as filas de trás cabem)
 
+    [Tooltip("Probabilidade de cada pessoa no real comentar quando pára a olhar (0 a 1).")]
+    [Range(0f, 1f)]
+    [SerializeField] private float commentChance = 0.25f;
+
     [Header("Juice")]
     [SerializeField] private float hitStop = 0.06f;
 
-    protected override string NextScene => GameFlow.ComingSoon;
+    protected override string NextScene => GameFlow.WaitingRoom;
     protected override SplitScreen.Mode Mode => SplitScreen.Mode.ThoughtBottom;
     protected override string NameKey => "park.name";
     protected override string HandsSprite => "hands_park";
@@ -403,6 +407,9 @@ public class ParkPhase : PhaseBase
             var (view, wx, dir, speed, home) = walkers[i];
             if (running && realHero.Renderer.enabled && Mathf.Abs(realX - wx) < 3f)
             {
+                // Só no momento em que pára: de vez em quando alguém não se contém.
+                if (view.Current != CharacterView.Pose.Idle && Random.value < commentChance)
+                    StartCoroutine(Comment(view.transform.localPosition + Vector3.up * 2.4f));
                 view.Set(CharacterView.Pose.Idle);
                 view.FaceRight(realX > wx);
                 continue;
@@ -413,6 +420,28 @@ public class ParkPhase : PhaseBase
             view.transform.localPosition = new Vector3(wx, Floor, 0);
             walkers[i] = (view, wx, dir, speed, home);
         }
+    }
+
+    private static readonly string[] Comments = { "EW", "OMG", "Jesus" };
+
+    // Comentário por cima da cabeça de quem olha: salta, sobe um pouco e desaparece.
+    private IEnumerator Comment(Vector3 pos)
+    {
+        var go = new GameObject("Comment");
+        go.transform.SetParent(realRoot, false);
+        go.transform.localPosition = pos;
+        string text = Comments[Random.Range(0, Comments.Length)];
+        SalonPhase.Label(go.transform, text, Color.white, 40, Vector3.zero, 0.07f);
+        const float o = 0.06f;
+        foreach (var d in new[] { new Vector3(o, 0), new Vector3(-o, 0), new Vector3(0, o), new Vector3(0, -o), new Vector3(o, -o) })
+            SalonPhase.Label(go.transform, text, UIKit.Ink, 39, d, 0.07f);
+        for (float t = 0; t < 1.2f; t += Time.deltaTime)
+        {
+            go.transform.localPosition = pos + Vector3.up * (t * 0.35f);
+            go.transform.localScale = Vector3.one * (1f + 0.5f * Mathf.Max(0f, 1f - t * 6f));
+            yield return null;
+        }
+        Destroy(go);
     }
 
     // O eu real corre pelo parque em sincronia com o pensamento (mesmo sítio relativo do caminho)

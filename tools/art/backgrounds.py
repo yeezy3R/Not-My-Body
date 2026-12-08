@@ -306,8 +306,9 @@ def bakery(thought=False):
     sc = P['brown_l'] if not thought else P['yellow']
     R(d, 160, 12, 266, 26, sc); d.rectangle([160, 12, 266, 26], outline=(*OUT, 255))
     draw_bread(d, 166, 23, 'croissant', P['orange']); draw_bread(d, 246, 24, 'round', P['orange'])
-    for i, x in enumerate(range(186, 240, 8)):
-        R(d, x, 16, x + 5, 22, P['brown_d'] if not thought else P['red'])
+    if not thought:   # no pensamento os quadrados são a vida do monstro: desenha-os o BakeryPhase
+        for x in range(186, 240, 8):
+            R(d, x, 16, x + 5, 22, P['brown_d'])
     # shelves
     rnd = random.Random(7)
     breadc = [P['brown_l'], P['orange'], mix(P['brown_l'], P['brown'], .5)]
@@ -812,9 +813,164 @@ def park_thought():
     return _park(True)
 
 
+# ------------------------------------------------------------ fase 5: sala de espera
+def _pot(d, x, y, w, h):
+    """Vaso escuro com aba (x = centro, y = topo)."""
+    pot = mix(P['red_d'], P['navy'], .35)
+    d.polygon([(x - w // 2 + 1, y + 3), (x + w // 2 - 1, y + 3), (x + w // 2 - 3, y + h), (x - w // 2 + 3, y + h)], fill=(*pot, 255), outline=(*OUT, 255))
+    R(d, x - w // 2, y, x + w // 2, y + 3, light(pot, .2), outline=OUT)
+
+
+def _leaf(d, x0, y0, x1, y1, w, c, line=OUT):
+    """Folha em bico do pe (x0,y0) a ponta (x1,y1), com nervura clara."""
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = x1 - x0, y1 - y0
+    n = math.hypot(dx, dy) or 1
+    ox, oy = -dy / n * w, dx / n * w
+    d.polygon([(x0, y0), (mx + ox, my + oy), (x1, y1), (mx - ox, my - oy)], fill=(*c, 255), outline=(*line, 255))
+    d.line([(x0, y0), ((x0 + 2 * x1) / 3, (y0 + 2 * y1) / 3)], fill=(*light(c, .3), 255))
+
+
+def _waiting_plants(d):
+    """Canto das plantas (x 0-31, antes das cadeiras): um vaso pendurado do teto com ramos a cair,
+    uma arvorezinha redonda com flores e tronco torcido, folhas largas e um arbusto pequeno."""
+    rnd = random.Random(8)
+    g, gd, gl = P['green'], P['green_d'], mix(P['green'], P['lime'], .6)
+
+    # 1) vaso pendurado: argola, tres correntes, vaso e ramos a cair
+    d.ellipse([14, 13, 18, 17], outline=(*P['gray_d'], 255))
+    for x in (9, 16, 23):
+        for y in range(18, 40):
+            if y % 4:
+                d.point((16 + (x - 16) * (y - 17) // 22, y), fill=(*OUT, 255))
+    pot = mix(P['red_d'], P['navy'], .35)
+    d.polygon([(8, 40), (24, 40), (21, 53), (11, 53)], fill=(*pot, 255), outline=(*OUT, 255))
+    d.line([9, 42, 20, 52], fill=(*P['gray_l'], 255)); d.line([23, 42, 12, 52], fill=(*P['gray_l'], 255))
+    for tx, ty in [(7, 30), (12, 27), (18, 29), (24, 31), (4, 38), (28, 39), (16, 33)]:
+        _leaf(d, 16, 40, tx, ty, 3, rnd.choice((g, gd, gl)))
+    for x0, drop, sway in [(8, 34, -3), (13, 20, 1), (21, 40, 2), (25, 24, 3)]:
+        pts = [(x0 + int(sway * math.sin(k / 5)), 41 + k) for k in range(drop)]
+        d.line(pts, fill=(*gd, 255))
+        for k in range(4, drop, 6):
+            px, py = pts[k]
+            side = 1 if (k // 6) % 2 else -1
+            _leaf(d, px, py, px + 4 * side, py + 3, 2, rnd.choice((g, gl)), line=gd)
+
+    # 2) folhas largas atras (vaso baixo na ponta, em vez da planta antiga)
+    for tx, ty, c in [(0, 108, gd), (4, 96, g), (9, 104, gl), (1, 124, g)]:
+        _leaf(d, 7, 137, tx, ty, 4, c)
+    d.line([7, 137, 9, 100], fill=(*gd, 255))
+    _leaf(d, 9, 102, 8, 90, 2, P['pink'])
+    _pot(d, 7, 137, 12, 14)
+
+    # 3) arvorezinha com tronco torcido, copa redonda e flores
+    trunk = mix(P['brown'], P['brown_d'], .4)
+    d.line([(19, 132), (22, 126), (17, 120), (20, 114), (19, 108)], fill=(*OUT, 255), width=4)
+    d.line([(19, 132), (22, 126), (17, 120), (20, 114), (19, 108)], fill=(*trunk, 255), width=2)
+    for cx, cy, r in [(19, 98, 11), (12, 102, 7), (26, 101, 6), (19, 90, 7)]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(*gl, 255), outline=(*OUT, 255))
+    for cx, cy, r in [(19, 98, 10), (13, 102, 6), (25, 101, 5), (19, 91, 6)]:
+        d.ellipse([cx - r, cy - r, cx + r - 2, cy + r - 2], fill=(*mix(g, P['lime'], .5), 255))
+    for _ in range(18):
+        x, y = rnd.randint(10, 28), rnd.randint(88, 106)
+        d.point((x, y), fill=(*gd, 255))
+    for fx, fy in [(14, 93), (23, 90), (20, 100), (11, 103), (27, 103), (17, 107)]:
+        R(d, fx, fy, fx + 1, fy + 1, P['pink']); d.point((fx + 1, fy), fill=(*P['yellow'], 255))
+    _pot(d, 19, 132, 15, 19)
+
+    # 4) arbusto pequeno a frente
+    for cx, cy, r in [(28, 140, 4), (25, 142, 3), (30, 143, 3)]:
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(*mix(g, P['lime'], .35), 255), outline=(*OUT, 255))
+    _pot(d, 28, 144, 8, 7)
+
+
+def _waiting_room(bright=False):
+    """Sala de espera de um centro de saúde. Cadeiras sao props (x 32-220).
+    Canto das plantas x 0-31, relogio x 112-132, cartaz x 150-178, portas duplas do consultorio x 261-314 com o sinal por cima.
+    bright: a mesma sala com as cores fortes dos outros pensamentos (teto as riscas, parede as bolinhas, ziguezague, chao xadrez)."""
+    im, d = new(P['cream'])
+    if bright:
+        # teto as riscas diagonais amarelo/roxo
+        R(d, 0, 0, W, 12, P['yellow'])
+        for x0 in range(-12, W + 12, 24):
+            d.polygon([(x0, 12), (x0 + 12, 0), (x0 + 24, 0), (x0 + 12, 12)], fill=(*P['purple'], 255))
+        R(d, 0, 12, W, 13, OUT)
+        # parede de cima ciano com bolinhas brancas, ziguezague amarelo a meio
+        R(d, 0, 14, W, 95, P['cyan'])
+        for row, y in enumerate(range(24, 92, 18)):
+            for x in range(6 + 12 * (row % 2), W, 24):
+                d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(*light(P['cyan'], .55), 255))
+        R(d, 0, 96, W, 99, P['yellow'])
+        for x0 in range(0, W, 12):
+            d.polygon([(x0, 96), (x0 + 6, 90), (x0 + 12, 96)], fill=(*P['yellow'], 255))
+        R(d, 0, 100, W, 101, OUT)
+        # parede de baixo cor-de-rosa as riscas e rodape vermelho
+        R(d, 0, 102, W, 139, P['pink'])
+        for x in range(0, W, 16):
+            R(d, x, 102, x + 5, 139, light(P['pink'], .3))
+        R(d, 0, 140, W, FLOOR - 1, P['red'])
+    else:
+        wall = mix(P['green'], P['white'], .7)
+        vgrad(d, 0, 13, W - 1, FLOOR - 1, light(wall, .1), mix(wall, P['gray_l'], .35), steps=4)
+        R(d, 0, 0, W, 12, P['gray_l']); R(d, 0, 12, W, 13, P['gray'])
+        for lx in (70, 170, 270):
+            R(d, lx - 16, 5, lx + 16, 8, P['white']); R(d, lx - 16, 9, lx + 16, 9, P['gray'])
+        # faixa a meio da parede e rodape
+        R(d, 0, 96, W, 99, mix(P['teal'], P['white'], .45))
+        R(d, 0, 140, W, FLOOR - 1, mix(P['gray'], P['green'], .2))
+    # relogio
+    d.ellipse([112, 26, 132, 46], fill=(*P['white'], 255), outline=(*OUT, 255))
+    d.line([122, 36, 122, 29], fill=(*OUT, 255)); d.line([122, 36, 127, 38], fill=(*P['red'], 255))
+    # cartaz de saude (coracao) e quadro de avisos
+    R(d, 150, 28, 178, 64, P['white'], outline=OUT)
+    d.polygon([(158, 38), (164, 44), (170, 38), (167, 34), (164, 37), (161, 34)], fill=(*P['red'], 255))
+    for y in (50, 54, 58):
+        R(d, 154, y, 174, y, P['gray'])
+    R(d, 40, 34, 92, 70, P['brown_l'], outline=OUT)
+    for x, y, c in [(46, 40, P['yellow_l']), (62, 38, P['pink']), (76, 44, P['cyan']), (50, 54, P['white'])]:
+        R(d, x, y, x + 11, y + 11, c, outline=OUT)
+    _waiting_plants(d)
+    # portas duplas: aro roxo, faixa creme em cima, folhas cinzentas lisas, puxadores ao meio
+    frame = P['purple'] if bright else mix(P['ink'], P['purple'], .3)
+    leaf = P['orange'] if bright else mix(P['gray_l'], P['brown_l'], .18)
+    R(d, 261, 58, 314, FLOOR - 1, frame, outline=OUT)
+    for x0, x1, hx in ((264, 287, 283), (288, 311, 291)):
+        R(d, x0, 61, x1, FLOOR - 1, leaf, outline=OUT)
+        R(d, x0 + 1, 62, x1 - 1, 66, P['yellow'] if bright else P['cream'])   # faixa creme
+        R(d, x0 + 1, 67, x1 - 1, 68, frame)                   # risco escuro por baixo
+        R(d, hx, 102, hx + 1, 103, P['white'])                # puxador pequeno
+        R(d, hx, 104, hx + 1, 110, frame)
+        R(d, hx, 106, hx + 1, 107, P['white'])
+    # sinal verde por cima da porta
+    R(d, 282, 49, 294, 54, P['lime'], outline=OUT)
+    if bright:   # chao xadrez amarelo/roxo
+        R(d, 0, FLOOR, W, H - 1, P['yellow'])
+        for row, (y0, y1) in enumerate([(FLOOR, 160), (160, 170), (170, H)]):
+            for x in range(0, W, 16):
+                if ((x // 16) + row) % 2:
+                    R(d, x, y0, min(x + 15, W - 1), y1 - 1, P['purple'])
+    else:        # chao de linoleo
+        R(d, 0, FLOOR, W, H - 1, mix(P['gray_l'], P['cream'], .3))
+        for x in range(0, W, 20):
+            d.line([x, FLOOR + 1, x - 8, H - 1], fill=(*mix(P['gray'], P['cream'], .4), 255))
+    R(d, 0, FLOOR, W, FLOOR, OUT)
+    return im
+
+
+def waiting_real():
+    """A sala de espera no real, dessaturada."""
+    return finish(_waiting_room(), 'real', 1.0)
+
+
+def waiting_thought():
+    """A mesma sala de espera, com as cores fortes do pensamento (é aqui que as pessoas mostram o que sentem)."""
+    return finish(_waiting_room(bright=True), 'thought', .4)
+
+
 ALL = {
     'bus_real': bus_real, 'bus_thought': bus_thought, 'bakery_real': lambda: bakery(False),
     'bakery_thought': lambda: bakery(True), 'bedroom': bedroom, 'menu': menu,
     'salon_real': salon_real, 'salon_thought': salon_thought,
     'park_real': park_real, 'park_thought': park_thought,
+    'waiting_real': waiting_real, 'waiting_thought': waiting_thought,
 }

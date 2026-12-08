@@ -68,3 +68,33 @@ BARBER_T = dict(BARBER, thought=True, top_c='red', hair_c='gray_d', acc=['apron'
 HERO_PARK = dict(skin='skin3', hair='short', hair_c='ink', top='shirt', top_c='teal', short_sleeve=True,
                  legs_c='gray_d', shoe_c='orange', hat='headband', hat_c='red', acc=['watch'], h=0, seed=50, tired=True)
 HERO_PARK_T = dict(HERO_PARK, thought=True, hair='spiky', top_c='cyan', seed=51)
+
+# fase 5: doentes da sala de espera (mais variedade: idades, tamanhos, acessórios de doente)
+PATIENTS = [
+    dict(skin='skin1', hair='bun', hair_c='gray_l', top='cardigan', top_c='pink', top2='cream', legs='skirt',
+         legs_c='brown', acc=['glasses', 'necklace'], h=-2, age='old', rosy=True, seed=70),
+    dict(skin='skin5', hair='buzz', hair_c='out', top='hoodie', top_c='orange', top2='white', legs_c='gray_d',
+         shoe_c='white', acc=['mask'], h=1, seed=71),
+    dict(skin='skin3', hair='bald', hair_c='gray', top='shirt', top_c='white', legs_c='brown_d',
+         acc=['bandage', 'beard'], wide=True, h=0, seed=72),
+    dict(skin='skin2', hair='ponytail', hair_c='yellow', top='tshirt_print', top_c='lime', top2='white', legs_c='blue',
+         short_sleeve=True, shoe_c='pink', acc=['plaster'], h=-3, big_eyes=True, seed=73),
+    dict(skin='skin4', hair='afro', hair_c='brown_d', top='jacket', top_c='navy', top2='cream', legs_c='ink',
+         acc=['sling', 'watch'], h=1, seed=74),
+    dict(skin='skin1', hair='bob', hair_c='brown', top='stripes', top_c='red', top2='white', legs='skirt',
+         legs_c='navy', shoe_c='ink', acc=['thermometer', 'earrings'], h=0, rosy=True, seed=75),
+    dict(skin='skin2', hair='short', hair_c='gray', top='jacket', top_c='brown', top2='yellow_l', legs_c='gray',
+         hat='cap', hat_c='green_d', acc=['mustache', 'eyepatch'], wide=True, h=-1, age='old', seed=76),
+    dict(skin='skin3', hair='long', hair_c='purple', top='hoodie', top_c='gray_d', top2='lilac', legs_c='blue_d',
+         acc=['mask', 'earrings'], h=0, seed=77),
+    dict(skin='skin5', hair='curly', hair_c='out', top='dress', top_c='yellow', legs='skirt', shoe_c='red_d',
+         acc=['bag', 'glasses'], bag_c='teal', glasses_c='red_d', h=-1, seed=78),
+    dict(skin='skin4', hair='messy', hair_c='orange', top='shirt', top_c='blue', legs_c='navy', shoe_c='orange',
+         hat='beanie', hat_c='purple', acc=['scarf', 'freckles'], scarf_c='yellow', h=-3, big_eyes=True, seed=79),
+]
+
+# fase 5: sala de espera (constipado, de casaco e cachecol; no pensamento, cores fortes)
+HERO_WAIT = dict(skin='skin4', hair='short', hair_c='brown_d', top='jacket', top_c='green', top2='cream',
+                 legs_c='navy', shoe_c='brown_d', hat='beanie', hat_c='orange', acc=['scarf'], scarf_c='red',
+                 h=0, rosy=True, ashamed=True, seed=60)   # com vergonha da tosse: cara corada, olhos em baixo
+HERO_WAIT_T = dict(HERO_WAIT, thought=True, top_c='lime', hat_c='yellow', seed=61)

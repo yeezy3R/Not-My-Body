@@ -13,6 +13,9 @@ public abstract class PhaseBase : MonoBehaviour
 
     public const float ThoughtY = -100f; // o mundo do pensamento vive 100 unidades abaixo
     public const float Floor = 1.75f;    // chão a 28 px do fundo da imagem
+    // Sentados nos bancos (Cabeleireiro e Sala de Espera): o boneco sobe 4 px e o banco desce 2,
+    // para o rabo ficar no assento e não ao nível do chão.
+    protected const float SitY = Floor + 4f / 16f, BenchY = Floor - 2f / 16f;
 
     [Header("Ciclo")]
     [Tooltip("Tempo do ecrã a dividir-se.")]

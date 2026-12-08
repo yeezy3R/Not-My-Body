@@ -650,6 +650,39 @@ def waiting_chair():
     return cv
 
 
+def waiting_bench(n):
+    """Banco corrido de sala de espera (Fase 5), de frente: n lugares de 24 px, estofo verde, armação de metal
+    e apoios de braço nas pontas. Largura n*24+8, altura 34; assento a 11 px do chão."""
+    w = n * 24 + 8
+    cv = Cv(w, 34)
+    navy, metal, metal_d, metal_l = P['navy'], (140, 170, 192), (88, 108, 140), (208, 228, 226)
+    green, green_l, green_d = (72, 196, 88), (208, 236, 132), (28, 128, 104)
+
+    def part(m, c):
+        cv.fill(dil(m), navy)
+        cv.fill(m, c)
+    for lx in (7, w - 9):                                                 # pernas com pé
+        part(mrect(cv.M(), lx, 29, lx + 1, 32) | mrect(cv.M(), lx - 1, 32, lx + 2, 32), metal_d)
+    part(mrect(cv.M(), 3, 27, w - 4, 28), metal_d)                         # barra
+    cv.fill(mrect(cv.M(), 3, 27, w - 4, 27), metal)
+    for i in range(n):
+        x0 = 4 + i * 24
+        part(mrect(cv.M(), x0 + 1, 3, x0 + 22, 22), green)                 # encosto
+        cv.fill(mrect(cv.M(), x0 + 1, 3, x0 + 22, 3), green_d)
+        cv.fill(mrect(cv.M(), x0 + 1, 4, x0 + 22, 4), green_l)
+        cv.fill(mrect(cv.M(), x0 + 1, 5, x0 + 1, 21), metal)
+        cv.fill(mrect(cv.M(), x0 + 1, 21, x0 + 22, 22), green_d)
+        part(mrect(cv.M(), x0 + 1, 23, x0 + 22, 25), green)                # assento
+        cv.fill(mrect(cv.M(), x0 + 1, 24, x0 + 22, 24), green_l)
+        cv.fill(mrect(cv.M(), x0 + 1, 25, x0 + 22, 25), green_d)
+    for x, d in ((1, 1), (w - 2, -1)):                                     # apoios de braço
+        arm = mline(cv.M(), [(x + 3 * d, 17), (x, 20), (x, 26), (x + 2 * d, 28)])
+        arm |= mline(cv.M(), [(x + 3 * d, 18), (x + d, 20), (x + d, 26)])
+        part(arm, metal)
+        cv.fill(mline(cv.M(), [(x + 3 * d, 17), (x, 20)]), metal_l)
+    return cv
+
+
 def cloud():
     """Nuvem de pó/cabelo cinzenta e fofa, 48x40, para tapar a cabeça."""
     cv = Cv(48, 40)
@@ -685,6 +718,8 @@ def hands(kind):
         skin = P['skin2']; sleeve = P['lilac']; cuff = P['lilac']
     elif kind == 'park':
         skin = P['skin3']; sleeve = P['teal']; cuff = P['teal']
+    elif kind == 'wait':
+        skin = P['skin4']; sleeve = P['green']; cuff = P['cream']
     else:
         skin = P['skin1']; sleeve = P['lilac']; cuff = P['cream']
     for side in (-1, 1):
@@ -1162,5 +1197,40 @@ def stamina_icon():
     cv.fill(mrect(cv.M(), 1, 10, 11, 10), P['white'])
     for x in (2, 5, 8):
         cv.px(x, 1 + x // 3, P['yellow'])
+    cv.outline()
+    return cv
+
+
+
+# ------------------------------------------------------------ fase 5: sala de espera
+def cough_ring():
+    """Anel do minijogo da tosse, 48x48 branco com contorno (a UI pinta-o: cinza o anel, vermelho a zona)."""
+    cv = Cv(48, 48)
+    outer = mellipse(cv.M(), 23.5, 23.5, 23, 23)
+    inner = mellipse(cv.M(), 23.5, 23.5, 19, 19)
+    ring = outer & ~inner
+    cv.fill(ring, P['white'])
+    cv.fill(outer & ~mellipse(cv.M(), 23.5, 23.5, 22, 22), OUT)
+    cv.fill(mellipse(cv.M(), 23.5, 23.5, 20, 20) & ~inner, OUT)
+    return cv
+
+
+def cough_needle():
+    """Seta que corre à volta do anel, 12x12, a apontar para baixo (para o centro)."""
+    cv = Cv(12, 12)
+    m = mpoly(cv.M(), [(1, 1), (10, 1), (5.5, 10)])
+    body(cv, m, P['cyan'], hl=.4)
+    cv.outline()
+    return cv
+
+
+def anger():
+    """Veia de raiva (cruz vermelha às curvas) por cima da cabeça, 11x11."""
+    cv = Cv(11, 11)
+    m = cv.M()
+    for pts in ([(1, 3), (4, 4), (3, 1)], [(9, 3), (6, 4), (7, 1)], [(1, 7), (4, 6), (3, 9)], [(9, 7), (6, 6), (7, 9)]):
+        m |= mline(cv.M(), pts, 2)
+    cv.fill(m, P['red'])
+    cv.fill(m & edge_top(m), light(P['red'], .35))
     cv.outline()
     return cv

@@ -18,6 +18,7 @@ public static class ControlsPanel
         GameFlow.Bakery => ("bakery.name", new[] { Move, Jump, ("ctl.k.click", "ctl.p.none", "ctl.a.tap"), ("ctl.k.hold", "ctl.p.spray", "ctl.a.spray"), Pause }),
         GameFlow.Salon => ("salon.name", new[] { Move, Jump, ("ctl.k.click", "ctl.p.none", "ctl.a.throw"), ("ctl.k.e", "ctl.p.grab", "ctl.a.grab"), Pause }),
         GameFlow.Park => ("park.name", new[] { ("ctl.k.auto", "ctl.k.auto", "ctl.a.auto"), Jump, ("ctl.k.slide", "ctl.p.slide", "ctl.a.slide"), ("ctl.k.sprint", "ctl.p.sprint", "ctl.a.sprint"), Pause }),
+        GameFlow.WaitingRoom => ("wait.name", new[] { ("ctl.k.cough", "ctl.p.jump", "ctl.a.cough"), Pause }),
         _ => ("ctl.general", new[] { Next, Pause }),
     };
 

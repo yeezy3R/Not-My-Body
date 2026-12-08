@@ -87,6 +87,8 @@ public static class Loc
         ["ctl.k.sprint"] = ("Shift", "Shift"),
         ["ctl.p.sprint"] = ("RB", "RB"),
         ["ctl.a.sprint"] = ("Correr mais (gasta stamina)", "Sprint (uses stamina)"),
+        ["ctl.k.cough"] = ("Espaço", "Space"),
+        ["ctl.a.cough"] = ("Conter a tosse (seta no vermelho)", "Hold the cough (arrow on red)"),
 
         // Ciclo comum
         ["cycle.hands"] = ("Estas mãos... não são minhas.", "These hands... aren't mine."),
@@ -181,6 +183,23 @@ public static class Loc
         ["park.r2"] = ("Lama: até às orelhas", "Mud: up to the ears"),
         ["park.r3"] = ("Perseguidores reais: 0 (um cão, talvez)", "Actual chasers: 0 (a dog, maybe)"),
         ["park.r4"] = ("Carro: precisa de ser lavado", "Car: needs a wash"),
+
+        // Fase 5: a Sala de Espera
+        ["wait.name"] = ("Fase 5 · A Sala de Espera", "Phase 5 · The Waiting Room"),
+        ["wait.cough"] = ("Cof... cof... COF!", "Cough... cough... COUGH!"),
+        ["wait.thought"] = ("Não tussas. Não tussas. Estão todos a ouvir...", "Don't cough. Don't cough. Everyone can hear..."),
+        ["wait.cof"] = ("COF!", "COUGH!"),
+        ["wait.cofSmall"] = ("cof", "cough"),
+        ["wait.shh"] = ("Shh!", "Shh!"),
+        ["wait.key"] = ("ESPAÇO", "SPACE"),
+        ["wait.ticket"] = ("A tua senha: {0} · Agora: {1}", "Your ticket: {0} · Now: {1}"),
+        ["wait.next"] = ("Senha {0}, por favor!", "Ticket {0}, please!"),
+        ["wait.outside"] = ("Tossiu três vezes numa sala de espera. Ninguém se lembra.", "Coughed three times in a waiting room. Nobody remembers."),
+        ["wait.r1"] = ("Vergonha: {0}%", "Embarrassment: {0}%"),
+        ["wait.r2"] = ("Tosses: {0} (engolidas: {1})", "Coughs: {0} (swallowed: {1})"),
+        ["wait.r3"] = ("Pessoas a olhar: {0} (zangadas: {1})", "People staring: {0} (angry: {1})"),
+        ["wait.r3.none"] = ("Pessoas zangadas: 0 (milagre)", "Angry people: 0 (a miracle)"),
+        ["wait.r4"] = ("Diagnóstico: constipação. E vergonha.", "Diagnosis: a cold. And embarrassment."),
 
         // Em breve e fim
         ["soon.title"] = ("Em breve", "Coming soon"),

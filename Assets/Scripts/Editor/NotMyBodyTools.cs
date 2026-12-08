@@ -59,7 +59,7 @@ public static class NotMyBodyTools
     private static readonly HashSet<string> CenterPivot = new()
     {
         "bread_monster", "croissant_monster", "baguette_monster", "faucet", "water_drop", "crumb", "confetti", "star", "dust", "sweat",
-        "zzz", "fight_cloud", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "hands_park", "seat_arrow",
+        "zzz", "fight_cloud", "bubble", "bubble_dots", "hands_bus", "hands_bakery", "hands_salon", "hands_park", "hands_wait", "seat_arrow", "cough_ring", "cough_needle",
     };
 
     public static Vector2Int? FrameSize(string path)
@@ -100,8 +100,25 @@ public static class NotMyBodyTools
             // Fonte nova em Assets/Art (ex.: Fonts/PixelifySans-Regular.ttf) que o catálogo ainda não usa.
             if (cat != null && cat.font == null && Directory.GetFiles("Assets/Art", "*.ttf", SearchOption.AllDirectories).Length > 0)
                 missing = true;
+            // Tira de personagem com frames novos (ex.: caras de reação): a imagem cresceu, o catálogo não sabe.
+            if (cat != null && !missing)
+            {
+                var counts = new Dictionary<string, int>();
+                foreach (var s in cat.sprites) counts[s.name] = s.frames != null ? s.frames.Length : 0;
+                missing = Directory.GetFiles("Assets/Art/Characters", "*.png").Any(f =>
+                    counts.TryGetValue(Path.GetFileNameWithoutExtension(f), out var n) && PngWidth(f) / 24 != n);
+            }
             if (missing) RefreshAssets();
         };
+    }
+
+    // Largura de um PNG, lida do cabeçalho (bytes 16-19, big-endian), sem importar a imagem.
+    private static int PngWidth(string path)
+    {
+        using var fs = File.OpenRead(path);
+        var b = new byte[24];
+        if (fs.Read(b, 0, 24) < 24) return 0;
+        return (b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19];
     }
 
     [MenuItem("Tools/Not My Body/Refresh Assets")]
@@ -204,6 +221,7 @@ public static class NotMyBodyTools
             (GameFlow.Bakery, typeof(BakeryPhase)),
             (GameFlow.Salon, typeof(SalonPhase)),
             (GameFlow.Park, typeof(ParkPhase)),
+            (GameFlow.WaitingRoom, typeof(WaitingRoomPhase)),
             (GameFlow.ComingSoon, typeof(ComingSoonScreen)),
             (GameFlow.Credits, typeof(CreditsScreen)),
         };

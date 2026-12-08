@@ -3,10 +3,11 @@ using UnityEngine;
 // Desenha uma personagem chibi a partir da tira de 10 frames (24x32):
 // 0-1 parado, 2-5 a andar, 6 salto, 7 tropeção, 8 sentado, 9 a corar.
 // Figurantes têm mais 2: 10 sentado a olhar para trás, 11 sentado a olhar para a frente.
+// Figurantes e doentes têm ainda 13 sentado zangado e 14 sentado a julgar (Sala de Espera, no pensamento).
 // Também faz o "squash and stretch" para dar vida aos saltos e quedas.
 public class CharacterView : MonoBehaviour
 {
-    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush, SitLookBack, SitLookForward, Slide }
+    public enum Pose { Idle, Walk, Jump, Trip, Sit, Blush, SitLookBack, SitLookForward, Slide, SitAngry, SitJudge }
 
     [SerializeField] private float idleFps = 3f;
     [SerializeField] private float walkFps = 10f;
@@ -78,6 +79,8 @@ public class CharacterView : MonoBehaviour
             case Pose.SitLookBack: Renderer.sprite = frames.Length > 10 ? Frame(10) : Frame(8); break;
             case Pose.SitLookForward: Renderer.sprite = frames.Length > 11 ? Frame(11) : Frame(8); break;
             case Pose.Slide: Renderer.sprite = frames.Length > 12 ? Frame(12) : Frame(7); break; // heróis do Parque
+            case Pose.SitAngry: Renderer.sprite = frames.Length > 14 ? Frame(13) : Frame(frames.Length > 11 ? 11 : 8); break;
+            case Pose.SitJudge: Renderer.sprite = frames.Length > 14 ? Frame(14) : Frame(frames.Length > 11 ? 11 : 8); break;
         }
     }
 }

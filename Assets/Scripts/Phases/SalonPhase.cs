@@ -78,8 +78,7 @@ public class SalonPhase : PhaseBase
         // --- Real: o salão; porta à esquerda, banco, cadeira por baixo do espelho, balcão.
         Fx.Spawn("salon_real", realRoot, Vector3.zero, -100, 320, 180, true);
         Fx.Spawn("barber_chair", realRoot, new Vector3(ChairX, Floor, 0), -5, 24, 24);
-        foreach (float cx in new[] { BenchX - 1.45f, BenchX, BenchX + 1.45f })
-            Fx.Spawn("waiting_chair", realRoot, new Vector3(cx, Floor, 0), -10, 24, 24);
+        Fx.Spawn("waiting_bench3", realRoot, new Vector3(BenchX, BenchY, 0), -10, 80, 34);
         Fx.Spawn("coat_rack", realRoot, new Vector3(RackX, Floor, 0), -12, 16, 40);
         // O boné está pendurado no gancho da direita do cabide.
         rackCap = Fx.Spawn("cap", realRoot, new Vector3(RackX + 5f / 16f, Floor + 33f / 16f, 0), -11, 14, 8);
@@ -87,7 +86,7 @@ public class SalonPhase : PhaseBase
         if (!retry)
         {
             // Já há alguém a cortar o cabelo: por isso "ainda não é a tua vez".
-            customer = CharacterView.Create($"extra_{UnityEngine.Random.Range(1, 15):00}", realRoot, new Vector3(ChairX, Floor, 0), 3);
+            customer = CharacterView.Create($"extra_{UnityEngine.Random.Range(1, 15):00}", realRoot, new Vector3(ChairX, SitY, 0), 3);
             customer.FaceRight(true);
             customer.Set(CharacterView.Pose.Sit);
         }
@@ -137,7 +136,7 @@ public class SalonPhase : PhaseBase
         yield return new WaitForSeconds(0.3f);
 
         // Espera no banco.
-        realHero.Set(CharacterView.Pose.Sit);
+        SitDown(realHero);
         if (customer) StartCoroutine(CustomerLeaves());
         yield return story.Caption(Loc.T("salon.wait"), 1.0f);
         yield return story.Say(Loc.T("salon.call"));
@@ -145,7 +144,7 @@ public class SalonPhase : PhaseBase
         // Senta-se na cadeira.
         realHero.Set(CharacterView.Pose.Walk);
         yield return WalkTo(realHero, ChairX, 2.2f);
-        realHero.Set(CharacterView.Pose.Sit);
+        SitDown(realHero);
         yield return ChooseCut();
 
         // O corte, escondido numa nuvem: suspense.
@@ -177,6 +176,7 @@ public class SalonPhase : PhaseBase
         AudioManager.Sfx("bubble_pop");
         split.Real.Shake(0.2f, 0.1f);
         yield return new WaitForSeconds(0.6f);
+        realHero.transform.localPosition = new Vector3(ChairX, Floor, 0); // levanta-se
         realHero.Set(CharacterView.Pose.Blush);
         yield return story.Say(Loc.T("salon.refund"));
         yield return story.Say(Loc.T("salon.never"));
@@ -209,7 +209,7 @@ public class SalonPhase : PhaseBase
         // Ao repetir, o herói já está na cadeira com o corte feito.
         realHero.SetSheet(CutSheet);
         realHero.transform.localPosition = new Vector3(ChairX, Floor, 0);
-        realHero.Set(CharacterView.Pose.Sit);
+        SitDown(realHero);
         realBarber.transform.localPosition = new Vector3(ChairX + 1.6f, Floor, 0);
         realBarber.FaceRight(false);
         realBarber.Set(CharacterView.Pose.Idle);
@@ -421,7 +421,7 @@ public class SalonPhase : PhaseBase
         return new Word { t = go.transform, mr = mr, v = v, life = 3f, low = low };
     }
 
-    private static MeshRenderer Label(Transform parent, string text, Color c, int order, Vector3 offset, float size = 0.09f)
+    internal static MeshRenderer Label(Transform parent, string text, Color c, int order, Vector3 offset, float size = 0.09f)
     {
         var go = new GameObject("Text");
         go.transform.SetParent(parent, false);
@@ -478,9 +478,16 @@ public class SalonPhase : PhaseBase
         Destroy(customer.gameObject);
     }
 
+    private void SitDown(CharacterView who)
+    {
+        who.Set(CharacterView.Pose.Sit);
+        who.transform.localPosition = new Vector3(who.transform.localPosition.x, SitY, 0);
+    }
+
     private IEnumerator WalkTo(CharacterView who, float targetX, float speed)
     {
         var p = who.transform.localPosition;
+        p.y = Floor; // quem estava sentado levanta-se
         who.FaceRight(targetX > p.x);
         while (Mathf.Abs(p.x - targetX) > 0.01f)
         {
@@ -515,6 +522,8 @@ public class SalonPhase : PhaseBase
     protected override IEnumerator Ending()
     {
         // Recebe o dinheiro... mas sai triste, com o cabelo na mesma.
+        var up = realHero.transform.localPosition;
+        realHero.transform.localPosition = new Vector3(up.x, Floor, 0);
         realHero.Set(CharacterView.Pose.Idle);
         yield return story.Say(Loc.T("salon.paid"));
         AudioManager.Sfx("cash");

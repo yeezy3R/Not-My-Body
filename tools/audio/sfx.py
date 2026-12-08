@@ -396,7 +396,35 @@ def sprint():
     return y * att(n, 0.02) * (1 - t / d)
 
 
+def cough():
+    """Tosse: estalo de garganta (ruído com formante a descer) + rouquidão grave, 0.4 s."""
+    buf = np.zeros(secs(0.45))
+    for at, amp, seed in ((0.0, 1.0, 50), (0.16, 0.6, 51)):
+        n = secs(0.22); t = tt(n)
+        y = fft_filter(noise(n, rng(seed)), lp=3200, hp=250)
+        y = sweep_bandpass(y / np.std(y), 1100 * 0.55 ** (t / 0.22), 1.2)
+        y = y / (np.std(y) + 1e-9) * 0.5 + 0.35 * pulse(140 * 0.8 ** (t / 0.22), 0.3)
+        place(buf, amp * y * np.exp(-t / 0.07) * att(n, 0.004), at)
+    return buf
+
+
+def gulp():
+    """Engolir a tosse: gole grave a subir e um 'glup' abafado."""
+    buf = np.zeros(secs(0.3))
+    n = secs(0.12); t = tt(n)
+    place(buf, 0.7 * sine(180 * 2.2 ** (t / 0.12)) * np.exp(-t / 0.05) * att(n, 0.003), 0)
+    place(buf, thump(0.15, 110, 55, 0.04, 400, 0.3, seed=52), 0.1)
+    return buf
+
+
+def tsk():
+    """Alguém irritado: 'tsc' seco de língua."""
+    n = secs(0.09); t = tt(n)
+    y = fft_filter(noise(n, rng(53)), hp=3000)
+    return y / np.std(y) * 0.4 * np.exp(-t / 0.02) * att(n, 0.001)
+
+
 ALL = [jump, land, trip, hit, shame_up, shame_down, click, hover, bubble_pop, whoosh_split,
        whoosh_merge, water_loop, splat, wilt, crumb_spit, roller_loop, roller_flip, seat, stamp,
        zzz, wake, faucet, tick, gong, pause, damage, snip, word_throw, word_hit, word_block, cash,
-       slide, splash_mud, crowd_loop, car_door, sprint]
+       slide, splash_mud, crowd_loop, car_door, sprint, cough, gulp, tsk]

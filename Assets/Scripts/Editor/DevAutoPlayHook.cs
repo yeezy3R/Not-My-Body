@@ -30,7 +30,7 @@ public static class DevAutoPlayHook
         SessionState.SetBool("nmb.autoplay.play", play);
     }
 
-    // O bot joga Autocarro → Padaria → Cabeleireiro → Parque → Em breve.
+    // O bot joga Autocarro → Padaria → Cabeleireiro → Parque → Sala de Espera → Em breve.
     [MenuItem("Tools/Not My Body/Auto Play (bot)")]
     private static void AutoPlay()
     {
@@ -52,6 +52,14 @@ public static class DevAutoPlayHook
     private static void PlayPark()
     {
         StartFrom("Park");
+        EditorApplication.isPlaying = true;
+    }
+
+    // Testar a fase 5 sem jogar as anteriores.
+    [MenuItem("Tools/Not My Body/Play: Sala de Espera")]
+    private static void PlayWaitingRoom()
+    {
+        StartFrom("WaitingRoom");
         EditorApplication.isPlaying = true;
     }
 

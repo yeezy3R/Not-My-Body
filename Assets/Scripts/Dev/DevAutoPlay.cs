@@ -99,6 +99,16 @@ public class DevAutoPlay : MonoBehaviour
         if (salon != null) DriveSalon(salon);
         var park = FindAnyObjectByType<ParkPhase>();
         if (park != null) DrivePark(park);
+        var wait = FindAnyObjectByType<WaitingRoomPhase>();
+        if (wait != null) DriveWaiting(wait);
+    }
+
+    // Sala de Espera: carrega no Espaço quando a seta chega ao meio da zona vermelha.
+    private void DriveWaiting(WaitingRoomPhase w)
+    {
+        if (!Get<bool>(w, "active")) return;
+        float a = Get<float>(w, "angle"), at = Get<float>(w, "zoneAt"), size = Get<float>(w, "zoneSize");
+        Controls.BotJumpDown = a >= at + size * 0.4f && a <= at + size;
     }
 
     // Parque: corre sozinho; desliza sob ramos e pássaros, salta o resto; sprint quando a multidão encosta.

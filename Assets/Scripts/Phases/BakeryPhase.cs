@@ -69,6 +69,8 @@ public class BakeryPhase : PhaseBase
     private readonly List<Drop> drops = new();
     private readonly List<Crumb> crumbs = new();
     private Sprite dropSprite, crumbSprite;
+    // Os 7 quadrados do letreiro são a vida do monstro ativo.
+    private readonly SpriteRenderer[] lifeSquares = new SpriteRenderer[7];
 
     private bool tapOn;
     private float dealt, dropTimer, attackTimer, heroHit, splatCooldown;
@@ -133,9 +135,40 @@ public class BakeryPhase : PhaseBase
             monsters.Add(new Monster { sr = sr, sheet = sheet, wait = waits[i], hp = monsterHp, enter = i == 0 ? 1f : 0f });
         }
         monster = monsters[0].sr;
+        BuildLifeSquares();
 
         dropSprite = GameAssets.Sprite("water_drop", 4, 4, false);
         crumbSprite = GameAssets.Sprite("crumb", 8, 8, false);
+    }
+
+    // Cada quadrado fica no sítio onde estava pintado no fundo (6x7 px, de 8 em 8 a partir do px 186,16).
+    private void BuildLifeSquares()
+    {
+        var white = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero, 4);
+        for (int i = 0; i < lifeSquares.Length; i++)
+        {
+            var sr = new GameObject("LifeSquare").AddComponent<SpriteRenderer>();
+            sr.transform.SetParent(thoughtRoot, false);
+            sr.transform.localPosition = new Vector3((186 + 8 * i) / 16f, (180 - 23) / 16f, 0);
+            sr.transform.localScale = new Vector3(6 / 16f, 7 / 16f, 1);
+            sr.sprite = white;
+            sr.color = new Color32(226, 60, 72, 255);
+            sr.sortingOrder = -90;
+            lifeSquares[i] = sr;
+        }
+    }
+
+    // Desaparecem da direita para a esquerda com a vida; voltam a encher enquanto o pão seguinte desce.
+    private void UpdateLifeSquares()
+    {
+        int n = 0;
+        if (active < monsters.Count)
+        {
+            var m = monsters[active];
+            float fill = m.enter < 1f ? m.enter : m.hp / monsterHp;
+            n = Mathf.CeilToInt(fill * lifeSquares.Length);
+        }
+        for (int i = 0; i < lifeSquares.Length; i++) lifeSquares[i].enabled = i < n;
     }
 
     protected override Vector2 BubbleAnchor() => RealViewport(realHero.transform.position + Vector3.up * 2.2f);
@@ -179,6 +212,7 @@ public class BakeryPhase : PhaseBase
         UpdateMonster(dt);
         UpdateCrumbs(dt);
         UpdateRealMimic(dt);
+        UpdateLifeSquares();
     }
 
     private Vector3 AimPoint()
@@ -332,7 +366,7 @@ public class BakeryPhase : PhaseBase
             AudioManager.Sfx("wilt");
             StartCoroutine(Fall(m));
             active++;
-            if (active >= monsters.Count) { Won = true; return; }
+            if (active >= monsters.Count) { Won = true; UpdateLifeSquares(); return; }
             // O próximo desce do alto para a frente e só começa a disparar depois de chegar.
             monster = monsters[active].sr;
             attackTimer = attackEvery;

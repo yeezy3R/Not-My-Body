@@ -54,9 +54,11 @@ public class AudioManager : MonoBehaviour
         foreach (var l in loops.Values) l.volume = SfxVolume * 0.6f;
     }
 
-    public static void Sfx(string name, float volume = 1f, float pitch = 1f)
+    public static void Sfx(string name, float volume = 1f, float pitch = 1f) => Sfx(GameAssets.Clip(name), volume, pitch);
+
+    // O mesmo, para um som feito no código (ex.: uma tosse cortada da gravação).
+    public static void Sfx(AudioClip clip, float volume = 1f, float pitch = 1f)
     {
-        var clip = GameAssets.Clip(name);
         if (clip == null) return;
         var a = I;
         a.sfxSource.pitch = pitch + Random.Range(-a.pitchVariation, a.pitchVariation);

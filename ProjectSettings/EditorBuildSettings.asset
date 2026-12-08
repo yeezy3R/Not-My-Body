@@ -24,6 +24,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Park.unity
     guid: 0395e013212372a47b77387b7539065d
   - enabled: 1
+    path: Assets/Scenes/WaitingRoom.unity
+    guid: 2d977e9e308b4e48b6ba08d27c3cfd07
+  - enabled: 1
     path: Assets/Scenes/ComingSoon.unity
     guid: fb71174fbc7ba5249811945b1651c649
   - enabled: 1

@@ -37,7 +37,7 @@ def characters():
     save(ch.render(specs.HERO_SELF), 'Characters', 'hero_self.png')
     save(ch.render(specs.BAKER, 'real', .4), 'Characters', 'npc_baker.png')
     for i, e in enumerate(specs.EXTRAS, 1):
-        save(ch.render(e, 'real', .4, look=True), 'Characters', f'extra_{i:02d}.png')
+        save(ch.render(e, 'real', .4, look=True, react=True), 'Characters', f'extra_{i:02d}.png')
     # fase 3: cabeleireiro
     save(ch.render(specs.HERO_SALON, 'real', .5), 'Characters', 'hero_salon.png')
     save(ch.render(specs.HERO_SALON_T, 'thought', 1.0), 'Characters', 'hero_salon_thought.png')
@@ -51,6 +51,11 @@ def characters():
     save(ch.render(specs.HERO_PARK, 'real', .5, slide=True), 'Characters', 'hero_park.png')
     save(ch.render(specs.HERO_PARK, 'real', .5, slide=True, mud=True), 'Characters', 'hero_park_muddy.png')
     save(ch.render(specs.HERO_PARK_T, 'thought', 1.0, slide=True, mud='low'), 'Characters', 'hero_park_thought.png')
+    # fase 5: sala de espera
+    save(ch.render(specs.HERO_WAIT, 'real', .5), 'Characters', 'hero_wait.png')
+    save(ch.render(specs.HERO_WAIT_T, 'thought', 1.0), 'Characters', 'hero_wait_thought.png')
+    for i, e in enumerate(specs.PATIENTS, 1):
+        save(ch.render(e, 'real', .4, look=True, react=True), 'Characters', f'patient_{i:02d}.png')
 
 
 def backgrounds():
@@ -72,7 +77,7 @@ def props():
                     ('crumb', pr.crumb), ('bread_good', pr.bread_good), ('bread_wrong', pr.bread_wrong), ('bread_bonus', pr.bread_bonus),
                     ('bubble', pr.bubble), ('bubble_dots', pr.bubble_dots), ('zzz', pr.zzz),
                     ('confetti', pr.confetti), ('star', pr.star), ('dust', pr.dust), ('sweat', pr.sweat),
-                    ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('cloud', pr.cloud), ('refund_money', pr.refund_money),
+                    ('barber_chair', pr.barber_chair), ('waiting_chair', pr.waiting_chair), ('waiting_bench2', lambda: pr.waiting_bench(2)), ('waiting_bench3', lambda: pr.waiting_bench(3)), ('cloud', pr.cloud), ('refund_money', pr.refund_money),
                     ('coat_rack', pr.coat_rack), ('cap', pr.cap),
                     ('park_rock', pr.park_rock), ('park_rock_b', pr.park_rock_b), ('park_rock_c', pr.park_rock_c), ('park_bench', pr.park_bench),
                     ('tree_branch', pr.tree_branch), ('tree_branch_b', pr.tree_branch_b), ('car', pr.car), ('finish_arch', pr.finish_arch),
@@ -82,6 +87,9 @@ def props():
     save(pr.hands('bakery'), S, 'hands_bakery.png')
     save(pr.hands('salon'), S, 'hands_salon.png')
     save(pr.hands('park'), S, 'hands_park.png')
+    save(pr.hands('wait'), S, 'hands_wait.png')
+    for name, f in [('cough_ring', pr.cough_ring), ('cough_needle', pr.cough_needle), ('anger', pr.anger)]:
+        save(f(), S, name + '.png')
     save(strip([pr.fight_cloud_frame(i) for i in range(3)]), S, 'fight_cloud.png')
     save(strip([pr.bird_frame(0), pr.bird_frame(1)]), S, 'bird.png')
 
