@@ -6,6 +6,8 @@ Jogo 2D feito em Unity para a game jam **"Up Side Down"**. O jogador controla o 
 
 Tom cómico, do género "isto já me aconteceu".
 
+**Joga no itch.io:** https://ribeiro-md.itch.io/not-my-body
+
 ## Como se joga
 
 Cada fase segue o mesmo ciclo:
@@ -93,7 +95,7 @@ docs/         design, horário da jam, créditos, notas do projeto
 
 ## Plataformas
 
-Windows e WebGL, com publicação no itch.io.
+Windows e WebGL, publicado no [itch.io](https://ribeiro-md.itch.io/not-my-body).
 
 ## Créditos
 
