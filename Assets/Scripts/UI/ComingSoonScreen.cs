@@ -46,7 +46,8 @@ public class ComingSoonScreen : ScreenBase
         AudioManager.Music(null);
         AudioManager.Sfx("zzz");
         yield return new WaitForSeconds(1.0f);
-        Fx.Spawn("bedroom", world, Vector3.zero, -100, 320, 180, true);
+        // Já é de manhã: o mesmo quarto, mas de dia (sol na janela).
+        Fx.Spawn("bedroom_day", world, Vector3.zero, -100, 320, 180, true);
         // Acorda deitado na cama (mesma posição da Intro).
         var me = CharacterView.Create("hero_self", world, new Vector3(15.6f, 5.1f, 0), 5);
         me.transform.localRotation = Quaternion.Euler(0, 0, -90);
