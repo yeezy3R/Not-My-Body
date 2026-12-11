@@ -386,17 +386,29 @@ def bakery(thought=False):
 
 
 # ------------------------------------------------------------ bedroom
-def bedroom():
+def bedroom(day=False):
+    # day=True: the same room in the morning (the ending): blue sky and sun in the window, sunbeam, no night tint
     im, d = new(P['blue_d'])
-    vgrad(d, 0, 0, W - 1, FLOOR, P['navy'], P['blue_d'], steps=5)
-    # window with moon
+    if day:
+        vgrad(d, 0, 0, W - 1, FLOOR, P['lilac'], P['cream'], steps=5)
+    else:
+        vgrad(d, 0, 0, W - 1, FLOOR, P['navy'], P['blue_d'], steps=5)
     R(d, 46, 26, 126, 100, P['brown_d'])
-    vgrad(d, 50, 30, 122, 96, P['navy'], P['blue_d'], steps=4)
-    rnd = random.Random(9)
-    for _ in range(18):
-        d.point((rnd.randint(52, 120), rnd.randint(32, 94)), fill=(*P['yellow_l'], 255))
-    d.ellipse([88, 36, 110, 58], fill=(*P['yellow_l'], 255))
-    d.ellipse([82, 32, 102, 54], fill=(*P['navy'], 255))
+    if day:
+        # window with sun and clouds
+        vgrad(d, 50, 30, 122, 96, P['cyan'], light(P['cyan'], .5), steps=4)
+        d.ellipse([90, 36, 110, 56], fill=(*P['yellow_l'], 255))
+        for cx, cy in ((62, 48), (104, 74)):
+            d.ellipse([cx - 8, cy - 3, cx + 8, cy + 4], fill=(*P['white'], 255))
+            d.ellipse([cx - 4, cy - 7, cx + 5, cy + 2], fill=(*P['white'], 255))
+    else:
+        # window with moon
+        vgrad(d, 50, 30, 122, 96, P['navy'], P['blue_d'], steps=4)
+        rnd = random.Random(9)
+        for _ in range(18):
+            d.point((rnd.randint(52, 120), rnd.randint(32, 94)), fill=(*P['yellow_l'], 255))
+        d.ellipse([88, 36, 110, 58], fill=(*P['yellow_l'], 255))
+        d.ellipse([82, 32, 102, 54], fill=(*P['navy'], 255))
     R(d, 85, 30, 87, 96, P['brown_d']); R(d, 50, 62, 122, 64, P['brown_d'])
     d.rectangle([46, 26, 126, 100], outline=(*OUT, 255))
     # curtains
@@ -406,12 +418,12 @@ def bedroom():
             R(d, x, 22, x, 112, shade(P['purple'], .3))
         d.rectangle([x0, 20, x1, 112], outline=(*OUT, 255))
     R(d, 30, 18, 142, 20, P['gray']); d.rectangle([30, 18, 142, 20], outline=(*OUT, 255))
-    # moonlight beam
+    # moonlight (or sunlight) beam
     a = np.array(im).astype(float)
     beam = Image.new('L', (W, H), 0)
-    ImageDraw.Draw(beam).polygon([(52, 30), (122, 30), (240, FLOOR + 20), (110, FLOOR + 20)], fill=60)
+    ImageDraw.Draw(beam).polygon([(52, 30), (122, 30), (240, FLOOR + 20), (110, FLOOR + 20)], fill=70 if day else 60)
     b = np.array(beam)[..., None] / 255.0
-    a[..., :3] = a[..., :3] * (1 - b) + np.array(P['lilac']) * b
+    a[..., :3] = a[..., :3] * (1 - b) + np.array(P['yellow_l' if day else 'lilac']) * b
     im = Image.fromarray(a.astype(np.uint8), 'RGBA'); d = ImageDraw.Draw(im)
     # poster + shelf
     R(d, 160, 40, 186, 72, P['teal']); d.ellipse([166, 46, 180, 60], fill=(*P['yellow'], 255))
@@ -445,7 +457,10 @@ def bedroom():
     R(d, 0, FLOOR, W, FLOOR, OUT)
     R(d, 60, 168, 140, 172, P['red_d'])  # rug edge
     a = np.array(im).astype(float)
-    a[..., :3] = a[..., :3] * .62 + np.array(P['navy']) * .38   # night tint
+    if day:
+        a[..., :3] = a[..., :3] * .9 + np.array(P['yellow_l']) * .1   # warm morning light
+    else:
+        a[..., :3] = a[..., :3] * .62 + np.array(P['navy']) * .38   # night tint
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
 
 
@@ -969,7 +984,8 @@ def waiting_thought():
 
 ALL = {
     'bus_real': bus_real, 'bus_thought': bus_thought, 'bakery_real': lambda: bakery(False),
-    'bakery_thought': lambda: bakery(True), 'bedroom': bedroom, 'menu': menu,
+    'bakery_thought': lambda: bakery(True), 'bedroom': bedroom,
+    'bedroom_day': lambda: bedroom(True), 'menu': menu,
     'salon_real': salon_real, 'salon_thought': salon_thought,
     'park_real': park_real, 'park_thought': park_thought,
     'waiting_real': waiting_real, 'waiting_thought': waiting_thought,
