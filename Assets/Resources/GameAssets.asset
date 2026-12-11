@@ -22,6 +22,9 @@ MonoBehaviour:
   - name: bedroom
     frames:
     - {fileID: 21300000, guid: 0606ea5319cf04943ac2969b67457fc0, type: 3}
+  - name: bedroom_day
+    frames:
+    - {fileID: 21300000, guid: 70fff04d76824c6684569a055472828b, type: 3}
   - name: bus_real
     frames:
     - {fileID: 21300000, guid: aa0c67030bd4aa34cb72dc3ef141ef16, type: 3}
